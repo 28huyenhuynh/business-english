@@ -99,3 +99,7 @@ details.sample{background:var(--ok-soft);border:1px solid var(--ok);padding:8px 
 details.sample summary{cursor:pointer;font-weight:600;color:var(--ok)}
 details.sample p{margin:6px 0}
 .prompt{flex-wrap:wrap}
+
+.notice.resume{border-left-color:var(--ok);background:var(--ok-soft)}
+.notice.review-banner{border-left-color:#e6a700;background:#fff6c9}
+.notice.resume a,.notice.review-banner a{font-weight:600}

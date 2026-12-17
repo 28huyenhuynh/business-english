@@ -26,7 +26,7 @@ if (cfg && cfg.apiKey) {
 
   const pack = (st) => ({
     known: st.known || {}, best: st.best || {}, raw: st.raw || {}, days: st.days || [], log: st.log || [],
-    plan: st.plan || {}, writing: st.writing || {}, speak: st.speak || {}, examDate: st.examDate || "", start: st.start || "",
+    plan: st.plan || {}, writing: st.writing || {}, speak: st.speak || {}, attempts: st.attempts || {}, drafts: st.drafts || {}, wdraft: st.wdraft || {}, examDate: st.examDate || "", start: st.start || "",
   });
 
   const Cloud = {

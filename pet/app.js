@@ -9,7 +9,7 @@
   const KEY = "pet-b1-v1";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
   if (!S.start) S.start = today();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -25,7 +25,8 @@
     if (!r || typeof r !== "object") return;
     Object.assign(S.known, r.known || {}); Object.assign(S.plan, r.plan || {}); Object.assign(S.speak, r.speak || {});
     for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
-    for (const [k, v] of Object.entries(r.writing || {})) if (!S.writing[k] || (v.t || 0) > (S.writing[k].t || 0)) S.writing[k] = v;
+    for (const f of ["writing", "attempts", "drafts", "wdraft"]) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; }
+    for (const [k, v] of Object.entries(S.drafts)) if (S.attempts[k] && (S.attempts[k].t || 0) > (v.t || 0)) delete S.drafts[k];
     S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
     const seen = new Set(S.log.map((x) => x.k + x.t));
     (r.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
@@ -139,10 +140,11 @@
 
   /* ---------- timer ---------- */
   let timerInt = null;
-  function startTimer(el, minutes, onEnd) {
+  function startTimer(el, minutes, onEnd, onTick) {
     clearInterval(timerInt); const end = Date.now() + minutes * 60000;
     const tick = () => {
       const left = Math.max(0, end - Date.now()); const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+      onTick && onTick(left);
       if (!document.body.contains(el)) { clearInterval(timerInt); return; }
       el.textContent = `${m}:${String(s).padStart(2, "0")}`; el.classList.toggle("low", left < 5 * 60000);
       if (!left) { clearInterval(timerInt); onEnd && onEnd(); }
@@ -153,6 +155,7 @@
   /* ---------- router ---------- */
   function setActive(route) { $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === route)); }
   function router() {
+    if (flushExam) { try { flushExam(); } catch (e) { /* ignore */ } flushExam = null; }
     stopAudio(); clearInterval(timerInt);
     const [r, a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
     window.scrollTo(0, 0);
@@ -171,6 +174,7 @@
       return testOverview(t);
     }
     if (r === "skills" || r === "writing" || r === "speaking" || r === "resources") { setActive("skills"); return skillsPage(r === "skills" ? (a || "writing") : r); }
+    if (r === "review" && testById(a) && (b === "reading" || b === "listening")) { setActive("tests"); return reviewPage(testById(a), b, +c || 0, location.hash.split("/")[5] || ""); }
     if (r === "progress") { setActive("tests"); return progressPage(); }
     if (r === "account") { setActive(""); return accountPage(); }
     if (r === "admin") { setActive(""); return adminPage(); }
@@ -201,6 +205,7 @@
         <div class="stat"><b>${testsDone}/${T.length * 2}</b><span>mock papers done</span></div>
       </div>
       ${cloudOn() && window.Cloud && !window.Cloud.user ? '<div class="notice" style="margin-top:22px"><b>Log in</b> để lưu tiến độ và bài viết, dùng trên mọi thiết bị. <a href="#/account">Log in →</a></div>' : ""}
+      ${draftList()}
       <h2>Today <small>${esc(td.w)}</small></h2>
       <div class="today">${taskLinks(td.d).map(([l, h], i) => `<a class="card" href="${h || "#/plan"}"><span class="num">0${i + 1}</span><h3>${esc(l)}</h3></a>`).join("")}</div>
       <div class="row" style="margin-top:14px"><button class="btn ${S.plan[td.key] ? "ok" : ""}" id="doneToday">${S.plan[td.key] ? "✓ Done today" : "Mark today as done"}</button><a class="btn ghost" href="#/plan">See the full plan</a></div>
@@ -357,10 +362,17 @@
 
   /* ---------- tests list ---------- */
   function scoreTag(k, total) { return S.best[k] != null ? `<b class="${S.best[k] >= (PASS[k.split("-")[1]] || 0) / (total || 1) * 100 ? "good" : "low"}">${esc(S.raw[k] || S.best[k] + "%")}</b>` : '<span class="muted">-</span>'; }
+  function examLabel(k) { const m = k.match(/^(t\d+)-(reading|listening|[rl]\d)$/); if (!m) return k; const t = testById(m[1]); const sk = m[2]; return `${t ? t.title : m[1]} · ${sk.length > 2 ? SKILLS[sk] : (sk[0] === "r" ? "Reading" : "Listening") + " Part " + sk[1]}`; }
+  function examHref(k, review) { const m = k.match(/^(t\d+)-(reading|listening|([rl])(\d))$/); if (!m) return "#/tests"; const sk = m[3] ? (m[3] === "r" ? "reading" : "listening") : m[2]; return review ? `#/review/${m[1]}/${sk}/${m[4] || 0}` : `#/test/${m[1]}/${sk}${m[4] ? "/" + m[4] : ""}`; }
+  function draftList() {
+    const ds = Object.entries(S.drafts || {}).filter(([, d]) => d.ans && Object.keys(d.ans).length).sort((a, b) => b[1].t - a[1].t);
+    return ds.length ? `<div class="notice resume"><b>▶ Bài đang làm dở</b>${ds.map(([k, d]) => `<div><a href="${examHref(k)}">${esc(examLabel(k))}</a> <span class="muted small">· ${Object.keys(d.ans).length} câu đã làm · ${new Date(d.t).toLocaleString()}</span></div>`).join("")}</div>` : "";
+  }
   function testsPage() {
     app.innerHTML = `<div class="kicker">Mock tests</div><div class="page-head"><h1>Practice tests</h1><span class="en">đề thi thử</span></div>
       <p class="muted">${T.length} đề viết theo đúng format B1 Preliminary từ 2020. Làm full đề có bấm giờ, hoặc luyện từng Part. Sau đó làm thêm đề mẫu chính thức ở mục <a href="#/skills/resources">Official tests</a>.</p>
       <div class="notice">Mục tiêu đạt B1 (ước lượng): Reading từ <b>23/32</b>, Listening từ <b>18/25</b>. Writing và Speaking tự đánh giá theo tiêu chí, hoặc gửi bài cho giáo viên chấm.</div>
+      ${draftList()}
       <div class="grid">${T.map((t, i) => `<a class="card" href="#/test/${t.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t.title)}</h3><span class="sub">4 skills</span>
         <div class="small" style="margin-top:8px">Reading ${scoreTag(t.id + "-reading", 32)} · Listening ${scoreTag(t.id + "-listening", 25)}</div>
         <div class="small muted">Writing ${S.writing[t.id + "-w1"] ? "✓" : "-"} · Speaking ${S.speak[t.id] ? "✓" : "-"}</div></a>`).join("")}</div>
@@ -374,7 +386,9 @@
   function testOverview(t) {
     app.innerHTML = `<a class="back-link" href="#/tests">← All tests</a><div class="page-head"><h1>${esc(t.title)}</h1><span class="en">đề thi thử đủ 4 kỹ năng</span></div>
       <div class="grid">${Object.keys(SKILLS).map((s, i) => `<a class="card" href="#/test/${t.id}/${s}"><span class="num">0${i + 1}</span><h3>${SKILLS[s]}</h3><span class="sub">${SKILL_VI[s]}</span>
-        <div class="small" style="margin-top:8px">${s === "reading" ? "Best: " + scoreTag(t.id + "-reading", 32) : s === "listening" ? "Best: " + scoreTag(t.id + "-listening", 25) : s === "writing" ? (S.writing[t.id + "-w1"] ? "✓ Submitted" : "Not done") : (S.speak[t.id] ? "✓ Practised" : "Not done")}</div></a>`).join("")}</div>
+        <div class="small" style="margin-top:8px">${s === "reading" ? "Best: " + scoreTag(t.id + "-reading", 32) : s === "listening" ? "Best: " + scoreTag(t.id + "-listening", 25) : s === "writing" ? (S.writing[t.id + "-w1"] ? "✓ Submitted" : "Not done") : (S.speak[t.id] ? "✓ Practised" : "Not done")}</div>
+        ${S.drafts[t.id + "-" + s] ? '<div class="small goodtxt">▶ Đang làm dở, bấm để làm tiếp</div>' : ""}</a>`).join("")}</div>
+      ${["reading", "listening"].some((s) => S.attempts[t.id + "-" + s]) ? `<h2>Xem lại bài đã nộp</h2><div class="row">${["reading", "listening"].filter((s) => S.attempts[t.id + "-" + s]).map((s) => { const a = S.attempts[t.id + "-" + s]; return `<a class="btn ghost" href="#/review/${t.id}/${s}/0">${SKILLS[s]}: ${a.got}/${a.total} · sai ${(a.wrong || []).length} câu</a>`; }).join("")}</div>` : ""}
       <p class="muted small" style="margin-top:18px">Thứ tự thi thật: Reading → Writing → Listening, Speaking thi riêng (có thể khác ngày).</p>`;
   }
 
@@ -416,16 +430,17 @@
     items.forEach((it) => {
       const box = root.querySelector(`[data-key="${it.k}"]`); if (!box) return;
       let ok;
-      if (it.text) { const inp = box.querySelector("input"); ok = it.text.some((a) => norm(a) === norm(inp.value)); inp.disabled = true; }
+      let blank = false;
+      if (it.text) { const inp = box.querySelector("input"); blank = !inp.value.trim(); ok = it.text.some((a) => norm(a) === norm(inp.value)); inp.disabled = true; }
       else {
         const r = box.querySelector(`input[name="${it.k}"]:checked`), s = box.querySelector("select");
-        const val = r ? +r.value : s && s.value !== "" ? +s.value : -1; ok = val === it.a;
+        const val = r ? +r.value : s && s.value !== "" ? +s.value : -1; ok = val === it.a; blank = val === -1;
         $$("input,select", box).forEach((x) => x.disabled = true);
         $$(".ropt", box).forEach((lab, j) => { if (j === it.a) lab.classList.add("right"); else if (j === val) lab.classList.add("wrongopt"); });
       }
       if (ok) got++;
       box.classList.add(ok ? "is-ok" : "is-bad");
-      const f = box.querySelector(".fbk"); if (f) f.innerHTML = (ok ? '<span class="okmark">✓</span>' : `<span class="badmark">✗ ${esc(it.show)}</span>`) + (it.ex ? `<div class="explain">💡 ${esc(it.ex)}</div>` : "");
+      const f = box.querySelector(".fbk"); if (f) f.innerHTML = (ok ? '<span class="okmark">✓</span>' : `<span class="badmark">✗ ${blank ? "(bỏ trống) " : ""}${esc(it.show)}</span>`) + (it.ex ? `<div class="explain">💡 ${esc(it.ex)}</div>` : "");
     });
     return got;
   }
@@ -447,18 +462,89 @@
     $("#retry").onclick = () => router();
     $("#result").scrollIntoView({ behavior: "smooth" });
   }
-  function readingPage(t, part) {
+  /* ---------- exam engine: autosave + resume + attempts ---------- */
+  let flushExam = null;
+  const examKey = (t, skill, part) => part ? `${t.id}-${skill[0]}${part}` : `${t.id}-${skill}`;
+  const R_START = [0, 1, 6, 11, 16, 21, 27], L_START = [0, 1, 8, 14, 20];
+  const qNum = (k) => { const [pp, i] = k.split("-"); return (pp[0] === "r" ? R_START : L_START)[+pp.slice(1)] + +i; };
+  function collect(root) {
+    const a = {};
+    $$("[data-key]", root).forEach((b) => {
+      const r = b.querySelector("input[type=radio]:checked"), s = b.querySelector("select"), i = b.querySelector(".gapin");
+      const v = r ? r.value : s ? s.value : i ? i.value : "";
+      if (v !== "") a[b.dataset.key] = v;
+    });
+    return a;
+  }
+  function restore(root, a) {
+    for (const [k, v] of Object.entries(a || {})) {
+      const b = root.querySelector(`[data-key="${k}"]`); if (!b) continue;
+      const r = b.querySelector(`input[type=radio][value="${v}"]`); if (r) { r.checked = true; continue; }
+      const s = b.querySelector("select"); if (s) { s.value = v; continue; }
+      const i = b.querySelector(".gapin"); if (i) i.value = v;
+    }
+  }
+  const fmt = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+  function runExam(t, skill, part, items) {
+    const key = examKey(t, skill, part), exam = $("#exam"), d = S.drafts[key];
+    let left = TIME[skill] * 60000, lastSave = 0;
+    if (d && d.ans && Object.keys(d.ans).length) {
+      restore(exam, d.ans); if (!part && d.left > 0) left = d.left;
+      exam.insertAdjacentHTML("beforebegin", `<div class="notice resume">▶ <b>Đang làm tiếp</b> bài bạn làm dở lúc ${new Date(d.t).toLocaleString()} (${Object.keys(d.ans).length}/${items.length} câu${part ? "" : ", còn " + fmt(left)}). <a href="#" id="restart">Làm lại từ đầu</a></div>`);
+      $("#restart").onclick = (e) => { e.preventDefault(); if (confirm("Xoá bài đang làm dở và làm lại từ đầu?")) { delete S.drafts[key]; save(); flushExam = null; router(); } };
+    }
+    const persist = (force) => {
+      const ans = collect(exam); if (!Object.keys(ans).length && !S.drafts[key]) return;
+      S.drafts[key] = { ans, left, t: Date.now() };
+      if (force || Date.now() - lastSave > 20000) { lastSave = Date.now(); save(); } else { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+    };
+    const count = () => { const n = Object.keys(collect(exam)).length; $("#answered").textContent = `${n}/${items.length} answered · tự động lưu ✓`; };
+    exam.addEventListener("change", () => { count(); persist(true); });
+    exam.addEventListener("input", () => { count(); persist(false); });
+    count();
+    flushExam = () => persist(true);
+    window.addEventListener("beforeunload", () => flushExam && flushExam(), { once: true });
+    let submitted = false;
+    const submit = () => {
+      if (submitted) return; submitted = true; flushExam = null; stopAudio(); clearInterval(timerInt); $("#submit").disabled = true;
+      const ans = collect(exam), got = gradeItems(exam, items);
+      if (skill === "listening") $$("details.script").forEach((x) => x.classList.add("unlocked"));
+      S.attempts[key] = { ans, got, total: items.length, t: Date.now(), wrong: items.filter((it) => exam.querySelector(`[data-key="${it.k}"]`).classList.contains("is-bad")).map((it) => it.k) };
+      delete S.drafts[key];
+      showResult(t, skill, part, got, items.length, key);
+    };
+    $("#submit").onclick = () => { const n = items.length - Object.keys(collect(exam)).length; if (n > 0 && !confirm(`Còn ${n} câu chưa làm. Nộp bài?`)) return; submit(); };
+    if (!part) startTimer($("#timer"), left / 60000, () => { alertBox("Time's up! Your answers have been submitted."); submit(); }, (l) => { left = l; if (Date.now() - lastSave > 30000) persist(true); });
+  }
+  function showReview(t, skill, part, items, rv) {
+    const exam = $("#exam"), a = rv.attempt;
+    $(".exam-bar .timer") && ($(".exam-bar .timer").textContent = "");
+    restore(exam, a.ans); const got = gradeItems(exam, items);
+    if (skill === "listening") $$("details.script").forEach((x) => x.classList.add("unlocked"));
+    $("#submit").remove(); $("#answered").remove();
+    exam.insertAdjacentHTML("beforebegin", `<div class="notice review-banner">👀 <b>Xem lại bài làm${rv.who ? " của " + esc(rv.who) : ""}</b> lúc ${new Date(a.t).toLocaleString()}: <b>${got}/${items.length}</b>. Câu sai tô đỏ, có đáp án đúng và giải thích.
+      ${(a.wrong || []).length ? `<br>Câu sai: ${(a.wrong || []).map((k) => `<a href="#" data-jump="${k}">${qNum(k)}</a>`).join(", ")}` : "<br>Không sai câu nào 🎉"}</div>`);
+    $$("[data-jump]").forEach((x) => x.onclick = (e) => { e.preventDefault(); exam.querySelector(`[data-key="${x.dataset.jump}"]`).scrollIntoView({ behavior: "smooth", block: "center" }); });
+    $("#result").innerHTML = `<div class="row">${rv.who ? `<a class="btn ghost" href="#/admin">← Dashboard</a>` : `<a class="btn" href="#/test/${t.id}/${skill}${part ? "/" + part : ""}">Làm lại bài này</a><a class="btn ghost" href="#/test/${t.id}">← ${esc(t.title)}</a>`}</div>`;
+  }
+  let adminCache = null;
+  async function reviewPage(t, skill, part, uid) {
+    const key = examKey(t, skill, part);
+    let attempt = S.attempts[key], who = "";
+    if (uid) {
+      if (!isAdmin()) { app.innerHTML = `<h1>Teachers only</h1><a class="btn" href="#/account">Log in</a>`; return; }
+      if (!adminCache) { app.innerHTML = "<p class='muted'>Loading…</p>"; try { adminCache = await window.Cloud.listUsers(); } catch (e) { app.innerHTML = `<div class="notice">${esc(e.message || e)}</div>`; return; } }
+      const u = adminCache.find((x) => x.uid === uid); attempt = u && (u.state.attempts || {})[key]; who = u ? u.email : uid;
+    }
+    if (!attempt) { app.innerHTML = `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a><h1>Chưa có bài làm</h1><p class="muted">Bài này chưa được nộp lần nào.</p>`; return; }
+    return skill === "reading" ? readingPage(t, part, { attempt, who }) : listeningPage(t, part, { attempt, who });
+  }
+  function readingPage(t, part, review) {
     const parts = part ? [part] : [1, 2, 3, 4, 5, 6]; const starts = [0, 1, 6, 11, 16, 21, 27];
     app.innerHTML = examShell(t, "reading", part, parts.map((p) => readingPart(t, p, starts[p])).join(""));
     const EX = (window.EXPLAIN || {})[t.id] || {};
     const items = parts.flatMap((p) => readingAnswers(t, p).map((it, i) => Object.assign(it, { ex: (EX["r" + p] || [])[i] })));
-    const exam = $("#exam");
-    const count = () => { const n = items.filter((it) => { const b = exam.querySelector(`[data-key="${it.k}"]`); return b && (b.querySelector("input:checked") || (b.querySelector("select") && b.querySelector("select").value !== "") || (b.querySelector(".gapin") && b.querySelector(".gapin").value.trim())); }).length; $("#answered").textContent = `${n}/${items.length} answered`; };
-    exam.addEventListener("input", count); exam.addEventListener("change", count); count();
-    let submitted = false;
-    const submit = () => { if (submitted) return; submitted = true; clearInterval(timerInt); $("#submit").disabled = true; const got = gradeItems(exam, items); showResult(t, "reading", part, got, items.length, part ? t.id + "-r" + part : t.id + "-reading"); };
-    $("#submit").onclick = () => { const left = items.length - +($("#answered").textContent.split("/")[0]); if (left > 0 && !confirm(`Còn ${left} câu chưa làm. Nộp bài?`)) return; submit(); };
-    if (!part) startTimer($("#timer"), TIME.reading, () => { alertBox("Time's up! Your answers have been submitted."); submit(); });
+    return review ? showReview(t, "reading", part, items, review) : runExam(t, "reading", part, items);
   }
 
   /* ---------- listening ---------- */
@@ -473,7 +559,7 @@
       `<details class="script"><summary>Audio script</summary>${Lz.p4.s.map((x) => `<div>${esc(x)}</div>`).join("")}</details>`;
     return h + "</section>";
   }
-  function listeningPage(t, part) {
+  function listeningPage(t, part, review) {
     const parts = part ? [part] : [1, 2, 3, 4]; const starts = [0, 1, 8, 14, 20]; const Lz = t.listening;
     app.innerHTML = examShell(t, "listening", part, `<div class="notice">Bài nghe được đọc bằng giọng đọc của trình duyệt (mỗi đoạn phát 2 lần như thi thật). Dùng Chrome hoặc Safari, đeo tai nghe. Đổi giọng/tốc độ ở nút bánh răng ⚙. Không mở "Audio script" trước khi nộp bài nhé!</div>` + parts.map((p) => listeningPart(t, p, starts[p])).join(""));
     const scripts = {};
@@ -495,20 +581,19 @@
     });
     const EXL = (window.EXPLAIN || {})[t.id] || {};
     items.forEach((it) => { const [pp, ii] = it.k.split("-"); it.ex = (EXL[pp] || [])[+ii]; });
-    const exam = $("#exam"); let submitted = false;
-    const submit = () => { if (submitted) return; submitted = true; stopAudio(); clearInterval(timerInt); $("#submit").disabled = true; const got = gradeItems(exam, items); $$("details.script").forEach((d) => d.classList.add("unlocked")); showResult(t, "listening", part, got, items.length, part ? t.id + "-l" + part : t.id + "-listening"); };
-    $("#submit").onclick = submit;
-    if (!part) startTimer($("#timer"), TIME.listening, () => { alertBox("Time's up!"); submit(); });
+    return review ? showReview(t, "listening", part, items, review) : runExam(t, "listening", part, items);
   }
 
   /* ---------- writing ---------- */
   const wc = (s) => (String(s).trim().match(/[A-Za-zÀ-ỹ0-9']+/g) || []).length;
   function feedbackFor(k) { const f = window.Cloud && window.Cloud.feedback && window.Cloud.feedback[k]; return f && f.text ? `<div class="teacher-fb"><b>Teacher's feedback</b><div>${br(f.text)}</div></div>` : ""; }
   function writeBox(k, title, promptHtml, model, checklist) {
-    const w = S.writing[k];
+    const w = S.writing[k], d = (S.wdraft || {})[k];
+    const useDraft = d && d.text && (!w || d.t > w.t) && d.text !== (w && w.text);
     return `<section class="part wbox" data-k="${k}"><h2>${title}</h2><div class="prompt-card">${promptHtml}</div>
       ${feedbackFor(k)}
-      <textarea class="wtext" placeholder="Write your answer here (about 100 words)…">${esc(w ? w.text : "")}</textarea>
+      ${useDraft ? `<div class="notice resume">▶ <b>Đang viết tiếp</b> bản nháp tự lưu lúc ${new Date(d.t).toLocaleString()}. Nhớ bấm <b>Save & submit</b> khi xong.</div>` : ""}
+      <textarea class="wtext" placeholder="Write your answer here (about 100 words)…">${esc(useDraft ? d.text : w ? w.text : "")}</textarea>
       <div class="row"><span class="wcount muted small">0 words</span><span class="spacer"></span><button class="btn small ghost" data-model>Show model answer</button><button class="btn small" data-save>Save & submit</button></div>
       <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div>
       <div class="check"><b>Self-check</b>${checklist.map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
@@ -518,11 +603,15 @@
     $$(".wbox", root).forEach((box) => {
       const ta = $(".wtext", box), cnt = $(".wcount", box);
       const upd = () => { const n = wc(ta.value); cnt.textContent = n + " words"; cnt.className = "wcount small " + (n >= 90 && n <= 130 ? "goodtxt" : n > 140 ? "lowtxt" : "muted"); };
-      ta.oninput = upd; upd();
+      let tm = null;
+      ta.oninput = () => { upd(); S.wdraft = S.wdraft || {}; S.wdraft[box.dataset.k] = { text: ta.value, t: Date.now() };
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+        clearTimeout(tm); tm = setTimeout(save, 4000); };
+      upd();
       $("[data-model]", box).onclick = (e) => { const m = $(".model", box); m.hidden = !m.hidden; e.target.textContent = m.hidden ? "Show model answer (bài mẫu)" : "Hide model answer"; };
       $("[data-save]", box).onclick = () => {
         if (wc(ta.value) < 20) { alertBox("Viết thêm chút nữa rồi hãy lưu nhé (khoảng 100 từ)."); return; }
-        S.writing[box.dataset.k] = { text: ta.value, words: wc(ta.value), t: Date.now() }; markToday(); save();
+        S.writing[box.dataset.k] = { text: ta.value, words: wc(ta.value), t: Date.now() }; if (S.wdraft) delete S.wdraft[box.dataset.k]; markToday(); save();
         $(".saved", box).textContent = "Saved ✓ " + new Date().toLocaleString() + (window.Cloud && window.Cloud.user ? " · your teacher can now see it" : " · log in so your teacher can see it");
       };
     });
@@ -700,7 +789,7 @@
     if (!isAdmin()) { app.innerHTML = `<div class="kicker">Dashboard</div><h1>Teachers only</h1><p class="muted">Please log in with the teacher account.</p><a class="btn" href="#/account">Log in</a>`; return; }
     app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div><p class="muted">Loading…</p>`;
     let users;
-    try { users = await window.Cloud.listUsers(); } catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}. Check firestore.rules.</div>`; return; }
+    try { users = await window.Cloud.listUsers(); adminCache = users; } catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}. Check firestore.rules.</div>`; return; }
     const rows = users.filter((x) => !admins().includes((x.email || "").toLowerCase()));
     const totalDays = allPlanDays().length, totalW = V.reduce((n, v) => n + v.words.length, 0);
     app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div>
@@ -710,7 +799,11 @@
         const st = x.state || {}, best = st.best || {}, raw = st.raw || {}, wr = st.writing || {};
         const last = x.updatedAt ? new Date(x.updatedAt) : null; const planDone = Object.values(st.plan || {}).filter(Boolean).length;
         const dl = st.examDate ? Math.ceil((new Date(st.examDate) - new Date(today())) / 864e5) : null;
-        const cell = (k) => best[k] != null ? `<b class="${best[k] >= 70 ? "good" : best[k] < 50 ? "low" : ""}">${esc(raw[k] || best[k] + "%")}</b>` : '<span class="muted">-</span>';
+        const att = st.attempts || {}, dr = st.drafts || {};
+        const cell = (k) => { const a = att[k]; const inner = best[k] != null ? `<b class="${best[k] >= 70 ? "good" : best[k] < 50 ? "low" : ""}">${esc(raw[k] || best[k] + "%")}</b>` : '<span class="muted">-</span>';
+          return (a && !k.startsWith("gram") ? `<a href="${examHref(k, true)}/${esc(x.uid)}" title="Xem bài làm gần nhất: ${a.got}/${a.total}">${inner} 👀</a>` : inner) + (dr[k] ? ' <span title="đang làm dở">⏳</span>' : ""); };
+        const wrongs = Object.entries(att).sort((a, b) => b[1].t - a[1].t).slice(0, 12);
+        const drafts = Object.entries(dr).filter(([, d]) => d.ans && Object.keys(d.ans).length);
         return `<section class="student" data-uid="${esc(x.uid)}">
           <div class="student-head"><h2 style="margin:0">${esc(x.email || x.uid)}</h2><span class="muted small">Last active: ${last ? last.toLocaleString() : "never"}</span></div>
           <div class="stats">
@@ -727,6 +820,10 @@
             ${[1, 2, 3, 4].map((p) => `<tr class="muted small"><td>Listening P${p}</td>${T.map((t) => `<td>${cell(t.id + "-l" + p)}</td>`).join("")}</tr>`).join("")}
             <tr><td>Speaking</td>${T.map((t) => `<td>${(st.speak || {})[t.id] ? "✓" : "-"}</td>`).join("")}</tr>
           </tbody></table>
+          <p class="muted small">👀 = bấm để xem bài làm gần nhất (câu sai, đáp án học sinh chọn, giải thích) · ⏳ = đang làm dở</p>
+          <h3>Câu sai gần đây</h3>
+          ${wrongs.length ? wrongs.map(([k, a]) => `<div class="arow small"><span><a href="${examHref(k, true)}/${esc(x.uid)}">${esc(examLabel(k))}</a> · ${a.got}/${a.total} · ${new Date(a.t).toLocaleDateString()}</span><span>${(a.wrong || []).length ? "Sai câu " + (a.wrong || []).map(qNum).join(", ") : "Không sai câu nào 🎉"}</span></div>`).join("") : '<p class="muted small">Chưa nộp bài Reading/Listening nào.</p>'}
+          ${drafts.length ? `<h3>Đang làm dở</h3>${drafts.map(([k, d]) => `<div class="arow small"><span>${esc(examLabel(k))}</span><span class="muted">${Object.keys(d.ans).length} câu · ${new Date(d.t).toLocaleString()}</span></div>`).join("")}` : ""}
           <div class="admin-grid">
             <div><h3>Grammar</h3>${G.map((g) => `<div class="arow small"><span>${esc(g.title)}</span>${cell("gram-" + g.id)}</div>`).join("")}</div>
             <div><h3>Recent activity</h3>${(st.log || []).slice(-14).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted small">No activity yet.</p>'}</div>
@@ -765,7 +862,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Good morning. You will hear a woman talking about a summer art camp.");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   save();
