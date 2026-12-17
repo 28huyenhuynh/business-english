@@ -103,3 +103,12 @@ details.sample p{margin:6px 0}
 .notice.resume{border-left-color:var(--ok);background:var(--ok-soft)}
 .notice.review-banner{border-left-color:#e6a700;background:#fff6c9}
 .notice.resume a,.notice.review-banner a{font-weight:600}
+
+.note-box{margin-top:6px}
+.qb.inline .note-box{display:block;margin:4px 0 10px}
+.note-btn{font:inherit;font-size:13px;border:1px dashed var(--line);background:var(--white);padding:3px 10px;cursor:pointer;color:var(--ink)}
+.note-text{background:#eef3ff;border-left:3px solid var(--red);padding:6px 10px;font-size:14px;margin-bottom:6px}
+.note-in{width:100%;min-height:70px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);margin-bottom:6px}
+.note-item{background:var(--card);border:1px solid var(--line-soft);padding:10px 14px;margin:8px 0}
+.note-head{margin-bottom:4px}
+#gnote{min-height:150px}
