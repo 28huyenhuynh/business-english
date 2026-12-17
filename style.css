@@ -208,3 +208,12 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .arow b.good{color:var(--ok)} .arow b.low{color:var(--red)}
 @media (max-width:720px){.admin-grid{grid-template-columns:1fr;gap:20px}}
 @media (max-width:720px){#adminLink{display:none!important}}
+
+.live{border:2px solid var(--red);padding:12px 16px;margin:18px 0 0}
+.good{color:var(--ok)} .low{color:var(--red)}
+details.att{border-bottom:1px solid var(--line-soft)}
+details.att summary{display:flex;justify-content:space-between;gap:12px;padding:8px 0;cursor:pointer;font-size:14px;list-style:none}
+details.att summary::-webkit-details-marker{display:none}
+details.att summary>span:first-child::before{content:"+ ";color:var(--red);font-weight:700}
+details.att[open] summary>span:first-child::before{content:"− "}
+.wq{padding:8px 0 8px 14px;border-left:3px solid var(--red);margin:0 0 8px;font-size:14px}

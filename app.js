@@ -11,6 +11,8 @@
   }
   let S = Object.assign({ known: {}, best: {}, days: [], log: [], voice: "", rate: 0.9 }, load());
   if (!Array.isArray(S.log)) S.log = [];
+  if (!Array.isArray(S.att)) S.att = [];
+  if (!S.cur || typeof S.cur !== "object") S.cur = {};
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
@@ -25,6 +27,13 @@
     const seen = new Set(S.log.map((x) => x.k + x.t));
     (remote.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
     S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-300);
+    const ids = new Set(S.att.map((x) => x.id));
+    (remote.att || []).forEach((x) => { if (!ids.has(x.id)) { S.att.push(x); ids.add(x.id); } });
+    S.att.sort((a, b) => a.t - b.t); S.att = S.att.slice(-80);
+    for (const [k, c] of Object.entries(remote.cur || {})) {
+      if (!S.cur[k] || (c.upd || 0) > (S.cur[k].upd || 0)) S.cur[k] = c;
+    }
+    for (const k of Object.keys(S.cur)) if (ids.has(S.cur[k].id)) delete S.cur[k];
   }
   function markToday() {
     const d = new Date().toISOString().slice(0, 10);
@@ -258,13 +267,27 @@
   }
 
   /* ---------- quiz engine ---------- */
-  function quiz(pane, pool, key, n) {
-    const qs = shuffle(pool).slice(0, Math.min(n || pool.length, pool.length)).map((q) => {
+  function quiz(pane, pool, key, n, resume) {
+    const saved = key && S.cur[key];
+    if (saved && !resume && saved.i < saved.qs.length) {
+      pane.innerHTML = `<div class="quiz"><div class="qcard result">
+        <h3 style="margin-top:0">Unfinished quiz</h3>
+        <p>You stopped at question ${saved.i + 1}/${saved.qs.length} (${saved.score} correct so far).</p>
+        <div class="row" style="justify-content:center"><button class="btn" id="cont">Continue</button><button class="btn ghost" id="fresh">Start over</button></div></div></div>`;
+      $("#cont").onclick = () => quiz(pane, pool, key, n, saved);
+      $("#fresh").onclick = () => { delete S.cur[key]; save(); quiz(pane, pool, key, n); };
+      return;
+    }
+    const qs = resume ? resume.qs : shuffle(pool).slice(0, Math.min(n || pool.length, pool.length)).map((q) => {
       if (q.t !== "mc") return q;
       const idx = shuffle(q.o.map((_, j) => j));
       return Object.assign({}, q, { o: idx.map((j) => q.o[j]), a: idx.indexOf(q.a) });
     });
-    let i = 0, score = 0; const wrong = [];
+    let i = resume ? resume.i : 0, score = resume ? resume.score : 0;
+    const answers = resume ? resume.answers.slice() : [];
+    const id = resume ? resume.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const start = resume ? resume.start : Date.now();
+    const wrong = answers.filter((x) => !x.ok).map((x) => ({ q: x.q, a: x.a, e: x.e }));
     function show() {
       if (i >= qs.length) return finish();
       const q = qs[i];
@@ -282,7 +305,7 @@
           const j = +b.dataset.j, ok = j === q.a;
           pane.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (+x.dataset.j === q.a) x.classList.add("correct"); });
           if (!ok) b.classList.add("wrong");
-          done(ok, q.o[q.a]);
+          done(ok, q.o[q.a], q.o[j]);
         });
       } else {
         const f = $("#ff"), inp = $("#fin"); inp.focus();
@@ -291,11 +314,13 @@
           const ok = q.a.some((a) => norm(a) === norm(inp.value));
           inp.disabled = true; f.querySelector("button").remove();
           inp.style.borderColor = ok ? "var(--ok)" : "var(--bad)";
-          done(ok, q.a[0]);
+          done(ok, q.a[0], inp.value.trim());
         };
       }
-      function done(ok, ans) {
+      function done(ok, ans, given) {
         if (ok) score++; else wrong.push({ q: q.q, a: ans, e: q.e });
+        answers.push({ q: q.q, a: ans, g: given, ok, e: q.e || "" });
+        if (key) { S.cur[key] = { id, qs, i: i + 1, score, answers, start, upd: Date.now() }; save(); }
         $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "Correct!" : "Not quite."}</b> ${ok ? "" : "Answer: <b>" + esc(ans) + "</b>. "}${esc(q.e || "")}</div>
           <div class="row" style="margin-top:12px">${speakBtn(q.q.replace(/_{2,}/g, ans).replace(/\(.*?\)/g, ""))}<span class="spacer"></span><button class="btn" id="next">${i + 1 < qs.length ? "Next →" : "See results"}</button></div>`;
         const nx = $("#next"); nx.focus(); nx.onclick = () => { i++; show(); };
@@ -303,7 +328,13 @@
     }
     function finish() {
       const pct = Math.round((score / qs.length) * 100);
-      if (key) { S.best[key] = Math.max(S.best[key] || 0, pct); logResult(key, pct); }
+      if (key) {
+        S.best[key] = Math.max(S.best[key] || 0, pct); logResult(key, pct);
+        delete S.cur[key];
+        S.att.push({ id, k: key, pct, score, n: qs.length, t: Date.now(), dur: Math.round((Date.now() - start) / 1000),
+          wrong: answers.filter((x) => !x.ok).map((x) => ({ q: x.q, g: x.g, a: x.a })) });
+        S.att = S.att.slice(-80);
+      }
       markToday(); save();
       pane.innerHTML = `<div class="quiz"><div class="qcard result">
         <div class="score">${pct}%</div><p>${score}/${qs.length} correct${key && S.best[key] ? ` · best ${S.best[key]}%` : ""}</p>
@@ -565,7 +596,7 @@
       return { kw, streakN, week, log };
     };
     app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div>
-      <p class="muted">${rows.length} student${rows.length === 1 ? "" : "s"}. Data updates when a student uses the site while logged in.</p>
+      <div class="row" style="align-items:center"><p class="muted" style="margin:0">${rows.length} student${rows.length === 1 ? "" : "s"}. Updated ${new Date().toLocaleTimeString()}.</p><span class="spacer"></span><button class="btn small" id="reload">↻ Refresh</button></div>
       ${rows.length ? "" : '<div class="notice">No student data yet. Ask your student to log in once.</div>'}
       ${rows.map((x) => {
         const st = x.state || {}, s2 = stat(st);
@@ -577,6 +608,13 @@
         });
         const bests = Object.entries(st.best || {}).sort((a, b) => a[0].localeCompare(b[0]));
         const recent = s2.log.slice(-12).reverse();
+        const att = (st.att || []).slice().reverse();
+        const cur = Object.entries(st.cur || {}).filter(([, c]) => c && c.qs && c.i < c.qs.length);
+        const ago = (t) => { const m = Math.round((now - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(t).toLocaleDateString(); };
+        const mmss = (sec) => sec ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : "";
+        const missCount = {};
+        (st.att || []).forEach((a) => (a.wrong || []).forEach((w) => { const m = missCount[w.q] || (missCount[w.q] = { q: w.q, a: w.a, n: 0 }); m.n++; }));
+        const most = Object.values(missCount).filter((m) => m.n >= 2).sort((a, b) => b.n - a.n).slice(0, 8);
         return `<section class="student">
           <div class="student-head"><h2 style="margin:0">${esc(x.email || x.uid)}</h2>
             <span class="muted small">Last active: ${last ? last.toLocaleString() : "never"}</span></div>
@@ -585,12 +623,19 @@
             <div class="stat"><b>${s2.streakN}</b><span>day streak</span></div>
             <div class="stat"><b>${s2.week}</b><span>days active this week</span></div>
           </div>
+          ${cur.length ? `<div class="live"><h3 style="margin:0 0 8px">In progress</h3>${cur.map(([k, c]) => {
+            const last = c.answers[c.answers.length - 1];
+            return `<div class="arow"><span><b>${esc(labelFor(k))}</b>: question ${c.i + 1}/${c.qs.length}, ${c.score} correct so far</span><span class="muted">${ago(c.upd)}</span></div>${last ? `<div class="muted small" style="padding:4px 0 8px">Last answer: ${esc(last.q)} → <span class="${last.ok ? "good" : "low"}">${esc(last.g)}</span></div>` : ""}`; }).join("")}</div>` : ""}
           <div class="admin-grid">
             <div><h3>Vocabulary by unit</h3>${units.map(({ u, k, missing }) => `<div class="arow"><span>Unit ${u.num}: ${esc(u.title)}</span><b>${k}/${u.vocab.length}</b></div><div class="bar"><span style="width:${Math.round(k / u.vocab.length * 100)}%"></span></div>${missing.length && missing.length < u.vocab.length ? `<div class="muted small" style="margin:6px 0 12px">Not learned: ${missing.map(esc).join(", ")}</div>` : '<div style="height:12px"></div>'}`).join("")}</div>
             <div><h3>Best scores</h3>${bests.length ? bests.map(([k, v]) => `<div class="arow"><span>${esc(labelFor(k))}</span><b class="${v >= 80 ? "good" : v < 50 ? "low" : ""}">${v}%</b></div>`).join("") : '<p class="muted small">No tests yet.</p>'}
-              <h3 style="margin-top:20px">Recent activity</h3>${recent.length ? recent.map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") : '<p class="muted small">No activity yet.</p>'}</div>
+              ${most.length ? `<h3 style="margin-top:20px">Most missed</h3>${most.map((m) => `<div class="arow small"><span>${esc(m.q)} <span class="good">(${esc(m.a)})</span></span><b class="low">${m.n}×</b></div>`).join("")}` : ""}
+              <h3 style="margin-top:20px">Test history</h3>${att.length ? att.slice(0, 30).map((a) => `<details class="att"><summary><span>${esc(labelFor(a.k))}</span><span><b class="${a.pct >= 80 ? "good" : a.pct < 50 ? "low" : ""}">${a.pct}%</b> <span class="muted small">${a.score}/${a.n}${a.dur ? " · " + mmss(a.dur) : ""} · ${new Date(a.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></span></summary>
+                ${a.wrong && a.wrong.length ? a.wrong.map((w) => `<div class="wq"><div>${esc(w.q)}</div><div class="small">Answered: <span class="low">${esc(w.g || "")}</span> · Correct: <span class="good">${esc(w.a)}</span></div></div>`).join("") : '<p class="small good" style="margin:8px 0">All correct.</p>'}</details>`).join("")
+                : recent.length ? recent.map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") : '<p class="muted small">No tests yet.</p>'}</div>
           </div></section>`;
       }).join("")}`;
+    $("#reload").onclick = () => adminPage();
   }
   window.App = {
     getState: () => S,
@@ -606,7 +651,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Hello! Welcome to our office. Did you have a good trip?");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], att: [], cur: {}, voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   router();

@@ -22,7 +22,7 @@ if (cfg && cfg.apiKey) {
   const db = F.getFirestore(fb);
   let timer = null;
 
-  const pack = (st) => ({ known: st.known || {}, best: st.best || {}, days: st.days || [], log: st.log || [] });
+  const pack = (st) => ({ known: st.known || {}, best: st.best || {}, days: st.days || [], log: st.log || [], att: st.att || [], cur: st.cur || {} });
 
   const Cloud = {
     user: null,
