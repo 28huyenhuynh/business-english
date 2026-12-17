@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business English Practice</title>
-<meta name="description" content="Luyện từ vựng, ngữ pháp, phát âm và làm bài test theo giáo trình Business Result Pre-intermediate.">
+<meta name="description" content="Vocabulary, grammar, pronunciation and tests for Business Result Pre-intermediate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -13,15 +13,15 @@
 </head>
 <body>
 <header class="topbar">
-  <a href="#/" class="brand"><span class="logo">EN</span><span>Business English <em>/ tiếng Anh công sở</em></span></a>
+  <a href="#/" class="brand"><span class="logo">EN</span><span>Business English <em>/ Business Result</em></span></a>
   <nav class="nav" id="nav">
-    <a href="#/" data-route="home">Trang chủ</a>
-    <a href="#/units" data-route="units">Bài học</a>
-    <a href="#/grammar" data-route="grammar">Ngữ pháp</a>
-    <a href="#/pron" data-route="pron">Phát âm</a>
-    <a href="#/test" data-route="test">Kiểm tra</a>
+    <a href="#/" data-route="home">Home</a>
+    <a href="#/units" data-route="units">Units</a>
+    <a href="#/grammar" data-route="grammar">Grammar</a>
+    <a href="#/pron" data-route="pron">Pronunciation</a>
+    <a href="#/test" data-route="test">Test</a>
   </nav>
-  <button class="icon-btn" id="settingsBtn" aria-label="Cài đặt" title="Cài đặt">
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
 </header>
@@ -30,22 +30,22 @@
 
 <dialog id="settings" class="dialog">
   <form method="dialog">
-    <h2>Cài đặt</h2>
-    <label class="field">Giọng đọc
+    <h2>Settings</h2>
+    <label class="field">Voice
       <select id="voiceSel"></select>
     </label>
-    <label class="field">Tốc độ đọc: <b id="rateVal">0.9</b>
+    <label class="field">Speed: <b id="rateVal">0.9</b>
       <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" value="0.9">
     </label>
-    <button type="button" class="btn ghost" id="testVoice">Nghe thử</button>
+    <button type="button" class="btn ghost" id="testVoice">Test voice</button>
     <hr>
-    <button type="button" class="btn danger" id="resetBtn">Xoá toàn bộ tiến độ</button>
-    <p class="muted small">Tiến độ được lưu trên trình duyệt của máy này.</p>
-    <div class="dialog-actions"><button class="btn">Đóng</button></div>
+    <button type="button" class="btn danger" id="resetBtn">Reset all progress</button>
+    <p class="muted small">Progress is saved in this browser on this device.</p>
+    <div class="dialog-actions"><button class="btn">Close</button></div>
   </form>
 </dialog>
 
-<footer class="footer"><span>Luyện tập theo giáo trình <i>Business Result Pre-intermediate</i></span><span>Nội dung bài tập do giáo viên soạn</span></footer>
+<footer class="footer"><span>Practice based on <i>Business Result Pre-intermediate</i></span><span>Exercises written by your teacher</span></footer>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

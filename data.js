@@ -112,9 +112,9 @@ window.DATA = {
     {
      "h": "Present simple vs present continuous",
      "b": [
-      "<b>Present simple</b> = việc thường xuyên, sự thật: <i>I work for VietnamWorks. We provide online recruitment.</i>",
-      "<b>Present continuous</b> = việc đang diễn ra quanh thời điểm này: <i>I'm working on a new project this month.</i>",
-      "Dấu hiệu: usually, every day → simple; now, this week, at the moment → continuous."
+      "<b>Present simple</b> = routines and facts: <i>I work for VietnamWorks. We provide online recruitment.</i>",
+      "<b>Present continuous</b> = things happening around now: <i>I'm working on a new project this month.</i>",
+      "Signal words: usually, every day → simple; now, this week, at the moment → continuous."
      ]
     },
     {
@@ -385,7 +385,7 @@ window.DATA = {
      "h": "Answering the phone",
      "b": [
       "<i>Good morning, VietnamWorks, Lan speaking.</i>",
-      "Gọi đi: <i>Hello, this is Lan from VietnamWorks.</i> (không nói I am Lan / Here is Lan)",
+      "Making a call: <i>Hello, this is Lan from VietnamWorks.</i> (not I am Lan / Here is Lan)",
       "<i>Could I speak to Mr Nam, please?</i>",
       "<i>Hold on, I'll put you through.</i>"
      ]
@@ -402,11 +402,11 @@ window.DATA = {
     {
      "h": "Discourse markers",
      "b": [
-      "<b>However</b> = đối lập.",
-      "<b>Actually</b> = nói sự thật, sửa thông tin.",
-      "<b>To be honest</b> = nói ý kiến thật.",
-      "<b>For example</b> = đưa ví dụ.",
-      "<b>Anyway</b> = quay lại chủ đề chính."
+      "<b>However</b> = contrast (tuy nhiên).",
+      "<b>Actually</b> = giving the real situation (thật ra).",
+      "<b>To be honest</b> = giving your true opinion (nói thật là).",
+      "<b>For example</b> = giving an example (ví dụ).",
+      "<b>Anyway</b> = going back to the main topic (dù sao thì)."
      ]
     }
    ],
@@ -1600,9 +1600,9 @@ window.DATA = {
    {
     "h": "Different meaning",
     "b": [
-     "remember/forget <b>doing</b> = đã làm; remember/forget <b>to do</b> = phải làm.",
-     "stop <b>doing</b> = ngừng; stop <b>to do</b> = dừng lại để làm.",
-     "try <b>doing</b> = thử; try <b>to do</b> = cố gắng."
+     "remember/forget <b>doing</b> = something you did (đã làm); remember/forget <b>to do</b> = something you must do (phải làm).",
+     "stop <b>doing</b> = quit (ngừng); stop <b>to do</b> = stop in order to do (dừng lại để làm).",
+     "try <b>doing</b> = experiment (thử); try <b>to do</b> = make an effort (cố gắng)."
     ]
    },
    {

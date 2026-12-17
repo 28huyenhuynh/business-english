@@ -40,7 +40,7 @@
     if (sel) {
       sel.innerHTML = voices.length
         ? voices.map((v) => `<option value="${esc(v.name)}" ${v.name === S.voice ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")
-        : '<option value="">Giọng mặc định</option>';
+        : '<option value="">Default voice</option>';
     }
   }
   function pickVoice() {
@@ -49,7 +49,7 @@
       voices.find((v) => /en-US/i.test(v.lang)) || voices.find((v) => /en-GB/i.test(v.lang)) || voices[0] || null;
   }
   function say(text, rate) {
-    if (!("speechSynthesis" in window)) { alertBox("Trình duyệt này chưa hỗ trợ đọc to. Hãy dùng Chrome hoặc Safari."); return; }
+    if (!("speechSynthesis" in window)) { alertBox("This browser cannot read text aloud. Please use Chrome or Safari."); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
@@ -77,12 +77,12 @@
       }
       onResult(finalText + interim);
     };
-    r.onerror = (ev) => { if (ev.error === "not-allowed") alertBox("Cần cho phép dùng micro để luyện nói."); };
+    r.onerror = (ev) => { if (ev.error === "not-allowed") alertBox("Please allow microphone access to practise speaking."); };
     r.onend = () => onEnd(finalText);
     try { r.start(); } catch (e) { return null; }
     return r;
   }
-  const srNotice = SR ? "" : '<div class="notice">Phần ghi âm và chấm phát âm chạy tốt nhất trên <b>Google Chrome</b> (máy tính hoặc Android). Trên iPhone hãy dùng Safari bản mới; nếu không được, cô vẫn có thể nghe mẫu và tự đọc theo.</div>';
+  const srNotice = SR ? "" : '<div class="notice">Recording and pronunciation scoring work best in <b>Google Chrome</b> (computer or Android). On iPhone, use the latest Safari. If it does not work, you can still listen to the model and read along.</div>';
 
   /* ---------- router ---------- */
   function setActive(route) {
@@ -114,25 +114,25 @@
         <div>
           <div class="kicker">Business Result · Pre-intermediate</div>
           <h1>Business<br>English<span>.</span></h1>
-          <p>Mỗi ngày 15 phút: ôn từ vựng, luyện phát âm và làm bài kiểm tra theo các bài đã học trên lớp.</p>
-          <a class="btn" href="#/unit/${esc(su.id)}/flash">Bắt đầu luyện hôm nay →</a>
+          <p>15 minutes a day: review vocabulary, practise pronunciation and take quick tests on the lessons from class.</p>
+          <a class="btn" href="#/unit/${esc(su.id)}/flash">Start today's practice →</a>
         </div>
         <div class="hero-side">
           <div class="hero-years">UNIT 01 / 0${D.units.length}</div>
           <div class="stats" style="border:0;margin:0">
-            <div class="stat"><b>${knownW}</b><span>/ ${totalW} từ đã thuộc</span></div>
-            <div class="stat"><b>${streak()}</b><span>ngày liên tiếp</span></div>
-            <div class="stat"><b>${tests}</b><span>bài test</span></div>
+            <div class="stat"><b>${knownW}</b><span>/ ${totalW} words learned</span></div>
+            <div class="stat"><b>${streak()}</b><span>day streak</span></div>
+            <div class="stat"><b>${tests}</b><span>tests taken</span></div>
           </div>
         </div>
       </section>
-      <h2>Luyện mỗi ngày <small>daily practice</small></h2>
+      <h2>Daily practice <small>15 minutes</small></h2>
       <div class="grid steps">
-        <a class="card" href="#/unit/${esc(su.id)}/flash"><span class="num">01</span><h3>Flashcard</h3><span class="sub">5 phút</span><div class="muted small">Lật thẻ, nghe phát âm, đánh dấu từ đã thuộc.</div></a>
-        <a class="card" href="#/pron/read"><span class="num">02</span><h3>Đọc to</h3><span class="sub">5 phút</span><div class="muted small">Nghe mẫu rồi đọc theo, máy chấm từng từ.</div></a>
-        <a class="card" href="#/test"><span class="num">03</span><h3>Bài test nhanh</h3><span class="sub">5 phút</span><div class="muted small">10 câu trộn từ các bài đã học.</div></a>
+        <a class="card" href="#/unit/${esc(su.id)}/flash"><span class="num">01</span><h3>Flashcards</h3><span class="sub">5 minutes</span><div class="muted small">Flip the cards, listen, and mark the words you know.</div></a>
+        <a class="card" href="#/pron/read"><span class="num">02</span><h3>Read aloud</h3><span class="sub">5 minutes</span><div class="muted small">Listen to the model, read it back, and get each word checked.</div></a>
+        <a class="card" href="#/test"><span class="num">03</span><h3>Quick test</h3><span class="sub">5 minutes</span><div class="muted small">10 mixed questions from all lessons.</div></a>
       </div>
-      <h2>Bài học <small>contents</small></h2>
+      <h2>Contents <small>all units</small></h2>
       ${unitCards()}`;
   }
   function suggestUnit() {
@@ -144,19 +144,19 @@
       const best = S.best["quiz-" + u.id];
       return `<a class="card" href="#/unit/${u.id}">
         <span class="num">0${u.num}</span>
-        <h3>${esc(u.vi)}</h3>
-        <span class="sub">${esc(u.title)}</span>
+        <h3>${esc(u.title)}</h3>
+        <span class="sub">${esc(u.vi)}</span>
         <div class="muted small">${esc(u.lessons)}</div>
         <div class="bar"><span style="width:${pct}%"></span></div>
-        <div class="muted small" style="margin-top:6px">${k}/${u.vocab.length} từ${best != null ? ` · test tốt nhất ${best}%` : ""}</div>
+        <div class="muted small" style="margin-top:6px">${k}/${u.vocab.length} words${best != null ? ` · best test ${best}%` : ""}</div>
       </a>`;
     }).join("")}
-      <a class="card" href="#/grammar"><span class="num">0${D.units.length + 1}</span><h3>Ngữ pháp</h3><span class="sub">${esc(D.grammar.title)}</span><div class="muted small">${esc(D.grammar.vi)}</div></a>
-      <a class="card" href="#/pron"><span class="num">0${D.units.length + 2}</span><h3>Phát âm</h3><span class="sub">pronunciation</span><div class="muted small">Cặp từ, trọng âm, đọc to</div></a>
+      <a class="card" href="#/grammar"><span class="num">0${D.units.length + 1}</span><h3>Grammar</h3><span class="sub">${esc(D.grammar.vi)}</span><div class="muted small">${esc(D.grammar.title)}</div></a>
+      <a class="card" href="#/pron"><span class="num">0${D.units.length + 2}</span><h3>Pronunciation</h3><span class="sub">phát âm</span><div class="muted small">Minimal pairs, word stress, read aloud</div></a>
     </div>`;
   }
   function unitsPage() {
-    app.innerHTML = `<div class="kicker">Contents</div><div class="page-head"><h1>Bài học</h1><span class="en">chọn một unit</span></div><p class="muted">Mỗi unit có từ vựng, ghi chú ngữ pháp và mẫu câu, bài test và luyện nói.</p>${unitCards()}`;
+    app.innerHTML = `<div class="kicker">Contents</div><div class="page-head"><h1>Units</h1><span class="en">choose a unit</span></div><p class="muted">Each unit has vocabulary, grammar and key phrases, a quiz and speaking practice.</p>${unitCards()}`;
   }
 
   function tabs(base, cur, list) {
@@ -165,10 +165,10 @@
 
   function unitPage(u, tab) {
     markToday();
-    const head = `<a class="back-link" href="#/units">← Tất cả bài học</a>
+    const head = `<a class="back-link" href="#/units">← All units</a>
       <div class="kicker" style="margin-top:18px">Unit 0${u.num} · ${esc(u.lessons)}</div>
-      <div class="page-head"><h1>${esc(u.vi)}</h1><span class="en">${esc(u.title)}</span></div>
-      ${tabs("#/unit/" + u.id, tab, [["vocab", "Từ vựng"], ["flash", "Flashcard"], ["notes", "Ngữ pháp & mẫu câu"], ["quiz", "Bài test"], ["speak", "Luyện nói"]])}`;
+      <div class="page-head"><h1>${esc(u.title)}</h1><span class="en">${esc(u.vi)}</span></div>
+      ${tabs("#/unit/" + u.id, tab, [["vocab", "Vocabulary"], ["flash", "Flashcards"], ["notes", "Grammar & phrases"], ["quiz", "Quiz"], ["speak", "Speaking"]])}`;
     app.innerHTML = head + '<div id="pane"></div>';
     const pane = $("#pane");
     if (tab === "vocab") vocabList(pane, u);
@@ -180,7 +180,7 @@
   }
 
   function vocabList(pane, u) {
-    pane.innerHTML = `<p class="muted small">Bấm loa để nghe. Bấm vào từ để đánh dấu đã thuộc.</p>
+    pane.innerHTML = `<p class="muted small">Tap the speaker to listen. Tap a word to mark it as learned.</p>
       <div class="vlist">${u.vocab.map((v, i) => {
         const k = S.known[u.id + "|" + v.w];
         return `<div class="vitem ${k ? "known" : ""}" data-i="${i}">
@@ -189,7 +189,7 @@
             <div class="w">${esc(v.w)} <span class="vi">· ${esc(v.vi)}</span></div>
             <div class="ex">${esc(v.ex)}</div>
           </div>
-          ${k ? '<span class="tick">✓ Đã thuộc</span>' : ""}
+          ${k ? '<span class="tick">✓ Learned</span>' : ""}
         </div>`;
       }).join("")}</div>`;
     pane.querySelectorAll("[data-toggle]").forEach((el) => el.addEventListener("click", () => {
@@ -206,23 +206,23 @@
     let i = 0;
     function draw() {
       if (i >= deck.length) {
-        pane.innerHTML = `<div class="qcard result"><div class="score">✓</div><h2 style="justify-content:center">Xong một lượt!</h2>
-          <p class="muted">Đã thuộc ${knownCount(u)}/${u.vocab.length} từ của unit này.</p>
-          <div class="row" style="justify-content:center"><button class="btn" id="again">Học lại</button><a class="btn ghost" href="#/unit/${u.id}/quiz">Làm bài test</a></div></div>`;
+        pane.innerHTML = `<div class="qcard result"><div class="score">✓</div><h2 style="justify-content:center">Round complete!</h2>
+          <p class="muted">${knownCount(u)}/${u.vocab.length} words learned in this unit.</p>
+          <div class="row" style="justify-content:center"><button class="btn" id="again">Study again</button><a class="btn ghost" href="#/unit/${u.id}/quiz">Take the quiz</a></div></div>`;
         $("#again").onclick = () => flashcards(pane, u);
         return;
       }
       const v = deck[i];
       pane.innerHTML = `<div class="fc-wrap">
-        <div class="progress-line">${onlyNew ? "Từ chưa thuộc" : "Ôn tất cả"} · ${i + 1}/${deck.length}</div>
+        <div class="progress-line">${onlyNew ? "New words" : "Review all"} · ${i + 1}/${deck.length}</div>
         <div class="flash" id="card"><div class="flash-inner">
-          <div class="face"><div class="big">${esc(v.w)}</div><div class="hint">Chạm để lật thẻ</div></div>
-          <div class="face back"><div class="big" style="font-size:24px">${esc(v.vi)}</div><p style="font-style:italic;margin:12px 0 0">${esc(v.ex)}</p><div class="hint">Chạm để lật lại</div></div>
+          <div class="face"><div class="big">${esc(v.w)}</div><div class="hint">Tap to flip</div></div>
+          <div class="face back"><div class="big" style="font-size:24px">${esc(v.vi)}</div><p style="font-style:italic;margin:12px 0 0">${esc(v.ex)}</p><div class="hint">Tap to flip back</div></div>
         </div></div>
         <div class="row" style="justify-content:center">
           ${speakBtn(v.w)}
-          <button class="btn ghost" id="no">Chưa nhớ</button>
-          <button class="btn ok" id="yes">Đã nhớ ✓</button>
+          <button class="btn ghost" id="no">Not yet</button>
+          <button class="btn ok" id="yes">Got it ✓</button>
         </div></div>`;
       const card = $("#card");
       card.onclick = () => { card.classList.toggle("flipped"); if (card.classList.contains("flipped")) say(v.ex); };
@@ -234,7 +234,7 @@
   }
 
   function notes(pane, list) {
-    pane.innerHTML = `<p class="muted small">Bấm vào câu in nghiêng để nghe đọc mẫu.</p>` +
+    pane.innerHTML = `<p class="muted small">Tap an example in italics to hear it.</p>` +
       list.map((n) => `<div class="note"><h3>${esc(n.h)}</h3><ul>${n.b.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
     pane.querySelectorAll(".note i").forEach((el) => el.addEventListener("click", () => say(el.textContent.replace(/\(.*?\)/g, ""))));
   }
@@ -252,12 +252,12 @@
       const q = qs[i];
       const qText = esc(q.q).replace(/_{2,}/g, "<b>______</b>");
       pane.innerHTML = `<div class="quiz"><div class="qcard">
-        <div class="qhead"><span>Câu ${i + 1}/${qs.length}</span><span>Điểm: ${score}</span></div>
+        <div class="qhead"><span>Question ${i + 1}/${qs.length}</span><span>Score: ${score}</span></div>
         <div class="bar" style="margin-bottom:12px"><span style="width:${(i / qs.length) * 100}%"></span></div>
         <div class="qtext">${qText}</div>
         ${q.t === "mc"
           ? `<div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>`
-          : `<form id="ff" autocomplete="off"><input class="fill" id="fin" placeholder="Gõ đáp án…" autocapitalize="off" spellcheck="false"><div class="row" style="margin-top:10px"><button class="btn">Kiểm tra</button></div></form>`}
+          : `<form id="ff" autocomplete="off"><input class="fill" id="fin" placeholder="Type your answer…" autocapitalize="off" spellcheck="false"><div class="row" style="margin-top:10px"><button class="btn">Check</button></div></form>`}
         <div id="fb"></div></div></div>`;
       if (q.t === "mc") {
         pane.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
@@ -278,8 +278,8 @@
       }
       function done(ok, ans) {
         if (ok) score++; else wrong.push({ q: q.q, a: ans, e: q.e });
-        $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "Đúng rồi!" : "Chưa đúng."}</b> ${ok ? "" : "Đáp án: <b>" + esc(ans) + "</b>. "}${esc(q.e || "")}</div>
-          <div class="row" style="margin-top:12px">${speakBtn(q.q.replace(/_{2,}/g, ans).replace(/\(.*?\)/g, ""))}<span class="spacer"></span><button class="btn" id="next">${i + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả"}</button></div>`;
+        $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "Correct!" : "Not quite."}</b> ${ok ? "" : "Answer: <b>" + esc(ans) + "</b>. "}${esc(q.e || "")}</div>
+          <div class="row" style="margin-top:12px">${speakBtn(q.q.replace(/_{2,}/g, ans).replace(/\(.*?\)/g, ""))}<span class="spacer"></span><button class="btn" id="next">${i + 1 < qs.length ? "Next →" : "See results"}</button></div>`;
         const nx = $("#next"); nx.focus(); nx.onclick = () => { i++; show(); };
       }
     }
@@ -288,10 +288,10 @@
       if (key) { S.best[key] = Math.max(S.best[key] || 0, pct); }
       markToday(); save();
       pane.innerHTML = `<div class="quiz"><div class="qcard result">
-        <div class="score">${pct}%</div><p>${score}/${qs.length} câu đúng${key && S.best[key] ? ` · tốt nhất ${S.best[key]}%` : ""}</p>
-        <p class="muted">${pct >= 80 ? "Rất tốt! 👏" : pct >= 50 ? "Khá ổn, ôn lại các câu sai nhé." : "Ôn lại từ vựng rồi làm lại nhé."}</p>
-        <div class="row" style="justify-content:center"><button class="btn" id="redo">Làm bài mới</button></div>
-        ${wrong.length ? `<h3 style="margin-top:20px;text-align:left">Câu cần ôn lại</h3>${wrong.map((w) => `<div class="review-item">${esc(w.q)}<br><b style="color:var(--ok)">${esc(w.a)}</b> <span class="muted">${esc(w.e || "")}</span></div>`).join("")}` : ""}
+        <div class="score">${pct}%</div><p>${score}/${qs.length} correct${key && S.best[key] ? ` · best ${S.best[key]}%` : ""}</p>
+        <p class="muted">${pct >= 80 ? "Excellent! 👏" : pct >= 50 ? "Good job. Review the questions you missed." : "Review the vocabulary and try again."}</p>
+        <div class="row" style="justify-content:center"><button class="btn" id="redo">New quiz</button></div>
+        ${wrong.length ? `<h3 style="margin-top:20px;text-align:left">Review these</h3>${wrong.map((w) => `<div class="review-item">${esc(w.q)}<br><b style="color:var(--ok)">${esc(w.a)}</b> <span class="muted">${esc(w.e || "")}</span></div>`).join("")}` : ""}
       </div></div>`;
       $("#redo").onclick = () => quiz(pane, pool, key, n);
     }
@@ -300,29 +300,29 @@
 
   /* ---------- speaking ---------- */
   function speaking(pane, u) {
-    pane.innerHTML = srNotice + `<p class="muted">Chọn một câu hỏi, bấm <b>Nói</b> và trả lời khoảng 45-60 giây. Cố gắng dùng từ vựng của unit này.</p>
-      <div class="prompts">${u.speak.map((q, i) => `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div><button class="btn small" data-rec="${i}">🎤 Nói</button></div>`).join("")}</div>
+    pane.innerHTML = srNotice + `<p class="muted">Choose a question, tap <b>Speak</b> and answer for about 45-60 seconds. Try to use the vocabulary from this unit.</p>
+      <div class="prompts">${u.speak.map((q, i) => `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div><button class="btn small" data-rec="${i}">🎤 Speak</button></div>`).join("")}</div>
       <div id="out"></div>`;
     const out = $("#out"); let rec = null, t0 = 0;
     pane.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => {
       if (rec) { rec.stop(); return; }
-      if (!SR) { alertBox("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome."); return; }
-      t0 = Date.now(); b.innerHTML = '<span class="rec-dot"></span> Dừng';
-      out.innerHTML = `<div class="out-card"><b>Đang nghe…</b><div class="transcript" id="tr"></div></div>`;
+      if (!SR) { alertBox("This browser does not support speech recognition. Please use Chrome."); return; }
+      t0 = Date.now(); b.innerHTML = '<span class="rec-dot"></span> Stop';
+      out.innerHTML = `<div class="out-card"><b>Listening…</b><div class="transcript" id="tr"></div></div>`;
       rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; }, (finalText) => {
-        rec = null; b.innerHTML = "🎤 Nói"; markToday();
+        rec = null; b.innerHTML = "🎤 Speak"; markToday();
         const secs = Math.round((Date.now() - t0) / 1000);
         const words = norm(finalText).split(" ").filter(Boolean);
         const used = u.vocab.filter((v) => {
           const key = norm(v.w.split("/")[0]).replace(/\b(be|a|an|the)\b/g, "").trim().split(" ")[0];
           return key && words.some((w) => w.startsWith(key.slice(0, Math.max(4, key.length - 2))));
         });
-        out.innerHTML = `<div class="out-card"><h3>Kết quả</h3>
-          <p class="transcript" style="color:var(--ink)">${esc(finalText || "(Không nghe rõ, thử lại nhé)")}</p>
-          <p class="small muted">${secs} giây · ${words.length} từ${secs ? ` · khoảng ${Math.round(words.length / secs * 60)} từ/phút` : ""}</p>
-          <div>${used.length ? "Từ vựng của unit đã dùng: " + used.map((v) => `<span class="used">${esc(v.w)}</span>`).join("") : '<span class="muted small">Chưa dùng từ vựng nào của unit. Thử thêm 2-3 từ nhé!</span>'}</div></div>`;
+        out.innerHTML = `<div class="out-card"><h3>Your answer</h3>
+          <p class="transcript" style="color:var(--ink)">${esc(finalText || "(Couldn't hear you clearly. Please try again.)")}</p>
+          <p class="small muted">${secs} seconds · ${words.length} words${secs ? ` · about ${Math.round(words.length / secs * 60)} words/minute` : ""}</p>
+          <div>${used.length ? "Unit vocabulary you used: " + used.map((v) => `<span class="used">${esc(v.w)}</span>`).join("") : '<span class="muted small">No unit vocabulary yet. Try to use 2-3 words!</span>'}</div></div>`;
       });
-      if (!rec) { b.innerHTML = "🎤 Nói"; alertBox("Không bật được micro."); }
+      if (!rec) { b.innerHTML = "🎤 Speak"; alertBox("Could not start the microphone."); }
     });
   }
 
@@ -331,7 +331,7 @@
     markToday();
     const g = D.grammar;
     app.innerHTML = `<div class="kicker">Grammar</div><div class="page-head"><h1>${esc(g.title)}</h1><span class="en">${esc(g.vi)}</span></div>
-      ${tabs("#/grammar", tab, [["notes", "Ghi chú"], ["quiz", "Bài test"]])}<div id="pane"></div>`;
+      ${tabs("#/grammar", tab, [["notes", "Notes"], ["quiz", "Quiz"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "quiz") quiz(pane, g.quiz, "quiz-grammar", 12); else notes(pane, g.notes);
   }
@@ -339,15 +339,15 @@
   /* ---------- pronunciation ---------- */
   function pronPage(tab) {
     markToday();
-    app.innerHTML = `<div class="kicker">Pronunciation</div><div class="page-head"><h1>Phát âm</h1><span class="en">nghe phân biệt, trọng âm, đọc to</span></div>
-      ${tabs("#/pron", tab, [["pairs", "Nghe phân biệt"], ["stress", "Trọng âm"], ["read", "Đọc to"]])}<div id="pane"></div>`;
+    app.innerHTML = `<div class="kicker">Pronunciation</div><div class="page-head"><h1>Pronunciation</h1><span class="en">phát âm</span></div>
+      ${tabs("#/pron", tab, [["pairs", "Minimal pairs"], ["stress", "Word stress"], ["read", "Read aloud"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "stress") stressGame(pane); else if (tab === "read") readAloud(pane); else pairsGame(pane);
   }
 
   function pairsGame(pane) {
     const groups = D.pron.pairs;
-    pane.innerHTML = `<label class="small muted">Chọn nhóm âm: <select class="inline" id="grp">${groups.map((g, i) => `<option value="${i}">${esc(g.focus)}</option>`).join("")}<option value="all">Tất cả</option></select></label><div id="game"></div>`;
+    pane.innerHTML = `<label class="small muted">Sound group: <select class="inline" id="grp">${groups.map((g, i) => `<option value="${i}">${esc(g.focus)}</option>`).join("")}<option value="all">All</option></select></label><div id="game"></div>`;
     const sel = $("#grp");
     sel.onchange = () => run(sel.value);
     run("0");
@@ -358,14 +358,14 @@
       const game = $("#game");
       function next() {
         if (i >= rounds.length) {
-          game.innerHTML = `<div class="qcard result"><div class="score">${score}/${rounds.length}</div><p class="muted">Nghe đúng ${score} lần.</p><button class="btn" id="re">Chơi lại</button></div>`;
+          game.innerHTML = `<div class="qcard result"><div class="score">${score}/${rounds.length}</div><p class="muted">You heard ${score} words correctly.</p><button class="btn" id="re">Play again</button></div>`;
           $("#re").onclick = () => run(gv); return;
         }
         const pair = shuffle(rounds[i]); const target = pair[Math.floor(Math.random() * 2)];
         game.innerHTML = `<div class="qcard" style="margin-top:14px;text-align:center">
-          <div class="qhead"><span>${i + 1}/${rounds.length}</span><span>Điểm: ${score}</span></div>
-          <p>Bấm nghe, rồi chọn từ bạn nghe được.</p>
-          <button class="btn" id="play">🔊 Nghe</button> <button class="btn ghost" id="slow">🐢 Nghe chậm</button>
+          <div class="qhead"><span>${i + 1}/${rounds.length}</span><span>Score: ${score}</span></div>
+          <p>Listen, then choose the word you hear.</p>
+          <button class="btn" id="play">🔊 Listen</button> <button class="btn ghost" id="slow">🐢 Slow</button>
           <div class="pair-btns">${pair.map((w) => `<button class="opt" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
           <div id="fb"></div></div>`;
         $("#play").onclick = () => say(target); $("#slow").onclick = () => say(target, 0.6);
@@ -374,7 +374,7 @@
           const ok = b.dataset.w === target; if (ok) score++;
           game.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("correct"); });
           if (!ok) b.classList.add("wrong");
-          $("#fb").innerHTML = `<div class="row" style="justify-content:center;margin-top:8px">${pair.map((w) => `<button class="btn ghost small" data-say="${esc(w)}">🔊 ${esc(w)}</button>`).join("")}<button class="btn small" id="nx">Tiếp →</button></div>`;
+          $("#fb").innerHTML = `<div class="row" style="justify-content:center;margin-top:8px">${pair.map((w) => `<button class="btn ghost small" data-say="${esc(w)}">🔊 ${esc(w)}</button>`).join("")}<button class="btn small" id="nx">Next →</button></div>`;
           $("#nx").onclick = () => { i++; next(); };
         });
       }
@@ -386,13 +386,13 @@
     const list = shuffle(D.pron.stress); let i = 0, score = 0;
     function next() {
       if (i >= list.length) {
-        pane.innerHTML = `<div class="qcard result"><div class="score">${score}/${list.length}</div><p class="muted">Chọn đúng trọng âm ${score} từ.</p><button class="btn" id="re">Làm lại</button></div>`;
+        pane.innerHTML = `<div class="qcard result"><div class="score">${score}/${list.length}</div><p class="muted">You found the stress in ${score} words.</p><button class="btn" id="re">Try again</button></div>`;
         $("#re").onclick = () => stressGame(pane); return;
       }
       const [word, k] = list[i], syl = D.pron.stressSyl[word];
       pane.innerHTML = `<div class="qcard" style="text-align:center">
-        <div class="qhead"><span>${i + 1}/${list.length}</span><span>Điểm: ${score}</span></div>
-        <p>Âm tiết nào được nhấn trong từ <b>${esc(word)}</b>?</p>
+        <div class="qhead"><span>${i + 1}/${list.length}</span><span>Score: ${score}</span></div>
+        <p>Which syllable is stressed in <b>${esc(word)}</b>?</p>
         <div class="syls">${syl.map((s, j) => `<button class="syl" data-j="${j}">${esc(s)}</button>`).join("")}</div>
         <div id="fb"></div></div>`;
       pane.querySelectorAll(".syl").forEach((b) => b.onclick = () => {
@@ -400,7 +400,7 @@
         pane.querySelectorAll(".syl").forEach((x) => { x.disabled = true; if (+x.dataset.j === k) x.classList.add("correct"); });
         if (!ok) b.classList.add("wrong");
         const shown = syl.map((s, j) => (j === k ? s.toUpperCase() : s)).join("-");
-        $("#fb").innerHTML = `<p><b>${esc(shown)}</b></p><div class="row" style="justify-content:center">${speakBtn(word)}<button class="btn small" id="nx">Tiếp →</button></div>`;
+        $("#fb").innerHTML = `<p><b>${esc(shown)}</b></p><div class="row" style="justify-content:center">${speakBtn(word)}<button class="btn small" id="nx">Next →</button></div>`;
         say(word);
         $("#nx").onclick = () => { i++; next(); };
       });
@@ -410,14 +410,14 @@
 
   function readAloud(pane) {
     const ps = D.pron.passages;
-    pane.innerHTML = srNotice + `<label class="small muted">Chọn đoạn văn: <select class="inline" id="psel">${ps.map((p, i) => `<option value="${i}">${esc(p.title)} · ${esc(p.focus)}</option>`).join("")}</select></label><div id="rd"></div>`;
+    pane.innerHTML = srNotice + `<label class="small muted">Passage: <select class="inline" id="psel">${ps.map((p, i) => `<option value="${i}">${esc(p.title)} · ${esc(p.focus)}</option>`).join("")}</select></label><div id="rd"></div>`;
     const sel = $("#psel"); sel.onchange = () => draw(+sel.value); draw(0);
     function draw(pi) {
       const p = ps[pi]; const toks = p.text.split(/\s+/);
       const rd = $("#rd");
-      rd.innerHTML = `<p class="muted small" style="margin-top:12px">1) Nghe mẫu · 2) Bấm <b>Đọc</b> và đọc to cả đoạn · 3) Từ <span style="background:var(--ok-soft)">xanh</span> là máy nghe đúng, từ <span style="background:var(--bad-soft)">đỏ</span> cần luyện lại.</p>
+      rd.innerHTML = `<p class="muted small" style="margin-top:12px">1) Listen to the model · 2) Tap <b>Read</b> and read the whole passage aloud · 3) <span style="background:var(--ok-soft)">Green</span> words were heard correctly, <span style="background:var(--red);color:#fff">red</span> words need more practice.</p>
         <div class="passage" id="pass">${toks.map((t, i) => `<span class="wd" data-i="${i}">${esc(t)}</span>`).join(" ")}</div>
-        <div class="row" style="margin-top:12px"><button class="btn ghost" id="lis">🔊 Nghe mẫu</button><button class="btn ghost" id="slw">🐢 Chậm</button><span class="spacer"></span><button class="btn" id="rec">🎤 Đọc</button></div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="lis">🔊 Listen</button><button class="btn ghost" id="slw">🐢 Slow</button><span class="spacer"></span><button class="btn" id="rec">🎤 Read</button></div>
         <div id="res"></div>`;
       $("#lis").onclick = () => say(p.text); $("#slw").onclick = () => say(p.text, 0.65);
       rd.querySelectorAll(".wd").forEach((w) => w.onclick = () => say(w.textContent.replace(/[^\w'-]/g, "")));
@@ -425,21 +425,21 @@
       $("#rec").onclick = () => {
         const btn = $("#rec");
         if (rec) { rec.stop(); return; }
-        if (!SR) { alertBox("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome."); return; }
+        if (!SR) { alertBox("This browser does not support speech recognition. Please use Chrome."); return; }
         if ("speechSynthesis" in window) speechSynthesis.cancel();
-        btn.innerHTML = '<span class="rec-dot"></span> Dừng';
+        btn.innerHTML = '<span class="rec-dot"></span> Stop';
         $("#res").innerHTML = '<div class="transcript" id="tr">Đang nghe…</div>';
         rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; mark(txt, false); }, (finalText) => {
-          rec = null; btn.innerHTML = "🎤 Đọc lại"; markToday();
+          rec = null; btn.innerHTML = "🎤 Read again"; markToday();
           const pct = mark(finalText, true);
           S.best["read-" + pi] = Math.max(S.best["read-" + pi] || 0, pct); save();
           const missed = [...rd.querySelectorAll(".wd.miss")].map((w) => w.textContent.replace(/[^\w'-]/g, ""));
-          $("#res").innerHTML = `<div class="out-card"><h3>${pct}% từ được nhận đúng</h3>
-            <p class="small muted">Máy nghe được: “${esc(finalText || "…")}”</p>
-            ${missed.length ? `<p class="small">Từ cần luyện lại (bấm để nghe):</p><div>${[...new Set(missed)].map((w) => `<button class="btn ghost small" data-say="${esc(w)}" style="margin:3px">${esc(w)}</button>`).join("")}</div>` : "<p>Tuyệt vời, máy nghe đúng tất cả các từ! 🎉</p>"}
-            <p class="small muted">Lưu ý: máy chấm theo nhận diện giọng nói nên chỉ để tham khảo. Hãy chú ý âm cuối của các từ màu đỏ.</p></div>`;
+          $("#res").innerHTML = `<div class="out-card"><h3>${pct}% of words recognised</h3>
+            <p class="small muted">The app heard: “${esc(finalText || "…")}”</p>
+            ${missed.length ? `<p class="small">Words to practise (tap to listen):</p><div>${[...new Set(missed)].map((w) => `<button class="btn ghost small" data-say="${esc(w)}" style="margin:3px">${esc(w)}</button>`).join("")}</div>` : "<p>Excellent! Every word was recognised. 🎉</p>"}
+            <p class="small muted">Note: the score comes from speech recognition, so use it as a guide only. Pay attention to the final sounds of the red words.</p></div>`;
         });
-        if (!rec) { btn.innerHTML = "🎤 Đọc"; alertBox("Không bật được micro."); }
+        if (!rec) { btn.innerHTML = "🎤 Read"; alertBox("Could not start the microphone."); }
       };
       function mark(said, final) {
         const heard = norm(said).split(" ").filter(Boolean);
@@ -459,13 +459,13 @@
 
   /* ---------- mixed test ---------- */
   function testPage() {
-    const sources = [["all", "Tất cả các bài"], ...D.units.map((u) => [u.id, `Unit ${u.num}: ${u.title}`]), ["grammar", "Gerunds & to-infinitives"], ["vocab", "Ôn từ vựng tổng hợp"]];
-    app.innerHTML = `<div class="kicker">Test</div><div class="page-head"><h1>Kiểm tra</h1><span class="en">bài test tổng hợp</span></div>
-      <p class="muted">Câu hỏi trộn ngẫu nhiên, có giải thích sau mỗi câu. Điểm cao nhất được lưu lại.</p>
+    const sources = [["all", "All units"], ...D.units.map((u) => [u.id, `Unit ${u.num}: ${u.title}`]), ["grammar", "Gerunds & to-infinitives"], ["vocab", "Vocabulary review"]];
+    app.innerHTML = `<div class="kicker">Test</div><div class="page-head"><h1>Test</h1><span class="en">kiểm tra tổng hợp</span></div>
+      <p class="muted">Random mixed questions with an explanation after each one. Your best score is saved.</p>
       <div class="row" style="margin:14px 0">
         <select class="inline" id="src">${sources.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>
-        <select class="inline" id="len"><option value="10">10 câu</option><option value="20">20 câu</option><option value="40">40 câu</option></select>
-        <button class="btn" id="go">Bắt đầu</button>
+        <select class="inline" id="len"><option value="10">10 questions</option><option value="20">20 questions</option><option value="40">40 questions</option></select>
+        <button class="btn" id="go">Start</button>
       </div>
       <div id="pane"></div>
       <div id="bests" style="margin-top:20px"></div>`;
@@ -477,7 +477,7 @@
     }
     $("#go").onclick = () => { const k = $("#src").value; quiz($("#pane"), pool(k), "test-" + k, +$("#len").value); };
     const b = Object.entries(S.best).filter(([k]) => k.startsWith("test-"));
-    if (b.length) $("#bests").innerHTML = `<h3>Điểm cao nhất</h3>${b.map(([k, v]) => `<div class="small">${esc((sources.find((s) => "test-" + s[0] === k) || [0, k])[1])}: <b>${v}%</b></div>`).join("")}`;
+    if (b.length) $("#bests").innerHTML = `<h3>Best scores</h3>${b.map(([k, v]) => `<div class="small">${esc((sources.find((s) => "test-" + s[0] === k) || [0, k])[1])}: <b>${v}%</b></div>`).join("")}`;
   }
 
   /* ---------- settings ---------- */
@@ -487,7 +487,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Hello! Welcome to our office. Did you have a good trip?");
   $("#resetBtn").onclick = () => {
-    if (confirm("Xoá toàn bộ tiến độ đã lưu trên máy này?")) { S = { known: {}, best: {}, days: [], voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   router();
