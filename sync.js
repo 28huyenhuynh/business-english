@@ -1,0 +1,73 @@
+// Login + cloud sync with Firebase (Auth + Firestore).
+const cfg = window.FIREBASE_CONFIG;
+if (cfg && cfg.apiKey) {
+  const V = "10.12.2";
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+  ]);
+  const fb = initializeApp(cfg);
+  const auth = A.getAuth(fb);
+  await A.setPersistence(auth, A.browserLocalPersistence);
+  const db = F.getFirestore(fb);
+  let timer = null;
+
+  const pack = (st) => ({ known: st.known || {}, best: st.best || {}, days: st.days || [], log: st.log || [] });
+
+  const Cloud = {
+    user: null,
+    status: "",
+    signIn: (email, pw) => A.signInWithEmailAndPassword(auth, email, pw),
+    signOut: () => A.signOut(auth),
+    queueSave(state) {
+      if (!Cloud.user) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => Cloud.saveNow(state), 1500);
+    },
+    async saveNow(state) {
+      if (!Cloud.user) return;
+      try {
+        await F.setDoc(F.doc(db, "users", Cloud.user.uid), {
+          email: Cloud.user.email,
+          state: JSON.stringify(pack(state)),
+          updatedAt: Date.now(),
+        }, { merge: true });
+        Cloud.status = "Saved to your account.";
+      } catch (e) {
+        Cloud.status = "Could not save to your account (" + (e.code || e.message) + "). Progress is kept on this device.";
+        console.warn(e);
+      }
+    },
+    async listUsers() {
+      const snap = await F.getDocs(F.collection(db, "users"));
+      return snap.docs.map((d) => {
+        const x = d.data(); let state = {};
+        try { state = JSON.parse(x.state || "{}"); } catch (e) { /* ignore */ }
+        return { uid: d.id, email: x.email, updatedAt: x.updatedAt, state };
+      }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    },
+  };
+  window.Cloud = Cloud;
+
+  A.onAuthStateChanged(auth, async (user) => {
+    Cloud.user = user;
+    if (user) {
+      try {
+        const snap = await F.getDoc(F.doc(db, "users", user.uid));
+        if (snap.exists()) {
+          let remote = {};
+          try { remote = JSON.parse(snap.data().state || "{}"); } catch (e) { /* ignore */ }
+          window.App.applyRemote(remote);
+        }
+        await Cloud.saveNow(window.App.getState());
+      } catch (e) {
+        Cloud.status = "Could not load your saved progress (" + (e.code || e.message) + ").";
+        console.warn(e);
+      }
+    }
+    window.App.rerender();
+  });
+} else {
+  window.Cloud = null;
+}

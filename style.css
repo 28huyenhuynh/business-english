@@ -194,3 +194,17 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .page-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .page-head .en{font-size:14px;color:var(--muted);margin-bottom:16px}
 .page-head .en::before{content:"/ "}
+
+/* ---------- account & admin ---------- */
+.top-link{display:flex;align-items:center;padding:0 14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;border-left:1px solid var(--line);white-space:nowrap}
+.top-link:hover{background:#e0e0e0}
+@media (max-width:720px){.top-link{padding:0 10px;font-size:13px}.top-link+.icon-btn,.top-link{margin-left:0}#acctLink{margin-left:auto}}
+.login{max-width:420px}
+.login .fill{margin-top:4px}
+.student{border-top:2px solid var(--ink);padding:22px 0 30px}
+.student-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:18px}
+.arow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.arow b.good{color:var(--ok)} .arow b.low{color:var(--red)}
+@media (max-width:720px){.admin-grid{grid-template-columns:1fr;gap:20px}}
+@media (max-width:720px){#adminLink{display:none!important}}

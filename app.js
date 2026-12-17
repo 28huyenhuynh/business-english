@@ -9,8 +9,23 @@
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
   }
-  let S = Object.assign({ known: {}, best: {}, days: [], voice: "", rate: 0.9 }, load());
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  let S = Object.assign({ known: {}, best: {}, days: [], log: [], voice: "", rate: 0.9 }, load());
+  if (!Array.isArray(S.log)) S.log = [];
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
+  }
+  function logResult(k, pct) { S.log.push({ k, pct, t: Date.now() }); S.log = S.log.slice(-300); }
+  /* merge progress from another device: keep the best of both */
+  function merge(remote) {
+    if (!remote || typeof remote !== "object") return;
+    Object.assign(S.known, remote.known || {});
+    for (const [k, v] of Object.entries(remote.best || {})) S.best[k] = Math.max(S.best[k] || 0, v);
+    S.days = [...new Set([...(S.days || []), ...(remote.days || [])])].sort().slice(-400);
+    const seen = new Set(S.log.map((x) => x.k + x.t));
+    (remote.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
+    S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-300);
+  }
   function markToday() {
     const d = new Date().toISOString().slice(0, 10);
     if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); save(); }
@@ -99,6 +114,8 @@
     if (r === "grammar") { setActive("grammar"); return grammarPage(a || "notes"); }
     if (r === "pron") { setActive("pron"); return pronPage(a || "pairs"); }
     if (r === "test") { setActive("test"); return testPage(); }
+    if (r === "account") { setActive("account"); return accountPage(); }
+    if (r === "admin") { setActive("admin"); return adminPage(); }
     location.hash = "#/";
   }
   window.addEventListener("hashchange", router);
@@ -126,6 +143,7 @@
           </div>
         </div>
       </section>
+      ${cloudOn() && window.Cloud && !window.Cloud.user ? '<div class="notice" style="margin-top:22px"><b>Log in</b> to save your progress and use it on any device. <a href="#/account">Log in →</a></div>' : ""}
       <h2>Daily practice <small>15 minutes</small></h2>
       <div class="grid steps">
         <a class="card" href="#/unit/${esc(su.id)}/flash"><span class="num">01</span><h3>Flashcards</h3><span class="sub">5 minutes</span><div class="muted small">Flip the cards, listen, and mark the words you know.</div></a>
@@ -285,7 +303,7 @@
     }
     function finish() {
       const pct = Math.round((score / qs.length) * 100);
-      if (key) { S.best[key] = Math.max(S.best[key] || 0, pct); }
+      if (key) { S.best[key] = Math.max(S.best[key] || 0, pct); logResult(key, pct); }
       markToday(); save();
       pane.innerHTML = `<div class="quiz"><div class="qcard result">
         <div class="score">${pct}%</div><p>${score}/${qs.length} correct${key && S.best[key] ? ` · best ${S.best[key]}%` : ""}</p>
@@ -432,7 +450,7 @@
         rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; mark(txt, false); }, (finalText) => {
           rec = null; btn.innerHTML = "🎤 Read again"; markToday();
           const pct = mark(finalText, true);
-          S.best["read-" + pi] = Math.max(S.best["read-" + pi] || 0, pct); save();
+          S.best["read-" + pi] = Math.max(S.best["read-" + pi] || 0, pct); logResult("read-" + pi, pct); save();
           const missed = [...rd.querySelectorAll(".wd.miss")].map((w) => w.textContent.replace(/[^\w'-]/g, ""));
           $("#res").innerHTML = `<div class="out-card"><h3>${pct}% of words recognised</h3>
             <p class="small muted">The app heard: “${esc(finalText || "…")}”</p>
@@ -480,6 +498,107 @@
     if (b.length) $("#bests").innerHTML = `<h3>Best scores</h3>${b.map(([k, v]) => `<div class="small">${esc((sources.find((s) => "test-" + s[0] === k) || [0, k])[1])}: <b>${v}%</b></div>`).join("")}`;
   }
 
+
+  /* ---------- account & admin ---------- */
+  const cloudOn = () => !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
+  const isAdmin = () => !!(window.Cloud && window.Cloud.user && (window.ADMIN_EMAILS || []).map((e) => e.toLowerCase()).includes((window.Cloud.user.email || "").toLowerCase()));
+  function updateAccountNav() {
+    const a = $("#acctLink"), ad = $("#adminLink");
+    if (!a) return;
+    a.style.display = cloudOn() ? "" : "none";
+    const u = window.Cloud && window.Cloud.user;
+    a.textContent = u ? "Account" : "Log in";
+    if (ad) ad.style.display = isAdmin() ? "" : "none";
+  }
+  const labelFor = (k) => {
+    if (k.startsWith("quiz-")) { const u = unitById(k.slice(5)); return u ? `Unit ${u.num} quiz` : k === "quiz-grammar" ? "Grammar quiz" : k; }
+    if (k.startsWith("test-")) { const id = k.slice(5); const u = unitById(id); return id === "all" ? "Test: all units" : id === "vocab" ? "Test: vocabulary review" : id === "grammar" ? "Test: grammar" : u ? `Test: unit ${u.num}` : k; }
+    if (k.startsWith("read-")) { const p = D.pron.passages[+k.slice(5)]; return p ? `Read aloud: ${p.title}` : k; }
+    return k;
+  };
+  function accountPage() {
+    if (!cloudOn()) { app.innerHTML = `<div class="kicker">Account</div><h1>Log in</h1><div class="notice">Login is not set up yet. Progress is saved on this device only.</div>`; return; }
+    if (!window.Cloud) { app.innerHTML = `<div class="kicker">Account</div><h1>Loading…</h1>`; return; }
+    const u = window.Cloud.user;
+    if (!u) {
+      app.innerHTML = `<div class="kicker">Account</div><div class="page-head"><h1>Log in</h1><span class="en">đăng nhập</span></div>
+        <p class="muted">Log in to save your progress and use it on any device.</p>
+        <form id="lf" class="login" autocomplete="on">
+          <label class="field">Email<input type="email" id="em" required autocomplete="username" class="fill"></label>
+          <label class="field">Password<input type="password" id="pw" required autocomplete="current-password" class="fill"></label>
+          <div id="lerr" class="feedback bad" style="display:none"></div>
+          <div class="row" style="margin-top:18px"><button class="btn" id="lbtn">Log in</button></div>
+        </form>`;
+      $("#lf").onsubmit = async (e) => {
+        e.preventDefault(); const btn = $("#lbtn"); btn.disabled = true; btn.textContent = "Logging in…";
+        try { await window.Cloud.signIn($("#em").value.trim(), $("#pw").value); location.hash = "#/"; }
+        catch (err) {
+          const m = String(err && err.code || err);
+          $("#lerr").style.display = ""; $("#lerr").textContent = /invalid|wrong|not-found|credential/.test(m) ? "Wrong email or password." : /too-many/.test(m) ? "Too many attempts. Please wait a minute and try again." : /network/.test(m) ? "No internet connection." : "Could not log in (" + m + ").";
+          btn.disabled = false; btn.textContent = "Log in";
+        }
+      };
+      return;
+    }
+    app.innerHTML = `<div class="kicker">Account</div><div class="page-head"><h1>Account</h1><span class="en">tài khoản</span></div>
+      <div class="out-card"><p style="margin:0 0 6px">Logged in as <b>${esc(u.email)}</b></p>
+      <p class="muted small" style="margin:0">${window.Cloud.status || "Progress syncs automatically across your devices."}</p></div>
+      <div class="row" style="margin-top:18px">${isAdmin() ? '<a class="btn" href="#/admin">Open dashboard</a>' : ""}<button class="btn ghost" id="lo">Log out</button></div>`;
+    $("#lo").onclick = async () => { await window.Cloud.signOut(); location.hash = "#/"; };
+  }
+  async function adminPage() {
+    if (!isAdmin()) { app.innerHTML = `<div class="kicker">Dashboard</div><h1>Teachers only</h1><p class="muted">Please log in with the teacher account.</p><a class="btn" href="#/account">Log in</a>`; return; }
+    app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div><p class="muted">Loading…</p>`;
+    let users;
+    try { users = await window.Cloud.listUsers(); }
+    catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}</div>`; return; }
+    const totalW = D.units.reduce((n, u) => n + u.vocab.length, 0);
+    const now = Date.now(), day = 864e5;
+    const rows = users.filter((x) => !(window.ADMIN_EMAILS || []).map((e) => e.toLowerCase()).includes((x.email || "").toLowerCase()));
+    const stat = (st) => {
+      const known = st.known || {}, days = st.days || [], log = st.log || [];
+      const kw = Object.keys(known).length;
+      const set = new Set(days); let streakN = 0; const d = new Date();
+      if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
+      while (set.has(d.toISOString().slice(0, 10))) { streakN++; d.setDate(d.getDate() - 1); }
+      const week = days.filter((x) => now - new Date(x).getTime() < 7 * day).length;
+      return { kw, streakN, week, log };
+    };
+    app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div>
+      <p class="muted">${rows.length} student${rows.length === 1 ? "" : "s"}. Data updates when a student uses the site while logged in.</p>
+      ${rows.length ? "" : '<div class="notice">No student data yet. Ask your student to log in once.</div>'}
+      ${rows.map((x) => {
+        const st = x.state || {}, s2 = stat(st);
+        const last = x.updatedAt ? new Date(x.updatedAt) : null;
+        const units = D.units.map((u) => {
+          const k = u.vocab.filter((v) => (st.known || {})[u.id + "|" + v.w]).length;
+          const missing = u.vocab.filter((v) => !(st.known || {})[u.id + "|" + v.w]).map((v) => v.w);
+          return { u, k, missing };
+        });
+        const bests = Object.entries(st.best || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        const recent = s2.log.slice(-12).reverse();
+        return `<section class="student">
+          <div class="student-head"><h2 style="margin:0">${esc(x.email || x.uid)}</h2>
+            <span class="muted small">Last active: ${last ? last.toLocaleString() : "never"}</span></div>
+          <div class="stats">
+            <div class="stat"><b>${s2.kw}</b><span>/ ${totalW} words learned</span></div>
+            <div class="stat"><b>${s2.streakN}</b><span>day streak</span></div>
+            <div class="stat"><b>${s2.week}</b><span>days active this week</span></div>
+          </div>
+          <div class="admin-grid">
+            <div><h3>Vocabulary by unit</h3>${units.map(({ u, k, missing }) => `<div class="arow"><span>Unit ${u.num}: ${esc(u.title)}</span><b>${k}/${u.vocab.length}</b></div><div class="bar"><span style="width:${Math.round(k / u.vocab.length * 100)}%"></span></div>${missing.length && missing.length < u.vocab.length ? `<div class="muted small" style="margin:6px 0 12px">Not learned: ${missing.map(esc).join(", ")}</div>` : '<div style="height:12px"></div>'}`).join("")}</div>
+            <div><h3>Best scores</h3>${bests.length ? bests.map(([k, v]) => `<div class="arow"><span>${esc(labelFor(k))}</span><b class="${v >= 80 ? "good" : v < 50 ? "low" : ""}">${v}%</b></div>`).join("") : '<p class="muted small">No tests yet.</p>'}
+              <h3 style="margin-top:20px">Recent activity</h3>${recent.length ? recent.map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") : '<p class="muted small">No activity yet.</p>'}</div>
+          </div></section>`;
+      }).join("")}`;
+  }
+  window.App = {
+    getState: () => S,
+    applyRemote: (remote) => { merge(remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } },
+    rerender: () => { updateAccountNav(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", ""].includes(r)) router(); },
+  };
+  updateAccountNav();
+
   /* ---------- settings ---------- */
   const dlg = $("#settings");
   $("#settingsBtn").onclick = () => { loadVoices(); $("#rateRange").value = S.rate; $("#rateVal").textContent = S.rate; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); };
@@ -487,7 +606,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Hello! Welcome to our office. Did you have a good trip?");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   router();

@@ -23,3 +23,10 @@ Sửa xong, upload lại file `data.js` lên GitHub là trang tự cập nhật.
 - Phát âm dùng giọng đọc có sẵn của trình duyệt. Chọn giọng và tốc độ ở nút cài đặt (bánh răng).
 - Ghi âm và chấm phát âm chạy tốt nhất trên **Google Chrome**. Trình duyệt sẽ hỏi quyền dùng micro.
 - Tiến độ (từ đã thuộc, điểm cao nhất, số ngày học) lưu trên trình duyệt của máy đang dùng.
+
+## Đăng nhập và dashboard (Firebase)
+
+- `firebase-config.js`: dán `firebaseConfig` của dự án Firebase và email giáo viên vào `ADMIN_EMAILS`.
+- `firestore.rules`: copy vào Firebase Console → Firestore → Rules (sửa email giáo viên).
+- Tạo tài khoản học viên ở Firebase Console → Authentication → Users → Add user (web không có trang đăng ký).
+- Nếu `FIREBASE_CONFIG = null`, web chạy như cũ, chỉ lưu tiến độ trên máy.
