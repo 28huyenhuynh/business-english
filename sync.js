@@ -2,11 +2,20 @@
 const cfg = window.FIREBASE_CONFIG;
 if (cfg && cfg.apiKey) {
   const V = "10.12.2";
-  const [{ initializeApp }, A, F] = await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-  ]);
+  let mods;
+  try {
+    mods = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+    ]);
+  } catch (e) {
+    // Firebase could not load (offline or blocked): keep working on this device only.
+    console.warn("Firebase unavailable", e);
+    window.FIREBASE_CONFIG = null; window.Cloud = null; window.App.rerender();
+    throw e;
+  }
+  const [{ initializeApp }, A, F] = mods;
   const fb = initializeApp(cfg);
   const auth = A.getAuth(fb);
   await A.setPersistence(auth, A.browserLocalPersistence);
