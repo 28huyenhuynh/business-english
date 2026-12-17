@@ -9,7 +9,7 @@
   const KEY = "pet-b1-v1";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, fbSeen: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
   if (!S.start) S.start = today();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -26,6 +26,7 @@
     Object.assign(S.known, r.known || {}); Object.assign(S.plan, r.plan || {}); Object.assign(S.speak, r.speak || {});
     for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
     for (const f of ["writing", "attempts", "drafts", "wdraft", "notes"]) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; }
+    S.fbSeen = S.fbSeen || {}; for (const [k, v] of Object.entries(r.fbSeen || {})) if (v > (S.fbSeen[k] || 0)) S.fbSeen[k] = v;
     for (const [k, v] of Object.entries(S.notes)) if (v.del && !v.text) delete S.notes[k];
     for (const [k, v] of Object.entries(S.drafts)) if (S.attempts[k] && (S.attempts[k].t || 0) > (v.t || 0)) delete S.drafts[k];
     S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
@@ -178,6 +179,7 @@
     if (r === "skills" || r === "writing" || r === "speaking" || r === "resources") { setActive("skills"); return skillsPage(r === "skills" ? (a || "writing") : r); }
     if (r === "review" && testById(a) && (b === "reading" || b === "listening")) { setActive("tests"); return reviewPage(testById(a), b, +c || 0, location.hash.split("/")[5] || ""); }
     if (r === "recordings") { setActive("skills"); return recordingsPage(); }
+    if (r === "inbox") { setActive(""); return inboxPage(); }
     if (r === "notes") { setActive("notes"); return notesPage(); }
     if (r === "progress") { setActive("tests"); return progressPage(); }
     if (r === "account") { setActive(""); return accountPage(); }
@@ -195,7 +197,7 @@
     const days = allPlanDays(); const idx = Math.min(planDayIndex(), days.length - 1); const td = days[idx];
     const done = Object.values(S.plan).filter(Boolean).length; const dl = daysLeft();
     const testsDone = T.reduce((n, t) => n + ["reading", "listening"].filter((s) => S.best[t.id + "-" + s] != null).length, 0);
-    app.innerHTML = `
+    app.innerHTML = `${fbBanner()}
       <section class="hero">
         <div><div class="kicker">Cambridge B1 Preliminary</div>
         <h1>PET in <span>30 days</span></h1>
@@ -655,7 +657,40 @@
 
   /* ---------- writing ---------- */
   const wc = (s) => (String(s).trim().match(/[A-Za-zÀ-ỹ0-9']+/g) || []).length;
-  function feedbackFor(k) { const f = window.Cloud && window.Cloud.feedback && window.Cloud.feedback[k]; return f && f.text ? `<div class="teacher-fb"><b>Teacher's feedback</b><div>${br(f.text)}</div></div>` : ""; }
+  /* ---------- notifications ---------- */
+  const fbAll = () => Object.entries((window.Cloud && window.Cloud.feedback) || {}).filter(([, f]) => f && f.text);
+  const fbUnread = () => fbAll().filter(([k, f]) => (f.t || 0) > ((S.fbSeen || {})[k] || 0));
+  function markFbSeen(keys) { let ch = false; S.fbSeen = S.fbSeen || {}; keys.forEach((k) => { const f = window.Cloud && window.Cloud.feedback && window.Cloud.feedback[k]; if (f && (f.t || 0) > (S.fbSeen[k] || 0)) { S.fbSeen[k] = f.t || Date.now(); ch = true; } }); if (ch) { save(); updateBell(); } }
+  let pendingReviews = null;
+  function updateBell() {
+    const bell = $("#bell"), n = $("#bellN"); if (!bell) return;
+    const on = !!(window.Cloud && window.Cloud.user);
+    bell.classList.toggle("on", on); if (!on) return;
+    const c = isAdmin() ? (pendingReviews || 0) : fbUnread().length;
+    bell.href = isAdmin() ? "#/admin" : "#/inbox";
+    bell.title = isAdmin() ? `${c} bài Writing chưa nhận xét` : `${c} nhận xét mới`;
+    n.textContent = c ? String(c) : ""; n.hidden = !c;
+  }
+  const needsReview = (wr, fb) => Object.entries(wr || {}).filter(([k, w]) => !(fb || {})[k] || ((fb[k].t || 0) < (w.t || 0)));
+  async function refreshPending() { if (!isAdmin()) return; try { adminCache = await window.Cloud.listUsers(); pendingReviews = adminCache.filter((x) => !admins().includes((x.email || "").toLowerCase())).reduce((n, x) => n + needsReview(x.state.writing, x.feedback).length, 0); } catch (e) { /* ignore */ } updateBell(); }
+  function fbBanner() {
+    const u = fbUnread(); if (!u.length) return "";
+    return `<div class="notice fbnew">💬 <b>Bạn có ${u.length} nhận xét mới từ giáo viên</b>${u.slice(0, 4).map(([k]) => `<div><a href="${writingHref(k)}">${esc(writingTitle(k))}</a></div>`).join("")}${u.length > 4 ? `<div><a href="#/inbox">Xem tất cả →</a></div>` : ""}</div>`;
+  }
+  const writingHref = (k) => `#/test/${k.split("-")[0]}/writing`;
+  function inboxPage() {
+    const all = fbAll().sort((a, b) => (b[1].t || 0) - (a[1].t || 0)), unread = new Set(fbUnread().map(([k]) => k));
+    app.innerHTML = `<div class="kicker">Inbox</div><div class="page-head"><h1>Thông báo</h1><span class="en">teacher's feedback</span></div>
+      ${!(window.Cloud && window.Cloud.user) ? '<div class="notice">Đăng nhập để xem nhận xét của giáo viên. <a href="#/account">Log in →</a></div>' : ""}
+      ${all.length ? all.map(([k, f]) => `<div class="note-item ${unread.has(k) ? "unread" : ""}"><div class="note-head">${unread.has(k) ? '<span class="newtag">MỚI</span> ' : ""}<b>${esc(writingTitle(k))}</b> <span class="muted small">· ${f.t ? new Date(f.t).toLocaleString() : ""}</span></div>
+        <div>${br(f.text)}</div><div class="small" style="margin-top:6px"><a href="${writingHref(k)}">Xem bài viết của bạn →</a></div></div>`).join("") : '<p class="muted">Chưa có nhận xét nào. Nộp bài Writing (bấm Save & submit) để giáo viên chấm nhé.</p>'}`;
+    markFbSeen(all.map(([k]) => k));
+  }
+  function feedbackFor(k) {
+    const f = window.Cloud && window.Cloud.feedback && window.Cloud.feedback[k]; if (!f || !f.text) return "";
+    const isNew = (f.t || 0) > ((S.fbSeen || {})[k] || 0);
+    return `<div class="teacher-fb">${isNew ? '<span class="newtag">MỚI</span> ' : ""}<b>Teacher's feedback</b>${f.t ? ` <span class="muted small">· ${new Date(f.t).toLocaleString()}</span>` : ""}<div>${br(f.text)}</div></div>`;
+  }
   function writeBox(k, title, promptHtml, model, checklist) {
     const w = S.writing[k], d = (S.wdraft || {})[k];
     const useDraft = d && d.text && (!w || d.t > w.t) && d.text !== (w && w.text);
@@ -697,7 +732,7 @@
       <div class="tabs" id="p2tabs">${W.p2.map((x, i) => `<button class="${i ? "" : "active"}" data-i="${i}">Question ${i + 2}: ${esc(x.type)}</button>`).join("")}</div>
       ${W.p2.map((x, i) => `<div class="p2opt" data-i="${i}" ${i ? "hidden" : ""}>${writeBox(t.id + "-w" + (i + 2), x.type, `<p>${br(x.prompt)}</p>`, x.model, P2_CHECK)}</div>`).join("")}
       </div>`;
-    bindWriting(app);
+    bindWriting(app); markFbSeen([1, 2, 3].map((n) => t.id + "-w" + n));
     $$("#p2tabs button").forEach((b) => b.onclick = () => { $$("#p2tabs button").forEach((x) => x.classList.toggle("active", x === b)); $$(".p2opt").forEach((d) => d.hidden = d.dataset.i !== b.dataset.i); });
     $("#tstart").onclick = () => { $("#tstart").hidden = true; $("#timer").hidden = false; startTimer($("#timer"), 45, () => alertBox("45 minutes are up! Finish your sentence and save.")); };
   }
@@ -877,6 +912,7 @@
     a.style.display = cloudOn() ? "" : "none";
     a.textContent = window.Cloud && window.Cloud.user ? "Account" : "Log in";
     if (ad) ad.style.display = isAdmin() ? "" : "none";
+    updateBell();
   }
   function accountPage() {
     if (!cloudOn()) { app.innerHTML = `<div class="kicker">Account</div><h1>Log in</h1><div class="notice">Login is not set up yet. Progress is saved on this device only.</div>`; return; }
@@ -919,7 +955,7 @@
     if (!isAdmin()) { app.innerHTML = `<div class="kicker">Dashboard</div><h1>Teachers only</h1><p class="muted">Please log in with the teacher account.</p><a class="btn" href="#/account">Log in</a>`; return; }
     app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div><p class="muted">Loading…</p>`;
     let users;
-    try { users = await window.Cloud.listUsers(); adminCache = users; } catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}. Check firestore.rules.</div>`; return; }
+    try { users = await window.Cloud.listUsers(); adminCache = users; pendingReviews = users.filter((x) => !admins().includes((x.email || "").toLowerCase())).reduce((n, x) => n + needsReview(x.state.writing, x.feedback).length, 0); updateBell(); } catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}. Check firestore.rules.</div>`; return; }
     const rows = users.filter((x) => !admins().includes((x.email || "").toLowerCase()));
     const totalDays = allPlanDays().length, totalW = V.reduce((n, v) => n + v.words.length, 0);
     app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div>
@@ -959,8 +995,8 @@
             <div><h3>Ghi chú của học sinh</h3>${(st.notes || {})._general && st.notes._general.text ? `<div class="note-item"><b>Ghi chú chung</b><div>${br(st.notes._general.text)}</div></div>` : ""}${notesList(st.notes, false)}</div>
             <div><h3>Recent activity</h3>${(st.log || []).slice(-14).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted small">No activity yet.</p>'}</div>
           </div>
-          <h3>Writing submissions (${Object.keys(wr).length})</h3>
-          ${Object.entries(wr).sort((a, b) => b[1].t - a[1].t).map(([k, w]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · ${w.words} words · ${new Date(w.t).toLocaleString()} ${x.feedback[k] ? "· 💬 feedback sent" : ""}</summary>
+          <h3>Writing submissions (${Object.keys(wr).length})${needsReview(wr, x.feedback).length ? ` · <span class="newtag">${needsReview(wr, x.feedback).length} chưa nhận xét</span>` : ""}</h3>
+          ${Object.entries(wr).sort((a, b) => b[1].t - a[1].t).map(([k, w]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · ${w.words} words · ${new Date(w.t).toLocaleString()} ${needsReview({ [k]: w }, x.feedback).length ? '· <span class="newtag">CHƯA NHẬN XÉT</span>' : "· 💬 feedback sent"}</summary>
             <details class="muted small"><summary>Task</summary><p>${br(writingPrompt(k))}</p></details>
             <div class="student-text">${br(w.text)}</div>
             <label class="field">Feedback for the student<textarea class="wtext fbtext" data-k="${esc(k)}" placeholder="Content / Communicative achievement / Organisation / Language. Mistakes to fix...">${esc((x.feedback[k] || {}).text || "")}</textarea></label>
@@ -970,13 +1006,15 @@
     $$("[data-fb]").forEach((b) => b.onclick = async () => {
       const sec = b.closest(".student"), k = b.dataset.fb, ta = sec.querySelector(`textarea[data-k="${k}"]`), st = b.parentElement.querySelector(".fbst");
       b.disabled = true; st.textContent = "Saving…";
-      try { await window.Cloud.saveFeedback(sec.dataset.uid, k, ta.value); st.textContent = "Sent ✓"; }
+      try { await window.Cloud.saveFeedback(sec.dataset.uid, k, ta.value); st.textContent = "Sent ✓"; const u = users.find((y) => y.uid === sec.dataset.uid); if (u) { u.feedback[k] = { text: ta.value, t: Date.now() }; pendingReviews = rows.reduce((n, y) => n + needsReview(y.state.writing, y.feedback).length, 0); updateBell(); const tag = b.closest("details").querySelector("summary .newtag"); if (tag) tag.outerHTML = "💬 feedback sent"; } }
       catch (e) { st.textContent = "Chưa gửi được (" + (e.code || e.message) + "). Cần cập nhật Firestore Rules theo file firestore.rules (xem README)."; }
       b.disabled = false;
     });
   }
 
   window.App = {
+    onFeedback: () => { updateBell(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (!r || r === "inbox") router(); },
+    onLogin: () => { if (isAdmin()) refreshPending(); },
     getState: () => S,
     applyRemote: (remote) => { merge(remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } },
     rerender: () => { updateAccountNav(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", "", "test", "skills", "writing"].includes(r)) router(); },

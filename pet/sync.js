@@ -26,7 +26,7 @@ if (cfg && cfg.apiKey) {
 
   const pack = (st) => ({
     known: st.known || {}, best: st.best || {}, raw: st.raw || {}, days: st.days || [], log: st.log || [],
-    plan: st.plan || {}, writing: st.writing || {}, speak: st.speak || {}, attempts: st.attempts || {}, drafts: st.drafts || {}, wdraft: st.wdraft || {}, notes: st.notes || {}, examDate: st.examDate || "", start: st.start || "",
+    plan: st.plan || {}, writing: st.writing || {}, speak: st.speak || {}, attempts: st.attempts || {}, drafts: st.drafts || {}, wdraft: st.wdraft || {}, notes: st.notes || {}, fbSeen: st.fbSeen || {}, examDate: st.examDate || "", start: st.start || "",
   });
 
   const Cloud = {
@@ -39,6 +39,10 @@ if (cfg && cfg.apiKey) {
       if (!Cloud.user) return;
       clearTimeout(timer);
       timer = setTimeout(() => Cloud.saveNow(state), 1500);
+    },
+    async refreshFeedback() {
+      if (!Cloud.user) return;
+      try { const snap = await F.getDoc(F.doc(db, COL, Cloud.user.uid)); if (snap.exists()) { const nf = snap.data().petFeedback || {}; if (JSON.stringify(nf) !== JSON.stringify(Cloud.feedback)) { Cloud.feedback = nf; window.App.onFeedback && window.App.onFeedback(); } } } catch (e) { /* ignore */ }
     },
     async saveNow(state) {
       if (!Cloud.user) return;
@@ -86,7 +90,11 @@ if (cfg && cfg.apiKey) {
       }
     }
     window.App.rerender();
+    if (user && window.App.onLogin) window.App.onLogin();
   });
+  // check for new teacher feedback every 2 minutes and when the tab comes back
+  setInterval(() => Cloud.refreshFeedback(), 120000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { Cloud.refreshFeedback(); window.App.onLogin && window.App.onLogin(); } });
 } else {
   window.Cloud = null;
 }
