@@ -1,6 +1,13 @@
 // Firebase settings for login and cloud sync.
-// Leave FIREBASE_CONFIG as null to use the site without login (progress stays on each device).
-window.FIREBASE_CONFIG = null;
+// Set FIREBASE_CONFIG to null to use the site without login (progress stays on each device).
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBWtXbMlpy4DzStgGM-Iae_MYmfuYd3Di8",
+  authDomain: "business-english-63962.firebaseapp.com",
+  projectId: "business-english-63962",
+  storageBucket: "business-english-63962.firebasestorage.app",
+  messagingSenderId: "501091304375",
+  appId: "1:501091304375:web:84828b3adb78b1c84b9e32",
+};
 
 // Emails that can open the teacher dashboard.
-window.ADMIN_EMAILS = [];
+window.ADMIN_EMAILS = ["hnh2806@gmail.com"];
