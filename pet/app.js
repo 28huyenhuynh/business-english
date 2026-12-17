@@ -1,0 +1,765 @@
+(function () {
+  "use strict";
+  const G = window.GRAMMAR, V = window.VOCAB, T = window.TESTS || [];
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const app = $("#app");
+
+  /* ---------- storage ---------- */
+  const KEY = "pet-b1-v1";
+  const today = () => new Date().toISOString().slice(0, 10);
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  if (!S.start) S.start = today();
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
+  }
+  function logResult(k, pct) { S.log.push({ k, pct, t: Date.now() }); S.log = S.log.slice(-400); }
+  function setScore(k, got, total) {
+    const pct = Math.round(got / total * 100);
+    if (pct >= (S.best[k] || 0)) { S.best[k] = pct; S.raw[k] = got + "/" + total; }
+    logResult(k, pct); markToday(); save(); return pct;
+  }
+  function merge(r) {
+    if (!r || typeof r !== "object") return;
+    Object.assign(S.known, r.known || {}); Object.assign(S.plan, r.plan || {}); Object.assign(S.speak, r.speak || {});
+    for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
+    for (const [k, v] of Object.entries(r.writing || {})) if (!S.writing[k] || (v.t || 0) > (S.writing[k].t || 0)) S.writing[k] = v;
+    S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
+    const seen = new Set(S.log.map((x) => x.k + x.t));
+    (r.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
+    S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-400);
+    if (r.examDate) S.examDate = r.examDate;
+    if (r.start && r.start < S.start) S.start = r.start;
+  }
+  function markToday() { const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); } }
+  function streak(days) {
+    const set = new Set(days || S.days); let n = 0; const d = new Date();
+    if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
+    while (set.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const br = (s) => esc(s).replace(/\n/g, "<br>");
+  const paras = (s) => String(s).split(/\n\n+/).map((p) => `<p>${br(p)}</p>`).join("");
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const norm = (s) => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ,.:-]/g, " ").replace(/\s+/g, " ").trim().replace(/[.]$/, "");
+  const L = "ABCDEFGH";
+  const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+  const speakBtn = (text) => `<button class="speak" data-say="${esc(text)}" aria-label="Listen" title="Listen">${SPK}</button>`;
+  const testById = (id) => T.find((t) => t.id === id);
+  const SKILLS = { reading: "Reading", listening: "Listening", writing: "Writing", speaking: "Speaking" };
+  const SKILL_VI = { reading: "Đọc · 45 phút · 6 phần · 32 câu", listening: "Nghe · ~30 phút · 4 phần · 25 câu", writing: "Viết · 45 phút · 2 phần", speaking: "Nói · 12-17 phút · 4 phần" };
+  const TIME = { reading: 45, listening: 30, writing: 45 };
+  const PASS = { reading: 23, listening: 18 };
+  function alertBox(msg) { const n = document.createElement("div"); n.className = "notice"; n.textContent = msg; app.prepend(n); setTimeout(() => n.remove(), 6000); }
+
+  /* ---------- text to speech ---------- */
+  let voices = [];
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    voices = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+    const sel = $("#voiceSel");
+    if (sel) sel.innerHTML = voices.length ? voices.map((v) => `<option value="${esc(v.name)}" ${v.name === S.voice ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("") : '<option value="">Default voice</option>';
+  }
+  function pickVoice() {
+    if (S.voice) { const v = voices.find((x) => x.name === S.voice); if (v) return v; }
+    return voices.find((v) => /en-GB/i.test(v.lang) && /Google|Natural|Daniel|Serena|Kate/i.test(v.name)) ||
+      voices.find((v) => /en-GB/i.test(v.lang)) || voices.find((v) => /en-US/i.test(v.lang)) || voices[0] || null;
+  }
+  function secondVoice(first) {
+    const lang = first ? first.lang.slice(0, 2) : "en";
+    return voices.find((v) => v !== first && /en-GB/i.test(v.lang)) || voices.find((v) => v !== first && v.lang.startsWith(lang)) || first;
+  }
+  function utter(text, voice, pitch, rate) {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-GB";
+    u.pitch = pitch || 1; u.rate = rate || S.rate || 0.9; return u;
+  }
+  function say(text, rate) {
+    if (!("speechSynthesis" in window)) { alertBox("This browser cannot read text aloud. Please use Chrome or Safari."); return; }
+    stopAudio(); speechSynthesis.speak(utter(text, pickVoice(), 1, rate));
+  }
+  // Play a script (array of "Speaker: text" lines) N times, with two voices.
+  let playToken = 0;
+  function stopAudio() { playToken++; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  function playScript(lines, times, onStatus) {
+    if (!("speechSynthesis" in window)) { alertBox("This browser cannot play the audio. Please use Chrome, Edge or Safari."); return; }
+    stopAudio(); const my = playToken;
+    const v1 = pickVoice(), v2 = secondVoice(v1);
+    const seen = [];
+    const items = [];
+    lines.forEach((ln) => {
+      const m = ln.match(/^([A-Z][A-Za-z]{0,6}):\s*(.*)$/);
+      let who = m ? m[1] : "_", text = m ? m[2] : ln;
+      if (!seen.includes(who)) seen.push(who);
+      const idx = seen.indexOf(who) % 2;
+      text.split(/(?<=[.!?])\s+/).forEach((sen) => sen.trim() && items.push({ text: sen, voice: idx ? v2 : v1, pitch: idx ? (v1 === v2 ? 1.25 : 1.05) : 0.95 }));
+    });
+    let round = 0, i = 0;
+    const next = () => {
+      if (my !== playToken) return;
+      if (i >= items.length) {
+        round++; i = 0;
+        if (round >= times) { onStatus && onStatus("done"); return; }
+        onStatus && onStatus("pause"); setTimeout(() => { if (my === playToken) { onStatus && onStatus("play2"); next(); } }, 2500); return;
+      }
+      const it = items[i++]; const u = utter(it.text, it.voice, it.pitch);
+      u.onend = next; u.onerror = next; speechSynthesis.speak(u);
+    };
+    onStatus && onStatus("play1"); next();
+  }
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-say]");
+    if (b) { e.preventDefault(); e.stopPropagation(); say(b.getAttribute("data-say")); }
+  });
+
+  /* ---------- speech recognition ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listen(onResult, onEnd) {
+    if (!SR) return null;
+    const r = new SR(); r.lang = "en-GB"; r.interimResults = true; r.continuous = true;
+    let finalText = "";
+    r.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + " "; else interim += ev.results[i][0].transcript;
+      }
+      onResult(finalText + interim);
+    };
+    r.onerror = (ev) => { if (ev.error === "not-allowed") alertBox("Please allow microphone access to practise speaking."); };
+    r.onend = () => onEnd(finalText);
+    try { r.start(); } catch (e) { return null; }
+    return r;
+  }
+
+  /* ---------- timer ---------- */
+  let timerInt = null;
+  function startTimer(el, minutes, onEnd) {
+    clearInterval(timerInt); const end = Date.now() + minutes * 60000;
+    const tick = () => {
+      const left = Math.max(0, end - Date.now()); const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+      if (!document.body.contains(el)) { clearInterval(timerInt); return; }
+      el.textContent = `${m}:${String(s).padStart(2, "0")}`; el.classList.toggle("low", left < 5 * 60000);
+      if (!left) { clearInterval(timerInt); onEnd && onEnd(); }
+    };
+    tick(); timerInt = setInterval(tick, 1000);
+  }
+
+  /* ---------- router ---------- */
+  function setActive(route) { $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === route)); }
+  function router() {
+    stopAudio(); clearInterval(timerInt);
+    const [r, a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
+    window.scrollTo(0, 0);
+    if (!r) { setActive("home"); return home(); }
+    if (r === "plan") { setActive("plan"); return planPage(); }
+    if (r === "grammar") { setActive("grammar"); const g = G.find((x) => x.id === a); return g ? grammarTopic(g, b || "notes") : grammarList(); }
+    if (r === "quick") { setActive("grammar"); return quickPage(); }
+    if (r === "vocab") { setActive("vocab"); const v = V.find((x) => x.id === a); return v ? vocabTopic(v, b || "list") : vocabList(); }
+    if (r === "tests") { setActive("tests"); return testsPage(); }
+    if (r === "test" && testById(a)) {
+      setActive("tests"); const t = testById(a);
+      if (b === "reading") return readingPage(t, c ? +c : 0);
+      if (b === "listening") return listeningPage(t, c ? +c : 0);
+      if (b === "writing") return writingPage(t);
+      if (b === "speaking") return speakingTest(t);
+      return testOverview(t);
+    }
+    if (r === "skills" || r === "writing" || r === "speaking" || r === "resources") { setActive("skills"); return skillsPage(r === "skills" ? (a || "writing") : r); }
+    if (r === "progress") { setActive("tests"); return progressPage(); }
+    if (r === "account") { setActive(""); return accountPage(); }
+    if (r === "admin") { setActive(""); return adminPage(); }
+    location.hash = "#/";
+  }
+  window.addEventListener("hashchange", router);
+
+  /* ---------- home ---------- */
+  function planDayIndex() { return Math.max(0, Math.floor((new Date(today()) - new Date(S.start)) / 864e5)); }
+  const allPlanDays = () => window.PLAN.flatMap((w, wi) => w.days.map((d, di) => ({ key: wi + "-" + di, d, w: w.w })));
+  function daysLeft() { if (!S.examDate) return null; return Math.ceil((new Date(S.examDate) - new Date(today())) / 864e5); }
+  function taskLinks(d) { const out = []; for (let i = 0; i < d.length; i += 2) if (d[i]) out.push([d[i], d[i + 1]]); return out; }
+  function home() {
+    const days = allPlanDays(); const idx = Math.min(planDayIndex(), days.length - 1); const td = days[idx];
+    const done = Object.values(S.plan).filter(Boolean).length; const dl = daysLeft();
+    const testsDone = T.reduce((n, t) => n + ["reading", "listening"].filter((s) => S.best[t.id + "-" + s] != null).length, 0);
+    app.innerHTML = `
+      <section class="hero">
+        <div><div class="kicker">Cambridge B1 Preliminary</div>
+        <h1>PET in <span>30 days</span></h1>
+        <p>Ngữ pháp, từ vựng và ${T.length} đề thi thử đủ 4 kỹ năng theo đúng format mới. Mỗi ngày khoảng 60-90 phút.</p></div>
+        <div class="hero-side"><div class="countdown">${dl == null ? "?" : Math.max(dl, 0)}</div><div class="muted small">${dl == null ? '<a href="#" id="setDate">Đặt ngày thi</a> để đếm ngược' : "days until the exam"}</div></div>
+      </section>
+      <div class="stats">
+        <div class="stat"><b>${idx + 1}</b><span>day of the plan</span></div>
+        <div class="stat"><b>${done}/${days.length}</b><span>days completed</span></div>
+        <div class="stat"><b>${streak()}</b><span>day streak</span></div>
+        <div class="stat"><b>${testsDone}/${T.length * 2}</b><span>mock papers done</span></div>
+      </div>
+      ${cloudOn() && window.Cloud && !window.Cloud.user ? '<div class="notice" style="margin-top:22px"><b>Log in</b> để lưu tiến độ và bài viết, dùng trên mọi thiết bị. <a href="#/account">Log in →</a></div>' : ""}
+      <h2>Today <small>${esc(td.w)}</small></h2>
+      <div class="today">${taskLinks(td.d).map(([l, h], i) => `<a class="card" href="${h || "#/plan"}"><span class="num">0${i + 1}</span><h3>${esc(l)}</h3></a>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><button class="btn ${S.plan[td.key] ? "ok" : ""}" id="doneToday">${S.plan[td.key] ? "✓ Done today" : "Mark today as done"}</button><a class="btn ghost" href="#/plan">See the full plan</a></div>
+      <h2>Practise</h2>
+      <div class="grid">
+        <a class="card" href="#/tests"><span class="num">01</span><h3>Mock tests</h3><span class="sub">${T.length} full tests</span><div class="muted small">Reading, Listening, Writing, Speaking with timer and auto-marking.</div></a>
+        <a class="card" href="#/grammar"><span class="num">02</span><h3>Grammar</h3><span class="sub">${G.length} topics</span><div class="muted small">Short notes in Vietnamese + a quiz for each topic.</div></a>
+        <a class="card" href="#/vocab"><span class="num">03</span><h3>Vocabulary</h3><span class="sub">${V.reduce((n, v) => n + v.words.length, 0)} words</span><div class="muted small">12 B1 topics with flashcards, audio and quizzes.</div></a>
+        <a class="card" href="#/skills/writing"><span class="num">04</span><h3>Writing & Speaking tips</h3><span class="sub">templates</span><div class="muted small">How each part is marked, useful phrases, model answers.</div></a>
+        <a class="card" href="#/quick"><span class="num">05</span><h3>Quick test</h3><span class="sub">10-40 questions</span><div class="muted small">Mixed grammar questions from all topics.</div></a>
+        <a class="card" href="#/skills/resources"><span class="num">06</span><h3>Official tests</h3><span class="sub">Cambridge</span><div class="muted small">Free official sample papers to do in week 3-4.</div></a>
+      </div>`;
+    $("#doneToday").onclick = () => { S.plan[td.key] = !S.plan[td.key]; markToday(); save(); home(); };
+    const sd = $("#setDate"); if (sd) sd.onclick = (e) => { e.preventDefault(); openSettings(); };
+  }
+
+  /* ---------- plan ---------- */
+  function planPage() {
+    const cur = planDayIndex(); let n = 0;
+    app.innerHTML = `<div class="kicker">Plan</div><div class="page-head"><h1>30-day plan</h1><span class="en">lộ trình 30 ngày</span></div>
+      <p class="muted">Bắt đầu từ ${esc(S.start)}. Mỗi ngày làm các mục rồi tick ✓. Ngày hôm nay được tô đậm. <a href="#" id="restart">Bắt đầu lại từ hôm nay</a></p>
+      ${window.PLAN.map((w, wi) => `<h2>${esc(w.w)}</h2><div class="plan">${w.days.map((d, di) => {
+        const key = wi + "-" + di, num = ++n;
+        return `<div class="plan-day ${num - 1 === cur ? "now" : ""} ${S.plan[key] ? "done" : ""}">
+          <label class="pd-check"><input type="checkbox" data-k="${key}" ${S.plan[key] ? "checked" : ""}><b>Day ${num}</b></label>
+          <div class="pd-tasks">${taskLinks(d).map(([l, h]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join("")}</div></div>`;
+      }).join("")}</div>`).join("")}`;
+    $$("[data-k]").forEach((c) => c.onchange = () => { S.plan[c.dataset.k] = c.checked; if (c.checked) markToday(); save(); c.closest(".plan-day").classList.toggle("done", c.checked); });
+    $("#restart").onclick = (e) => { e.preventDefault(); if (confirm("Đặt ngày hôm nay là Day 1?")) { S.start = today(); save(); planPage(); } };
+  }
+
+  /* ---------- quiz engine ---------- */
+  function tabs(base, cur, list) { return `<div class="tabs">${list.map(([k, l]) => `<button class="${k === cur ? "active" : ""}" onclick="location.hash='${base}/${k}'">${l}</button>`).join("")}</div>`; }
+  function notes(pane, list) {
+    pane.innerHTML = `<p class="muted small">Bấm vào câu ví dụ in nghiêng để nghe.</p>` + list.map((n) => `<div class="note"><h3>${esc(n.h)}</h3><ul>${n.b.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+    $$(".note i", pane).forEach((el) => el.addEventListener("click", () => say(el.textContent)));
+  }
+  function quiz(pane, pool, key, n) {
+    const qs = shuffle(pool).slice(0, Math.min(n || pool.length, pool.length)).map((q) => {
+      if (q.t !== "mc") return q;
+      const idx = shuffle(q.o.map((_, j) => j));
+      return Object.assign({}, q, { o: idx.map((j) => q.o[j]), a: idx.indexOf(q.a) });
+    });
+    let i = 0, score = 0; const wrong = [];
+    function show() {
+      if (i >= qs.length) return finish();
+      const q = qs[i];
+      pane.innerHTML = `<div class="quiz"><div class="qcard">
+        <div class="qhead"><span>Question ${i + 1}/${qs.length}</span><span>Score: ${score}</span></div>
+        <div class="bar" style="margin-bottom:12px"><span style="width:${(i / qs.length) * 100}%"></span></div>
+        <div class="qtext">${esc(q.q).replace(/_{2,}/g, "<b>______</b>")}</div>
+        ${q.t === "mc" ? `<div class="opts">${q.o.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div>`
+          : `<form id="ff" autocomplete="off"><input class="fill" id="fin" placeholder="Type your answer…" autocapitalize="off" spellcheck="false"><div class="row" style="margin-top:10px"><button class="btn">Check</button></div></form>`}
+        <div id="fb"></div></div></div>`;
+      if (q.t === "mc") {
+        $$(".opt", pane).forEach((b) => b.onclick = () => {
+          const j = +b.dataset.j, ok = j === q.a;
+          $$(".opt", pane).forEach((x) => { x.disabled = true; if (+x.dataset.j === q.a) x.classList.add("correct"); });
+          if (!ok) b.classList.add("wrong"); done(ok, q.o[q.a]);
+        });
+      } else {
+        const f = $("#ff"), inp = $("#fin"); inp.focus();
+        f.onsubmit = (e) => {
+          e.preventDefault(); if (!inp.value.trim()) return;
+          const ok = q.a.some((a) => norm(a) === norm(inp.value));
+          inp.disabled = true; f.querySelector("button").remove(); inp.style.borderColor = ok ? "var(--ok)" : "var(--bad)";
+          done(ok, q.a[0]);
+        };
+      }
+      function done(ok, ans) {
+        if (ok) score++; else wrong.push({ q: q.q, a: ans, e: q.e });
+        $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "Correct!" : "Not quite."}</b> ${ok ? "" : "Answer: <b>" + esc(ans) + "</b>. "}${esc(q.e || "")}</div>
+          <div class="row" style="margin-top:12px">${q.say === false ? "" : speakBtn(q.q.replace(/_{2,}/g, ans).replace(/\(.*?\)/g, ""))}<span class="spacer"></span><button class="btn" id="next">${i + 1 < qs.length ? "Next →" : "See results"}</button></div>`;
+        const nx = $("#next"); nx.focus(); nx.onclick = () => { i++; show(); };
+      }
+    }
+    function finish() {
+      const pct = key ? setScore(key, score, qs.length) : Math.round(score / qs.length * 100);
+      pane.innerHTML = `<div class="quiz"><div class="qcard result">
+        <div class="score">${pct}%</div><p>${score}/${qs.length} correct${key && S.best[key] != null ? ` · best ${S.best[key]}%` : ""}</p>
+        <p class="muted">${pct >= 80 ? "Excellent! 👏" : pct >= 50 ? "Good job. Review the questions you missed." : "Đọc lại phần ghi chú rồi làm lại nhé."}</p>
+        <div class="row" style="justify-content:center"><button class="btn" id="redo">New quiz</button></div>
+        ${wrong.length ? `<h3 style="margin-top:20px;text-align:left">Review these</h3>${wrong.map((w) => `<div class="review-item">${esc(w.q)}<br><b style="color:var(--ok)">${esc(w.a)}</b> <span class="muted">${esc(w.e || "")}</span></div>`).join("")}` : ""}
+      </div></div>`;
+      $("#redo").onclick = () => quiz(pane, pool, key, n);
+    }
+    show();
+  }
+
+  /* ---------- grammar ---------- */
+  function grammarList() {
+    app.innerHTML = `<div class="kicker">Grammar</div><div class="page-head"><h1>Grammar for B1</h1><span class="en">ngữ pháp</span></div>
+      <p class="muted">${G.length} chủ điểm hay gặp trong đề PET. Đọc ghi chú rồi làm quiz, cố gắng đạt 80% trở lên.</p>
+      <div class="row" style="margin:12px 0 4px"><a class="btn" href="#/quick">Quick test: mixed grammar →</a></div>
+      <div class="grid">${G.map((g, i) => `<a class="card" href="#/grammar/${g.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(g.title)}</h3><span class="sub">${esc(g.vi)}</span>
+        <div class="bar"><span style="width:${S.best["gram-" + g.id] || 0}%"></span></div><div class="muted small">${S.best["gram-" + g.id] != null ? "Best: " + S.best["gram-" + g.id] + "%" : "Not done yet"}</div></a>`).join("")}</div>`;
+  }
+  function grammarTopic(g, tab) {
+    app.innerHTML = `<a class="back-link" href="#/grammar">← All grammar</a>
+      <div class="page-head"><h1>${esc(g.title)}</h1><span class="en">${esc(g.vi)}</span></div>
+      ${tabs("#/grammar/" + g.id, tab, [["notes", "Notes"], ["quiz", "Quiz"]])}<div id="pane"></div>`;
+    const pane = $("#pane");
+    if (tab === "quiz") quiz(pane, g.quiz, "gram-" + g.id);
+    else { notes(pane, g.notes); pane.insertAdjacentHTML("beforeend", `<a class="btn" href="#/grammar/${g.id}/quiz">Take the quiz →</a>`); }
+  }
+  function quickPage() {
+    app.innerHTML = `<a class="back-link" href="#/grammar">← Grammar</a><div class="page-head"><h1>Quick test</h1><span class="en">kiểm tra nhanh</span></div>
+      <p class="muted">Câu hỏi ngẫu nhiên từ tất cả chủ điểm ngữ pháp, có giải thích sau mỗi câu.</p>
+      <div class="row" style="margin:14px 0"><select class="inline" id="len"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="40">40 questions</option></select><button class="btn" id="go">Start</button></div>
+      <div id="pane"></div>`;
+    $("#go").onclick = () => quiz($("#pane"), G.flatMap((g) => g.quiz), "quick", +$("#len").value);
+  }
+
+  /* ---------- vocabulary ---------- */
+  const wkey = (v, w) => v.id + "|" + w[0];
+  function vocabList() {
+    app.innerHTML = `<div class="kicker">Vocabulary</div><div class="page-head"><h1>B1 topics</h1><span class="en">từ vựng theo chủ đề</span></div>
+      <p class="muted">Mỗi ngày học 1 chủ đề: xem danh sách, lật flashcards, rồi làm quiz.</p>
+      <div class="grid">${V.map((v, i) => { const k = v.words.filter((w) => S.known[wkey(v, w)]).length; return `<a class="card" href="#/vocab/${v.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(v.title)}</h3><span class="sub">${esc(v.vi)}</span>
+        <div class="bar"><span style="width:${Math.round(k / v.words.length * 100)}%"></span></div><div class="muted small">${k}/${v.words.length} words known</div></a>`; }).join("")}</div>`;
+  }
+  function vocabTopic(v, tab) {
+    app.innerHTML = `<a class="back-link" href="#/vocab">← All topics</a><div class="page-head"><h1>${esc(v.title)}</h1><span class="en">${esc(v.vi)}</span></div>
+      ${tabs("#/vocab/" + v.id, tab, [["list", "Word list"], ["flash", "Flashcards"], ["quiz", "Quiz"]])}<div id="pane"></div>`;
+    const pane = $("#pane");
+    if (tab === "flash") return flashcards(pane, v);
+    if (tab === "quiz") {
+      const pool = v.words.map((w) => {
+        const others = shuffle(v.words.filter((x) => x !== w)).slice(0, 3);
+        return Math.random() < 0.5
+          ? { t: "mc", q: `What does "${w[0]}" mean?`, o: [w[1], ...others.map((x) => x[1])], a: 0, e: w[2], say: false }
+          : { t: "mc", q: `Which word means "${w[1]}"?`, o: [w[0], ...others.map((x) => x[0])], a: 0, e: w[2], say: false };
+      });
+      return quiz(pane, pool, "vocab-" + v.id);
+    }
+    pane.innerHTML = `<div class="vlist">${v.words.map((w) => `<div class="vitem ${S.known[wkey(v, w)] ? "known" : ""}">${speakBtn(w[0])}<div><div class="w">${esc(w[0])}</div><div class="vi">${esc(w[1])}</div><div class="ex">${esc(w[2])} ${speakBtn(w[2])}</div></div></div>`).join("")}</div>`;
+  }
+  function flashcards(pane, v) {
+    let deck = shuffle(v.words.filter((w) => !S.known[wkey(v, w)])); if (!deck.length) deck = shuffle(v.words);
+    let i = 0;
+    function draw() {
+      if (i >= deck.length) { pane.innerHTML = `<div class="out-card" style="text-align:center"><h3>Done! 🎉</h3><p class="muted">${v.words.filter((w) => S.known[wkey(v, w)]).length}/${v.words.length} words known.</p><div class="row" style="justify-content:center"><button class="btn" id="again">Study again</button><a class="btn ghost" href="#/vocab/${v.id}/quiz">Take the quiz</a></div></div>`; $("#again").onclick = () => flashcards(pane, v); return; }
+      const w = deck[i];
+      pane.innerHTML = `<div class="fc-wrap"><div class="progress-line">${i + 1}/${deck.length}</div>
+        <div class="flash" id="fl"><div class="flash-inner"><div class="face"><div class="big">${esc(w[0])}</div><div class="hint">Tap to flip</div></div><div class="face back"><div class="big">${esc(w[1])}</div><div class="hint">${esc(w[2])}</div></div></div></div>
+        <div class="row" style="justify-content:center;margin-top:14px">${speakBtn(w[0])}<button class="btn ghost" id="no">Still learning</button><button class="btn ok" id="yes">I know it ✓</button></div></div>`;
+      $("#fl").onclick = () => $("#fl").classList.toggle("flipped");
+      $("#yes").onclick = () => { S.known[wkey(v, w)] = 1; markToday(); save(); i++; draw(); };
+      $("#no").onclick = () => { delete S.known[wkey(v, w)]; save(); i++; draw(); };
+      say(w[0]);
+    }
+    draw();
+  }
+
+  /* ---------- tests list ---------- */
+  function scoreTag(k, total) { return S.best[k] != null ? `<b class="${S.best[k] >= (PASS[k.split("-")[1]] || 0) / (total || 1) * 100 ? "good" : "low"}">${esc(S.raw[k] || S.best[k] + "%")}</b>` : '<span class="muted">-</span>'; }
+  function testsPage() {
+    app.innerHTML = `<div class="kicker">Mock tests</div><div class="page-head"><h1>Practice tests</h1><span class="en">đề thi thử</span></div>
+      <p class="muted">${T.length} đề viết theo đúng format B1 Preliminary từ 2020. Làm full đề có bấm giờ, hoặc luyện từng Part. Sau đó làm thêm đề mẫu chính thức ở mục <a href="#/skills/resources">Official tests</a>.</p>
+      <div class="notice">Mục tiêu đạt B1 (ước lượng): Reading từ <b>23/32</b>, Listening từ <b>18/25</b>. Writing và Speaking tự đánh giá theo tiêu chí, hoặc gửi bài cho giáo viên chấm.</div>
+      <div class="grid">${T.map((t, i) => `<a class="card" href="#/test/${t.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t.title)}</h3><span class="sub">4 skills</span>
+        <div class="small" style="margin-top:8px">Reading ${scoreTag(t.id + "-reading", 32)} · Listening ${scoreTag(t.id + "-listening", 25)}</div>
+        <div class="small muted">Writing ${S.writing[t.id + "-w1"] ? "✓" : "-"} · Speaking ${S.speak[t.id] ? "✓" : "-"}</div></a>`).join("")}</div>
+      <h2>Practise by part <small>luyện từng phần</small></h2>
+      <table class="ptable"><thead><tr><th></th>${T.map((t) => `<th>${esc(t.title.replace("Practice ", ""))}</th>`).join("")}</tr></thead><tbody>
+      ${[1, 2, 3, 4, 5, 6].map((p) => `<tr><td>Reading Part ${p}</td>${T.map((t) => `<td><a href="#/test/${t.id}/reading/${p}">${S.best[t.id + "-r" + p] != null ? S.best[t.id + "-r" + p] + "%" : "Start"}</a></td>`).join("")}</tr>`).join("")}
+      ${[1, 2, 3, 4].map((p) => `<tr><td>Listening Part ${p}</td>${T.map((t) => `<td><a href="#/test/${t.id}/listening/${p}">${S.best[t.id + "-l" + p] != null ? S.best[t.id + "-l" + p] + "%" : "Start"}</a></td>`).join("")}</tr>`).join("")}
+      </tbody></table>
+      <div class="row" style="margin-top:16px"><a class="btn ghost" href="#/progress">See all my scores</a></div>`;
+  }
+  function testOverview(t) {
+    app.innerHTML = `<a class="back-link" href="#/tests">← All tests</a><div class="page-head"><h1>${esc(t.title)}</h1><span class="en">đề thi thử đủ 4 kỹ năng</span></div>
+      <div class="grid">${Object.keys(SKILLS).map((s, i) => `<a class="card" href="#/test/${t.id}/${s}"><span class="num">0${i + 1}</span><h3>${SKILLS[s]}</h3><span class="sub">${SKILL_VI[s]}</span>
+        <div class="small" style="margin-top:8px">${s === "reading" ? "Best: " + scoreTag(t.id + "-reading", 32) : s === "listening" ? "Best: " + scoreTag(t.id + "-listening", 25) : s === "writing" ? (S.writing[t.id + "-w1"] ? "✓ Submitted" : "Not done") : (S.speak[t.id] ? "✓ Practised" : "Not done")}</div></a>`).join("")}</div>
+      <p class="muted small" style="margin-top:18px">Thứ tự thi thật: Reading → Writing → Listening, Speaking thi riêng (có thể khác ngày).</p>`;
+  }
+
+  /* ---------- reading ---------- */
+  const radio = (name, opts, labels) => `<div class="ropts">${opts.map((o, j) => `<label class="ropt"><input type="radio" name="${name}" value="${j}"><span><b>${(labels || L)[j]}</b> ${esc(o)}</span></label>`).join("")}</div>`;
+  const sel = (name, n, labels) => `<select class="gap" name="${name}"><option value="">${"…"}</option>${Array.from({ length: n }, (_, j) => `<option value="${j}">${labels ? esc(labels[j]) : L[j]}</option>`).join("")}</select>`;
+  const READ_INFO = [
+    "", "For each question, choose the correct answer.",
+    "For each question, choose the correct answer (A-H). There are three extra texts.",
+    "Read the text and choose the correct answer for each question.",
+    "Five sentences have been removed from the text. Choose the correct sentence for each gap. There are three extra sentences.",
+    "For each question, choose the correct answer.",
+    "For each question, write the correct answer. Write ONE word for each gap."
+  ];
+  function readingPart(t, p, qn) {
+    const R = t.reading; let h = `<section class="part" data-part="${p}"><h2>Part ${p} <small>Questions ${qn}-${qn + [0, 5, 5, 5, 5, 6, 6][p] - 1}</small></h2><p class="muted small">${READ_INFO[p]}</p>`;
+    if (p === 1) h += R.p1.map((q, i) => `<div class="qb" data-key="r1-${i}"><div class="qn">${qn + i}</div><div><div class="sign">${esc(q.text)}</div><div class="q">${esc(q.q)}</div>${radio("r1-" + i, q.o)}<div class="fbk"></div></div></div>`).join("");
+    if (p === 2) h += `<p>${esc(R.p2.intro)}</p><div class="p2"><div>${R.p2.people.map((x, i) => `<div class="qb" data-key="r2-${i}"><div class="qn">${qn + i}</div><div><b>${esc(x.n)}</b><div>${esc(x.d)}</div><div style="margin-top:6px">Answer: ${sel("r2-" + i, 8)}</div><div class="fbk"></div></div></div>`).join("")}</div>
+      <div class="texts">${R.p2.texts.map((x) => `<div class="tx"><b>${esc(x.t)}</b><div>${esc(x.b)}</div></div>`).join("")}</div></div>`;
+    if (p === 3) h += `<div class="reading-text"><h3>${esc(R.p3.title)}</h3>${paras(R.p3.text)}</div>` + R.p3.qs.map((q, i) => `<div class="qb" data-key="r3-${i}"><div class="qn">${qn + i}</div><div><div class="q">${esc(q.q)}</div>${radio("r3-" + i, q.o)}<div class="fbk"></div></div></div>`).join("");
+    if (p === 4) h += `<div class="reading-text"><h3>${esc(R.p4.title)}</h3>${R.p4.paras.map((x) => `<p>${esc(x).replace(/\((\d)\)/g, (m, d) => `<span class="qb inline" data-key="r4-${d - 1}"><b>(${qn + +d - 1})</b> ${sel("r4-" + (d - 1), 8)}<span class="fbk"></span></span>`)}</p>`).join("")}</div>
+      <div class="texts">${R.p4.options.map((o) => `<div class="tx">${esc(o)}</div>`).join("")}</div>`;
+    if (p === 5) h += `<div class="reading-text"><h3>${esc(R.p5.title)}</h3><p>${esc(R.p5.text).replace(/\((\d)\) ___/g, (m, d) => `<b>(${qn + +d - 1})</b> ______`)}</p></div>` +
+      R.p5.qs.map((q, i) => `<div class="qb" data-key="r5-${i}"><div class="qn">${qn + i}</div><div>${radio("r5-" + i, q.o)}<div class="fbk"></div></div></div>`).join("");
+    if (p === 6) h += `<div class="reading-text"><h3>${esc(R.p6.title)}</h3><p>${br(R.p6.text).replace(/\((\d)\) ___/g, (m, d) => `<span class="qb inline" data-key="r6-${d - 1}"><b>(${qn + +d - 1})</b> <input class="gapin" name="r6-${d - 1}" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="fbk"></span></span>`)}</p></div>`;
+    return h + "</section>";
+  }
+  function readingAnswers(t, p) {
+    const R = t.reading;
+    if (p === 1) return R.p1.map((q, i) => ({ k: "r1-" + i, a: q.a, show: L[q.a] + ". " + q.o[q.a] }));
+    if (p === 2) return R.p2.a.map((a, i) => ({ k: "r2-" + i, a, show: R.p2.texts[a].t }));
+    if (p === 3) return R.p3.qs.map((q, i) => ({ k: "r3-" + i, a: q.a, show: L[q.a] + ". " + q.o[q.a] }));
+    if (p === 4) return R.p4.a.map((a, i) => ({ k: "r4-" + i, a, show: R.p4.options[a] }));
+    if (p === 5) return R.p5.qs.map((q, i) => ({ k: "r5-" + i, a: q.a, show: L[q.a] + ". " + q.o[q.a] }));
+    if (p === 6) return R.p6.a.map((a, i) => ({ k: "r6-" + i, text: a, show: a.join(" / ") }));
+  }
+  function gradeItems(root, items) {
+    let got = 0;
+    items.forEach((it) => {
+      const box = root.querySelector(`[data-key="${it.k}"]`); if (!box) return;
+      let ok;
+      if (it.text) { const inp = box.querySelector("input"); ok = it.text.some((a) => norm(a) === norm(inp.value)); inp.disabled = true; }
+      else {
+        const r = box.querySelector(`input[name="${it.k}"]:checked`), s = box.querySelector("select");
+        const val = r ? +r.value : s && s.value !== "" ? +s.value : -1; ok = val === it.a;
+        $$("input,select", box).forEach((x) => x.disabled = true);
+        $$(".ropt", box).forEach((lab, j) => { if (j === it.a) lab.classList.add("right"); else if (j === val) lab.classList.add("wrongopt"); });
+      }
+      if (ok) got++;
+      box.classList.add(ok ? "is-ok" : "is-bad");
+      const f = box.querySelector(".fbk"); if (f) f.innerHTML = ok ? '<span class="okmark">✓</span>' : `<span class="badmark">✗ ${esc(it.show)}</span>`;
+    });
+    return got;
+  }
+  function examShell(t, skill, part, inner, total) {
+    const single = !!part;
+    return `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a>
+      <div class="exam-bar"><div><b>${esc(t.title)} · ${SKILLS[skill]}${single ? " · Part " + part : ""}</b><div class="muted small">${single ? "Practice mode" : SKILL_VI[skill]}</div></div>
+      ${single ? "" : `<div class="timer" id="timer">${TIME[skill]}:00</div>`}</div>
+      <div id="exam">${inner}</div>
+      <div class="row" style="margin:26px 0"><button class="btn" id="submit">Submit & check answers</button><span class="muted small" id="answered"></span></div>
+      <div id="result"></div>`;
+  }
+  function showResult(t, skill, part, got, total, key) {
+    const pct = setScore(key, got, total);
+    const pass = !part && PASS[skill];
+    $("#result").innerHTML = `<div class="qcard result"><div class="score">${got}/${total}</div><p>${pct}% · best ${esc(S.raw[key] || "")}</p>
+      ${pass ? `<p class="${got >= pass ? "goodtxt" : "lowtxt"}">${got >= pass ? "Đạt mức B1 (ước lượng). Giỏi lắm! 🎉" : `Cần khoảng ${pass}/${total} để đạt B1 (ước lượng). Xem lại câu sai bên trên nhé.`}</p>` : ""}
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="retry">Try again</button><a class="btn" href="#/test/${t.id}">Back to test</a></div></div>`;
+    $("#retry").onclick = () => router();
+    $("#result").scrollIntoView({ behavior: "smooth" });
+  }
+  function readingPage(t, part) {
+    const parts = part ? [part] : [1, 2, 3, 4, 5, 6]; const starts = [0, 1, 6, 11, 16, 21, 27];
+    app.innerHTML = examShell(t, "reading", part, parts.map((p) => readingPart(t, p, starts[p])).join(""));
+    const items = parts.flatMap((p) => readingAnswers(t, p));
+    const exam = $("#exam");
+    const count = () => { const n = items.filter((it) => { const b = exam.querySelector(`[data-key="${it.k}"]`); return b && (b.querySelector("input:checked") || (b.querySelector("select") && b.querySelector("select").value !== "") || (b.querySelector(".gapin") && b.querySelector(".gapin").value.trim())); }).length; $("#answered").textContent = `${n}/${items.length} answered`; };
+    exam.addEventListener("input", count); exam.addEventListener("change", count); count();
+    let submitted = false;
+    const submit = () => { if (submitted) return; submitted = true; clearInterval(timerInt); $("#submit").disabled = true; const got = gradeItems(exam, items); showResult(t, "reading", part, got, items.length, part ? t.id + "-r" + part : t.id + "-reading"); };
+    $("#submit").onclick = () => { const left = items.length - +($("#answered").textContent.split("/")[0]); if (left > 0 && !confirm(`Còn ${left} câu chưa làm. Nộp bài?`)) return; submit(); };
+    if (!part) startTimer($("#timer"), TIME.reading, () => { alertBox("Time's up! Your answers have been submitted."); submit(); });
+  }
+
+  /* ---------- listening ---------- */
+  const LIS_INFO = ["", "For each question, choose the correct answer. You will hear each recording twice.", "For each question, choose the correct answer. You will hear each conversation twice.", "For each question, write the missing information in the gap. You will hear the recording twice.", "For each question, choose the correct answer. You will hear the interview twice."];
+  const player = (id) => `<div class="player"><button class="btn small" data-play="${id}">▶ Play</button><span class="pstat muted small" id="ps-${id}"></span><button class="btn small ghost" data-stop>■ Stop</button></div>`;
+  function listeningPart(t, p, qn) {
+    const Lz = t.listening; let h = `<section class="part"><h2>Part ${p} <small>Questions ${qn}-${qn + [0, 7, 6, 6, 6][p] - 1}</small></h2><p class="muted small">${LIS_INFO[p]}</p>`;
+    if (p === 1 || p === 2) h += Lz["p" + p].map((q, i) => `<div class="qb" data-key="l${p}-${i}"><div class="qn">${qn + i}</div><div><div class="q">${esc(q.q)}</div>${player("l" + p + "-" + i)}${radio("l" + p + "-" + i, q.o)}<div class="fbk"></div><details class="script"><summary>Audio script</summary>${q.s.map((x) => `<div>${esc(x)}</div>`).join("")}</details></div></div>`).join("");
+    if (p === 3) h += `<p>${esc(Lz.p3.intro)}</p>${player("l3")}<div class="notes-card">${Lz.p3.gaps.map((g, i) => `<div class="qb gaprow" data-key="l3-${i}"><div class="qn">${qn + i}</div><div>${esc(g.l).replace("________", `<input class="gapin wide" name="l3-${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`)} <span class="fbk"></span></div></div>`).join("")}</div>
+      <details class="script"><summary>Audio script</summary>${Lz.p3.s.map((x) => `<p>${esc(x)}</p>`).join("")}</details>`;
+    if (p === 4) h += `<p>${esc(Lz.p4.intro)}</p>${player("l4")}` + Lz.p4.qs.map((q, i) => `<div class="qb" data-key="l4-${i}"><div class="qn">${qn + i}</div><div><div class="q">${esc(q.q)}</div>${radio("l4-" + i, q.o)}<div class="fbk"></div></div></div>`).join("") +
+      `<details class="script"><summary>Audio script</summary>${Lz.p4.s.map((x) => `<div>${esc(x)}</div>`).join("")}</details>`;
+    return h + "</section>";
+  }
+  function listeningPage(t, part) {
+    const parts = part ? [part] : [1, 2, 3, 4]; const starts = [0, 1, 8, 14, 20]; const Lz = t.listening;
+    app.innerHTML = examShell(t, "listening", part, `<div class="notice">Bài nghe được đọc bằng giọng đọc của trình duyệt (mỗi đoạn phát 2 lần như thi thật). Dùng Chrome hoặc Safari, đeo tai nghe. Đổi giọng/tốc độ ở nút bánh răng ⚙. Không mở "Audio script" trước khi nộp bài nhé!</div>` + parts.map((p) => listeningPart(t, p, starts[p])).join(""));
+    const scripts = {};
+    [1, 2].forEach((p) => Lz["p" + p].forEach((q, i) => scripts["l" + p + "-" + i] = q.s));
+    scripts.l3 = Lz.p3.s.map((x) => "N: " + x); scripts.l4 = Lz.p4.s;
+    const intro = { l3: Lz.p3.intro, l4: Lz.p4.intro };
+    $$("[data-play]").forEach((b) => b.onclick = () => {
+      const id = b.dataset.play; const st = $("#ps-" + id);
+      $$(".pstat").forEach((x) => x !== st && (x.textContent = ""));
+      const lines = (id.startsWith("l1") || id.startsWith("l2")) ? ["N: " + (Lz["p" + id[1]][+id.split("-")[1]].q.replace(/^You will hear /, "You will hear ")), ...scripts[id]] : ["N: " + intro[id], ...scripts[id]];
+      playScript(lines, 2, (s) => { st.textContent = { play1: "🔊 Playing (1st time)…", pause: "…", play2: "🔊 Playing (2nd time)…", done: "✓ Finished" }[s]; });
+    });
+    $$("[data-stop]").forEach((b) => b.onclick = () => { stopAudio(); $$(".pstat").forEach((x) => x.textContent = ""); });
+    const items = [];
+    parts.forEach((p) => {
+      if (p === 3) Lz.p3.gaps.forEach((g, i) => items.push({ k: "l3-" + i, text: g.a, show: g.a[0] }));
+      else Lz["p" + p].qs ? Lz["p" + p].qs.forEach((q, i) => items.push({ k: `l${p}-${i}`, a: q.a, show: L[q.a] + ". " + q.o[q.a] }))
+        : Lz["p" + p].forEach((q, i) => items.push({ k: `l${p}-${i}`, a: q.a, show: L[q.a] + ". " + q.o[q.a] }));
+    });
+    const exam = $("#exam"); let submitted = false;
+    const submit = () => { if (submitted) return; submitted = true; stopAudio(); clearInterval(timerInt); $("#submit").disabled = true; const got = gradeItems(exam, items); $$("details.script").forEach((d) => d.classList.add("unlocked")); showResult(t, "listening", part, got, items.length, part ? t.id + "-l" + part : t.id + "-listening"); };
+    $("#submit").onclick = submit;
+    if (!part) startTimer($("#timer"), TIME.listening, () => { alertBox("Time's up!"); submit(); });
+  }
+
+  /* ---------- writing ---------- */
+  const wc = (s) => (String(s).trim().match(/[A-Za-zÀ-ỹ0-9']+/g) || []).length;
+  function feedbackFor(k) { const f = window.Cloud && window.Cloud.feedback && window.Cloud.feedback[k]; return f && f.text ? `<div class="teacher-fb"><b>Teacher's feedback</b><div>${br(f.text)}</div></div>` : ""; }
+  function writeBox(k, title, promptHtml, model, checklist) {
+    const w = S.writing[k];
+    return `<section class="part wbox" data-k="${k}"><h2>${title}</h2><div class="prompt-card">${promptHtml}</div>
+      ${feedbackFor(k)}
+      <textarea class="wtext" placeholder="Write your answer here (about 100 words)…">${esc(w ? w.text : "")}</textarea>
+      <div class="row"><span class="wcount muted small">0 words</span><span class="spacer"></span><button class="btn small ghost" data-model>Show model answer</button><button class="btn small" data-save>Save & submit</button></div>
+      <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div>
+      <div class="check"><b>Self-check</b>${checklist.map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
+      <div class="model" hidden><b>Model answer</b><p>${br(model)}</p><p class="muted small">Bài mẫu chỉ để tham khảo cách triển khai ý. Đừng học thuộc nguyên văn.</p></div></section>`;
+  }
+  function bindWriting(root) {
+    $$(".wbox", root).forEach((box) => {
+      const ta = $(".wtext", box), cnt = $(".wcount", box);
+      const upd = () => { const n = wc(ta.value); cnt.textContent = n + " words"; cnt.className = "wcount small " + (n >= 90 && n <= 130 ? "goodtxt" : n > 140 ? "lowtxt" : "muted"); };
+      ta.oninput = upd; upd();
+      $("[data-model]", box).onclick = (e) => { const m = $(".model", box); m.hidden = !m.hidden; e.target.textContent = m.hidden ? "Show model answer" : "Hide model answer"; };
+      $("[data-save]", box).onclick = () => {
+        if (wc(ta.value) < 20) { alertBox("Viết thêm chút nữa rồi hãy lưu nhé (khoảng 100 từ)."); return; }
+        S.writing[box.dataset.k] = { text: ta.value, words: wc(ta.value), t: Date.now() }; markToday(); save();
+        $(".saved", box).textContent = "Saved ✓ " + new Date().toLocaleString() + (window.Cloud && window.Cloud.user ? " · your teacher can now see it" : " · log in so your teacher can see it");
+      };
+    });
+  }
+  const EMAIL_CHECK = ["I answered all 4 notes", "I started and ended like an email (Hi... / See you soon)", "I used linking words (because, so, but, also)", "About 100 words", "I checked tenses, -s and spelling"];
+  const P2_CHECK = ["I answered every question (article) / started with the given sentence (story)", "I used paragraphs", "I used a variety of tenses and vocabulary", "About 100 words", "I checked my spelling and punctuation"];
+  function writingPage(t) {
+    const W = t.writing;
+    app.innerHTML = `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a>
+      <div class="exam-bar"><div><b>${esc(t.title)} · Writing</b><div class="muted small">${SKILL_VI.writing}. Làm Part 1 và chọn 1 câu trong Part 2.</div></div><div><button class="btn small ghost" id="tstart">Start 45-min timer</button><div class="timer" id="timer" hidden>45:00</div></div></div>
+      <div id="exam">
+      ${writeBox(t.id + "-w1", "Part 1 <small>Email · bắt buộc</small>", `<p class="muted small">Read this email from your English-speaking friend and the notes you have made.</p><div class="email">${br(W.p1.email)}</div><div class="notes-list">${W.p1.notes.map((n, i) => `<span class="note-tag">${i + 1}. ${esc(n)}</span>`).join("")}</div><p><b>${esc(W.p1.task)}</b></p>`, W.p1.model, EMAIL_CHECK)}
+      <h2>Part 2 <small>Chọn 1 trong 2</small></h2>
+      <div class="tabs" id="p2tabs">${W.p2.map((x, i) => `<button class="${i ? "" : "active"}" data-i="${i}">Question ${i + 2}: ${esc(x.type)}</button>`).join("")}</div>
+      ${W.p2.map((x, i) => `<div class="p2opt" data-i="${i}" ${i ? "hidden" : ""}>${writeBox(t.id + "-w" + (i + 2), x.type, `<p>${br(x.prompt)}</p>`, x.model, P2_CHECK)}</div>`).join("")}
+      </div>`;
+    bindWriting(app);
+    $$("#p2tabs button").forEach((b) => b.onclick = () => { $$("#p2tabs button").forEach((x) => x.classList.toggle("active", x === b)); $$(".p2opt").forEach((d) => d.hidden = d.dataset.i !== b.dataset.i); });
+    $("#tstart").onclick = () => { $("#tstart").hidden = true; $("#timer").hidden = false; startTimer($("#timer"), 45, () => alertBox("45 minutes are up! Finish your sentence and save.")); };
+  }
+
+  /* ---------- speaking ---------- */
+  let mediaRec = null;
+  function recorder(id, seconds) {
+    return `<div class="recbox" data-rec="${id}" data-sec="${seconds}"><button class="btn small" data-go>🎤 Record (${seconds}s)</button><span class="rtime muted small"></span><div class="transcript"></div><audio controls hidden></audio></div>`;
+  }
+  function bindRecorders(root) {
+    $$(".recbox", root).forEach((box) => {
+      const btn = $("[data-go]", box), sec = +box.dataset.sec; let stopFn = null;
+      btn.onclick = async () => {
+        if (stopFn) { stopFn(); return; }
+        let stream = null, chunks = [], rec = null, sr = null;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { alertBox("Không truy cập được micro. Hãy cho phép quyền micro trong trình duyệt."); return; }
+        try { rec = new MediaRecorder(stream); rec.ondataavailable = (e) => chunks.push(e.data); rec.start(); mediaRec = rec; } catch (e) { rec = null; }
+        const tr = $(".transcript", box); tr.textContent = SR ? "Listening…" : "";
+        sr = listen((txt) => tr.textContent = txt, () => {});
+        const t0 = Date.now(); btn.innerHTML = '<span class="rec-dot"></span> Stop';
+        const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $(".rtime", box).textContent = `${s}s / ${sec}s`; if (s >= sec) stopFn(); }, 250);
+        stopFn = () => {
+          clearInterval(tick); stopFn = null; btn.textContent = `🎤 Record again (${sec}s)`;
+          if (sr) try { sr.stop(); } catch (e) { /* ignore */ }
+          if (rec && rec.state !== "inactive") { rec.onstop = () => { const a = $("audio", box); a.src = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" })); a.hidden = false; stream.getTracks().forEach((x) => x.stop()); }; rec.stop(); }
+          else stream.getTracks().forEach((x) => x.stop());
+          const words = wc(tr.textContent === "Listening…" ? "" : tr.textContent);
+          $(".rtime", box).textContent = `${Math.floor((Date.now() - t0) / 1000)}s${SR ? " · " + words + " words" : ""}`;
+          markToday(); save();
+        };
+      };
+    });
+  }
+  function speakingTest(t) {
+    const B = window.SPEAKING_BANK, sp = t.speaking;
+    app.innerHTML = `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a>
+      <div class="exam-bar"><div><b>${esc(t.title)} · Speaking</b><div class="muted small">${SKILL_VI.speaking}. Nên luyện cùng 1 người bạn đóng vai thí sinh B.</div></div></div>
+      <div class="notice">Bấm 🔊 để nghe câu hỏi, bấm 🎤 để ghi âm rồi nghe lại. Ghi âm chỉ lưu trên máy bạn, không gửi đi đâu.</div>
+      <section class="part"><h2>Part 1 <small>Interview · 2-3 phút</small></h2><p class="muted small">Trả lời 2-3 câu cho mỗi câu hỏi, có lý do hoặc ví dụ.</p>
+        ${sp.p1.map((i, n) => `<div class="prompt">${speakBtn(B.p1[i])}<div class="q">${esc(B.p1[i])}</div>${recorder("s1-" + n, 30)}</div>`).join("")}</section>
+      <section class="part"><h2>Part 2 <small>Describe a photo · 1 phút mỗi ảnh</small></h2><p class="muted small">Trong đề thật bạn sẽ nhìn ảnh. Ở đây hãy đọc mô tả, tưởng tượng bức ảnh, rồi tự mô tả lại bằng lời của mình trong 1 phút (người, nơi chốn, hành động, đoán cảm xúc).</p>
+        ${sp.p2.map((i, n) => `<div class="photo"><div class="ph-title">Photo ${n ? "B" : "A"}: ${esc(B.p2[i].title)}</div><details><summary>Show the photo description</summary><p>${esc(B.p2[i].desc)}</p></details>${recorder("s2-" + n, 60)}</div>`).join("")}</section>
+      <section class="part"><h2>Part 3 <small>Collaborative task · 2-3 phút</small></h2><div class="prompt-card"><p>${speakBtn(B.p3[sp.p3].situation)} ${esc(B.p3[sp.p3].situation)}</p><div class="opt-cloud">${B.p3[sp.p3].options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>
+        <p class="muted small">Nói về từng lựa chọn (ưu/nhược), hỏi ý kiến bạn cặp, rồi cùng chọn phương án tốt nhất.</p>${recorder("s3", 150)}</section>
+      <section class="part"><h2>Part 4 <small>Discussion · 3 phút</small></h2>${sp.p4.map((i, n) => `<div class="prompt">${speakBtn(B.p4[i])}<div class="q">${esc(B.p4[i])}</div>${recorder("s4-" + n, 45)}</div>`).join("")}</section>
+      <div class="check"><b>Self-check</b>${["I answered with full sentences and gave reasons", "I described the photo for about 1 minute without long pauses", "I asked my partner's opinion in Part 3", "I used a range of vocabulary, not just 'good' and 'nice'", "I spoke clearly and not too fast"].map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="spDone">${S.speak[t.id] ? "✓ Practised" : "Mark as practised"}</button></div>`;
+    bindRecorders(app);
+    $("#spDone").onclick = () => { S.speak[t.id] = Date.now(); markToday(); save(); $("#spDone").textContent = "✓ Practised"; };
+  }
+
+  /* ---------- skills (writing tips, speaking bank, resources) ---------- */
+  function skillsPage(tab) {
+    app.innerHTML = `<div class="kicker">Tips</div><div class="page-head"><h1>Skills & resources</h1><span class="en">mẹo và tài liệu</span></div>
+      ${tabs("#/skills", tab, [["writing", "Writing"], ["speaking", "Speaking"], ["resources", "Official tests"]])}<div id="pane"></div>`;
+    const pane = $("#pane");
+    if (tab === "speaking") {
+      const B = window.SPEAKING_BANK;
+      notes(pane, window.SPEAKING_GUIDE);
+      pane.insertAdjacentHTML("beforeend", `<h2>Speaking bank <small>luyện thêm</small></h2>
+        <div class="row"><button class="btn small" id="rp1">Random Part 1 question</button><button class="btn small" id="rp2">Random photo</button><button class="btn small" id="rp3">Random Part 3 task</button><button class="btn small" id="rp4">Random Part 4 question</button></div>
+        <div id="bank" style="margin-top:14px"></div>`);
+      const bank = $("#bank");
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      $("#rp1").onclick = () => { const q = pick(B.p1); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b1", 30)}</div>`; bindRecorders(bank); say(q); };
+      $("#rp2").onclick = () => { const p = pick(B.p2); bank.innerHTML = `<div class="photo"><div class="ph-title">${esc(p.title)}</div><p>${esc(p.desc)}</p>${recorder("b2", 60)}</div>`; bindRecorders(bank); };
+      $("#rp3").onclick = () => { const p = pick(B.p3); bank.innerHTML = `<div class="prompt-card"><p>${esc(p.situation)}</p><div class="opt-cloud">${p.options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>${recorder("b3", 150)}`; bindRecorders(bank); };
+      $("#rp4").onclick = () => { const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b4", 45)}</div>`; bindRecorders(bank); say(q); };
+      return;
+    }
+    if (tab === "resources") {
+      pane.innerHTML = `<p class="muted">Đề mẫu chính thức của Cambridge, miễn phí. Nên làm ở tuần 3-4 sau khi đã làm xong ${T.length} đề trên web để kiểm tra trình độ thật.</p>
+        ${window.LINKS.map((l) => `<div class="note"><h3><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a></h3><p style="margin:0">${esc(l.d)}</p></div>`).join("")}`;
+      return;
+    }
+    notes(pane, window.WRITING_GUIDE);
+    pane.insertAdjacentHTML("beforeend", `<h2>Writing tasks <small>tất cả đề viết</small></h2>
+      <table class="ptable"><thead><tr><th>Test</th><th>Part 1 Email</th><th>Part 2 Article</th><th>Part 2 Story</th></tr></thead><tbody>
+      ${T.map((t) => `<tr><td><a href="#/test/${t.id}/writing">${esc(t.title)}</a></td>${[1, 2, 3].map((n) => `<td>${S.writing[t.id + "-w" + n] ? "✓ " + S.writing[t.id + "-w" + n].words + " words" : "-"}${window.Cloud && window.Cloud.feedback && window.Cloud.feedback[t.id + "-w" + n] ? " 💬" : ""}</td>`).join("")}</tr>`).join("")}
+      </tbody></table><p class="muted small">💬 = giáo viên đã nhận xét.</p>`);
+  }
+
+  /* ---------- progress ---------- */
+  function progressPage() {
+    app.innerHTML = `<a class="back-link" href="#/tests">← Tests</a><div class="page-head"><h1>My scores</h1><span class="en">điểm của tôi</span></div>
+      <table class="ptable"><thead><tr><th></th>${T.map((t) => `<th>${esc(t.title.replace("Practice ", ""))}</th>`).join("")}</tr></thead><tbody>
+      <tr><td><b>Reading (full)</b></td>${T.map((t) => `<td>${scoreTag(t.id + "-reading", 32)}</td>`).join("")}</tr>
+      <tr><td><b>Listening (full)</b></td>${T.map((t) => `<td>${scoreTag(t.id + "-listening", 25)}</td>`).join("")}</tr>
+      <tr><td><b>Writing</b></td>${T.map((t) => `<td>${[1, 2, 3].filter((n) => S.writing[t.id + "-w" + n]).length ? "✓" : "-"}</td>`).join("")}</tr>
+      <tr><td><b>Speaking</b></td>${T.map((t) => `<td>${S.speak[t.id] ? "✓" : "-"}</td>`).join("")}</tr>
+      </tbody></table>
+      <h2>Grammar</h2>${G.map((g) => `<div class="arow"><span>${esc(g.title)}</span><b class="${S.best["gram-" + g.id] >= 80 ? "good" : S.best["gram-" + g.id] < 50 ? "low" : ""}">${S.best["gram-" + g.id] != null ? S.best["gram-" + g.id] + "%" : "-"}</b></div>`).join("")}
+      <h2>Recent activity</h2>${S.log.slice(-15).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted">Nothing yet.</p>'}`;
+  }
+  function labelFor(k) {
+    let m;
+    if ((m = k.match(/^(t\d)-(reading|listening)$/))) return `${(testById(m[1]) || {}).title || m[1]}: ${SKILLS[m[2]]}`;
+    if ((m = k.match(/^(t\d)-([rl])(\d)$/))) return `${(testById(m[1]) || {}).title || m[1]}: ${m[2] === "r" ? "Reading" : "Listening"} Part ${m[3]}`;
+    if ((m = k.match(/^gram-(.+)$/))) { const g = G.find((x) => x.id === m[1]); return g ? "Grammar: " + g.title : k; }
+    if ((m = k.match(/^vocab-(.+)$/))) { const v = V.find((x) => x.id === m[1]); return v ? "Vocab: " + v.title : k; }
+    if (k === "quick") return "Quick grammar test";
+    return k;
+  }
+
+  /* ---------- account & admin ---------- */
+  const cloudOn = () => !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
+  const admins = () => (window.ADMIN_EMAILS || []).map((e) => e.toLowerCase());
+  const isAdmin = () => !!(window.Cloud && window.Cloud.user && admins().includes((window.Cloud.user.email || "").toLowerCase()));
+  function updateAccountNav() {
+    const a = $("#acctLink"), ad = $("#adminLink"); if (!a) return;
+    a.style.display = cloudOn() ? "" : "none";
+    a.textContent = window.Cloud && window.Cloud.user ? "Account" : "Log in";
+    if (ad) ad.style.display = isAdmin() ? "" : "none";
+  }
+  function accountPage() {
+    if (!cloudOn()) { app.innerHTML = `<div class="kicker">Account</div><h1>Log in</h1><div class="notice">Login is not set up yet. Progress is saved on this device only.</div>`; return; }
+    if (!window.Cloud) { app.innerHTML = `<div class="kicker">Account</div><h1>Loading…</h1>`; return; }
+    const u = window.Cloud.user;
+    if (!u) {
+      app.innerHTML = `<div class="kicker">Account</div><div class="page-head"><h1>Log in</h1><span class="en">đăng nhập</span></div>
+        <p class="muted">Đăng nhập để lưu tiến độ, bài viết và dùng trên mọi thiết bị. Tài khoản do giáo viên cấp.</p>
+        <form id="lf" class="login" autocomplete="on">
+          <label class="field">Email<input type="email" id="em" required autocomplete="username" class="fill"></label>
+          <label class="field">Password<input type="password" id="pw" required autocomplete="current-password" class="fill"></label>
+          <div id="lerr" class="feedback bad" style="display:none"></div>
+          <div class="row" style="margin-top:18px"><button class="btn" id="lbtn">Log in</button></div>
+        </form>`;
+      $("#lf").onsubmit = async (e) => {
+        e.preventDefault(); const btn = $("#lbtn"); btn.disabled = true; btn.textContent = "Logging in…";
+        try { await window.Cloud.signIn($("#em").value.trim(), $("#pw").value); location.hash = "#/"; }
+        catch (err) {
+          const m = String(err && err.code || err);
+          $("#lerr").style.display = ""; $("#lerr").textContent = /invalid|wrong|not-found|credential/.test(m) ? "Sai email hoặc mật khẩu." : /too-many/.test(m) ? "Thử quá nhiều lần. Đợi 1 phút rồi thử lại." : /network/.test(m) ? "Không có kết nối mạng." : "Could not log in (" + m + ").";
+          btn.disabled = false; btn.textContent = "Log in";
+        }
+      };
+      return;
+    }
+    app.innerHTML = `<div class="kicker">Account</div><div class="page-head"><h1>Account</h1><span class="en">tài khoản</span></div>
+      <div class="out-card"><p style="margin:0 0 6px">Logged in as <b>${esc(u.email)}</b></p><p class="muted small" style="margin:0">${esc(window.Cloud.status || "Progress syncs automatically across your devices.")}</p></div>
+      <div class="row" style="margin-top:18px">${isAdmin() ? '<a class="btn" href="#/admin">Open dashboard</a>' : ""}<button class="btn ghost" id="lo">Log out</button></div>`;
+    $("#lo").onclick = async () => { await window.Cloud.signOut(); location.hash = "#/"; };
+  }
+  function writingTitle(k) {
+    const [tid, w] = k.split("-"); const t = testById(tid); if (!t) return k;
+    return `${t.title}: ${w === "w1" ? "Email" : t.writing.p2[+w.slice(1) - 2].type}`;
+  }
+  function writingPrompt(k) {
+    const [tid, w] = k.split("-"); const t = testById(tid); if (!t) return "";
+    return w === "w1" ? t.writing.p1.email + "\n\nNotes: " + t.writing.p1.notes.join(" / ") : t.writing.p2[+w.slice(1) - 2].prompt;
+  }
+  async function adminPage() {
+    if (!isAdmin()) { app.innerHTML = `<div class="kicker">Dashboard</div><h1>Teachers only</h1><p class="muted">Please log in with the teacher account.</p><a class="btn" href="#/account">Log in</a>`; return; }
+    app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div><p class="muted">Loading…</p>`;
+    let users;
+    try { users = await window.Cloud.listUsers(); } catch (e) { app.innerHTML += `<div class="notice">Could not load students: ${esc(e.code || e.message || e)}. Check firestore.rules.</div>`; return; }
+    const rows = users.filter((x) => !admins().includes((x.email || "").toLowerCase()));
+    const totalDays = allPlanDays().length, totalW = V.reduce((n, v) => n + v.words.length, 0);
+    app.innerHTML = `<div class="kicker">Dashboard</div><div class="page-head"><h1>Students</h1><span class="en">học viên</span></div>
+      <p class="muted">${rows.length} student${rows.length === 1 ? "" : "s"}. Data updates when a student uses the site while logged in.</p>
+      ${rows.length ? "" : '<div class="notice">No student data yet. Ask your student to log in once.</div>'}
+      ${rows.map((x) => {
+        const st = x.state || {}, best = st.best || {}, raw = st.raw || {}, wr = st.writing || {};
+        const last = x.updatedAt ? new Date(x.updatedAt) : null; const planDone = Object.values(st.plan || {}).filter(Boolean).length;
+        const dl = st.examDate ? Math.ceil((new Date(st.examDate) - new Date(today())) / 864e5) : null;
+        const cell = (k) => best[k] != null ? `<b class="${best[k] >= 70 ? "good" : best[k] < 50 ? "low" : ""}">${esc(raw[k] || best[k] + "%")}</b>` : '<span class="muted">-</span>';
+        return `<section class="student" data-uid="${esc(x.uid)}">
+          <div class="student-head"><h2 style="margin:0">${esc(x.email || x.uid)}</h2><span class="muted small">Last active: ${last ? last.toLocaleString() : "never"}</span></div>
+          <div class="stats">
+            <div class="stat"><b>${planDone}/${totalDays}</b><span>plan days done</span></div>
+            <div class="stat"><b>${streak(st.days || [])}</b><span>day streak</span></div>
+            <div class="stat"><b>${Object.keys(st.known || {}).length}/${totalW}</b><span>words known</span></div>
+            <div class="stat"><b>${dl == null ? "?" : dl}</b><span>days to exam</span></div>
+          </div>
+          <h3>Mock tests</h3>
+          <table class="ptable"><thead><tr><th></th>${T.map((t) => `<th>${esc(t.title.replace("Practice ", ""))}</th>`).join("")}</tr></thead><tbody>
+            <tr><td>Reading /32</td>${T.map((t) => `<td>${cell(t.id + "-reading")}</td>`).join("")}</tr>
+            <tr><td>Listening /25</td>${T.map((t) => `<td>${cell(t.id + "-listening")}</td>`).join("")}</tr>
+            ${[1, 2, 3, 4, 5, 6].map((p) => `<tr class="muted small"><td>Reading P${p}</td>${T.map((t) => `<td>${cell(t.id + "-r" + p)}</td>`).join("")}</tr>`).join("")}
+            ${[1, 2, 3, 4].map((p) => `<tr class="muted small"><td>Listening P${p}</td>${T.map((t) => `<td>${cell(t.id + "-l" + p)}</td>`).join("")}</tr>`).join("")}
+            <tr><td>Speaking</td>${T.map((t) => `<td>${(st.speak || {})[t.id] ? "✓" : "-"}</td>`).join("")}</tr>
+          </tbody></table>
+          <div class="admin-grid">
+            <div><h3>Grammar</h3>${G.map((g) => `<div class="arow small"><span>${esc(g.title)}</span>${cell("gram-" + g.id)}</div>`).join("")}</div>
+            <div><h3>Recent activity</h3>${(st.log || []).slice(-14).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted small">No activity yet.</p>'}</div>
+          </div>
+          <h3>Writing submissions (${Object.keys(wr).length})</h3>
+          ${Object.entries(wr).sort((a, b) => b[1].t - a[1].t).map(([k, w]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · ${w.words} words · ${new Date(w.t).toLocaleString()} ${x.feedback[k] ? "· 💬 feedback sent" : ""}</summary>
+            <details class="muted small"><summary>Task</summary><p>${br(writingPrompt(k))}</p></details>
+            <div class="student-text">${br(w.text)}</div>
+            <label class="field">Feedback for the student<textarea class="wtext fbtext" data-k="${esc(k)}" placeholder="Content / Communicative achievement / Organisation / Language. Mistakes to fix...">${esc((x.feedback[k] || {}).text || "")}</textarea></label>
+            <div class="row"><button class="btn small" data-fb="${esc(k)}">Send feedback</button><span class="muted small fbst"></span></div></details>`).join("") || '<p class="muted small">No writing yet.</p>'}
+          </section>`;
+      }).join("")}`;
+    $$("[data-fb]").forEach((b) => b.onclick = async () => {
+      const sec = b.closest(".student"), k = b.dataset.fb, ta = sec.querySelector(`textarea[data-k="${k}"]`), st = b.parentElement.querySelector(".fbst");
+      b.disabled = true; st.textContent = "Saving…";
+      try { await window.Cloud.saveFeedback(sec.dataset.uid, k, ta.value); st.textContent = "Sent ✓"; }
+      catch (e) { st.textContent = "Chưa gửi được (" + (e.code || e.message) + "). Cần cập nhật Firestore Rules theo file firestore.rules (xem README)."; }
+      b.disabled = false;
+    });
+  }
+
+  window.App = {
+    getState: () => S,
+    applyRemote: (remote) => { merge(remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } },
+    rerender: () => { updateAccountNav(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", "", "test", "skills", "writing"].includes(r)) router(); },
+  };
+  updateAccountNav();
+
+  /* ---------- settings ---------- */
+  const dlg = $("#settings");
+  function openSettings() { loadVoices(); $("#rateRange").value = S.rate; $("#rateVal").textContent = S.rate; $("#examDate").value = S.examDate || ""; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+  $("#settingsBtn").onclick = openSettings;
+  $("#examDate").onchange = (e) => { S.examDate = e.target.value; save(); };
+  dlg.addEventListener("close", () => { const r = location.hash.replace(/^#\/?/, ""); if (!r) home(); });
+  $("#voiceSel").onchange = (e) => { S.voice = e.target.value; save(); };
+  $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
+  $("#testVoice").onclick = () => say("Good morning. You will hear a woman talking about a summer art camp.");
+  $("#resetBtn").onclick = () => {
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+  };
+
+  save();
+  router();
+})();

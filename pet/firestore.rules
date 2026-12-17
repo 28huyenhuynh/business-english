@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Change this to the teacher's email (lowercase)
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in ['hnh2806@gmail.com'];
+    }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+      // PET site: the teacher can write feedback on writing tasks (and nothing else)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['petFeedback']);
+    }
+  }
+}
