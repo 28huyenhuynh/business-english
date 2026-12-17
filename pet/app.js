@@ -425,7 +425,7 @@
       }
       if (ok) got++;
       box.classList.add(ok ? "is-ok" : "is-bad");
-      const f = box.querySelector(".fbk"); if (f) f.innerHTML = ok ? '<span class="okmark">✓</span>' : `<span class="badmark">✗ ${esc(it.show)}</span>`;
+      const f = box.querySelector(".fbk"); if (f) f.innerHTML = (ok ? '<span class="okmark">✓</span>' : `<span class="badmark">✗ ${esc(it.show)}</span>`) + (it.ex ? `<div class="explain">💡 ${esc(it.ex)}</div>` : "");
     });
     return got;
   }
@@ -450,7 +450,8 @@
   function readingPage(t, part) {
     const parts = part ? [part] : [1, 2, 3, 4, 5, 6]; const starts = [0, 1, 6, 11, 16, 21, 27];
     app.innerHTML = examShell(t, "reading", part, parts.map((p) => readingPart(t, p, starts[p])).join(""));
-    const items = parts.flatMap((p) => readingAnswers(t, p));
+    const EX = (window.EXPLAIN || {})[t.id] || {};
+    const items = parts.flatMap((p) => readingAnswers(t, p).map((it, i) => Object.assign(it, { ex: (EX["r" + p] || [])[i] })));
     const exam = $("#exam");
     const count = () => { const n = items.filter((it) => { const b = exam.querySelector(`[data-key="${it.k}"]`); return b && (b.querySelector("input:checked") || (b.querySelector("select") && b.querySelector("select").value !== "") || (b.querySelector(".gapin") && b.querySelector(".gapin").value.trim())); }).length; $("#answered").textContent = `${n}/${items.length} answered`; };
     exam.addEventListener("input", count); exam.addEventListener("change", count); count();
@@ -492,6 +493,8 @@
       else Lz["p" + p].qs ? Lz["p" + p].qs.forEach((q, i) => items.push({ k: `l${p}-${i}`, a: q.a, show: L[q.a] + ". " + q.o[q.a] }))
         : Lz["p" + p].forEach((q, i) => items.push({ k: `l${p}-${i}`, a: q.a, show: L[q.a] + ". " + q.o[q.a] }));
     });
+    const EXL = (window.EXPLAIN || {})[t.id] || {};
+    items.forEach((it) => { const [pp, ii] = it.k.split("-"); it.ex = (EXL[pp] || [])[+ii]; });
     const exam = $("#exam"); let submitted = false;
     const submit = () => { if (submitted) return; submitted = true; stopAudio(); clearInterval(timerInt); $("#submit").disabled = true; const got = gradeItems(exam, items); $$("details.script").forEach((d) => d.classList.add("unlocked")); showResult(t, "listening", part, got, items.length, part ? t.id + "-l" + part : t.id + "-listening"); };
     $("#submit").onclick = submit;
@@ -516,7 +519,7 @@
       const ta = $(".wtext", box), cnt = $(".wcount", box);
       const upd = () => { const n = wc(ta.value); cnt.textContent = n + " words"; cnt.className = "wcount small " + (n >= 90 && n <= 130 ? "goodtxt" : n > 140 ? "lowtxt" : "muted"); };
       ta.oninput = upd; upd();
-      $("[data-model]", box).onclick = (e) => { const m = $(".model", box); m.hidden = !m.hidden; e.target.textContent = m.hidden ? "Show model answer" : "Hide model answer"; };
+      $("[data-model]", box).onclick = (e) => { const m = $(".model", box); m.hidden = !m.hidden; e.target.textContent = m.hidden ? "Show model answer (bài mẫu)" : "Hide model answer"; };
       $("[data-save]", box).onclick = () => {
         if (wc(ta.value) < 20) { alertBox("Viết thêm chút nữa rồi hãy lưu nhé (khoảng 100 từ)."); return; }
         S.writing[box.dataset.k] = { text: ta.value, words: wc(ta.value), t: Date.now() }; markToday(); save();
@@ -570,18 +573,23 @@
       };
     });
   }
+  function sample(part, i) {
+    const s = ((window.SPEAKING_SAMPLES || {})[part] || [])[i]; if (!s) return "";
+    const body = s.split("\n").map((ln) => `<p>${esc(ln)}</p>`).join("");
+    return `<details class="sample"><summary>💬 Sample answer (câu trả lời mẫu)</summary>${body}<div class="row">${speakBtn(s.replace(/^[AB]: /gm, ""))}<span class="muted small">Nghe bài mẫu. Học cách triển khai ý, đừng học thuộc nguyên văn.</span></div></details>`;
+  }
   function speakingTest(t) {
     const B = window.SPEAKING_BANK, sp = t.speaking;
     app.innerHTML = `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a>
       <div class="exam-bar"><div><b>${esc(t.title)} · Speaking</b><div class="muted small">${SKILL_VI.speaking}. Nên luyện cùng 1 người bạn đóng vai thí sinh B.</div></div></div>
       <div class="notice">Bấm 🔊 để nghe câu hỏi, bấm 🎤 để ghi âm rồi nghe lại. Ghi âm chỉ lưu trên máy bạn, không gửi đi đâu.</div>
       <section class="part"><h2>Part 1 <small>Interview · 2-3 phút</small></h2><p class="muted small">Trả lời 2-3 câu cho mỗi câu hỏi, có lý do hoặc ví dụ.</p>
-        ${sp.p1.map((i, n) => `<div class="prompt">${speakBtn(B.p1[i])}<div class="q">${esc(B.p1[i])}</div>${recorder("s1-" + n, 30)}</div>`).join("")}</section>
+        ${sp.p1.map((i, n) => `<div class="prompt">${speakBtn(B.p1[i])}<div class="q">${esc(B.p1[i])}</div>${recorder("s1-" + n, 30)}${sample("p1", i)}</div>`).join("")}</section>
       <section class="part"><h2>Part 2 <small>Describe a photo · 1 phút mỗi ảnh</small></h2><p class="muted small">Trong đề thật bạn sẽ nhìn ảnh. Ở đây hãy đọc mô tả, tưởng tượng bức ảnh, rồi tự mô tả lại bằng lời của mình trong 1 phút (người, nơi chốn, hành động, đoán cảm xúc).</p>
-        ${sp.p2.map((i, n) => `<div class="photo"><div class="ph-title">Photo ${n ? "B" : "A"}: ${esc(B.p2[i].title)}</div><details><summary>Show the photo description</summary><p>${esc(B.p2[i].desc)}</p></details>${recorder("s2-" + n, 60)}</div>`).join("")}</section>
+        ${sp.p2.map((i, n) => `<div class="photo"><div class="ph-title">Photo ${n ? "B" : "A"}: ${esc(B.p2[i].title)}</div><details><summary>Show the photo description</summary><p>${esc(B.p2[i].desc)}</p></details>${recorder("s2-" + n, 60)}${sample("p2", i)}</div>`).join("")}</section>
       <section class="part"><h2>Part 3 <small>Collaborative task · 2-3 phút</small></h2><div class="prompt-card"><p>${speakBtn(B.p3[sp.p3].situation)} ${esc(B.p3[sp.p3].situation)}</p><div class="opt-cloud">${B.p3[sp.p3].options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>
-        <p class="muted small">Nói về từng lựa chọn (ưu/nhược), hỏi ý kiến bạn cặp, rồi cùng chọn phương án tốt nhất.</p>${recorder("s3", 150)}</section>
-      <section class="part"><h2>Part 4 <small>Discussion · 3 phút</small></h2>${sp.p4.map((i, n) => `<div class="prompt">${speakBtn(B.p4[i])}<div class="q">${esc(B.p4[i])}</div>${recorder("s4-" + n, 45)}</div>`).join("")}</section>
+        <p class="muted small">Nói về từng lựa chọn (ưu/nhược), hỏi ý kiến bạn cặp, rồi cùng chọn phương án tốt nhất.</p>${recorder("s3", 150)}${sample("p3", sp.p3)}</section>
+      <section class="part"><h2>Part 4 <small>Discussion · 3 phút</small></h2>${sp.p4.map((i, n) => `<div class="prompt">${speakBtn(B.p4[i])}<div class="q">${esc(B.p4[i])}</div>${recorder("s4-" + n, 45)}${sample("p4", i)}</div>`).join("")}</section>
       <div class="check"><b>Self-check</b>${["I answered with full sentences and gave reasons", "I described the photo for about 1 minute without long pauses", "I asked my partner's opinion in Part 3", "I used a range of vocabulary, not just 'good' and 'nice'", "I spoke clearly and not too fast"].map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
       <div class="row" style="margin-top:16px"><button class="btn" id="spDone">${S.speak[t.id] ? "✓ Practised" : "Mark as practised"}</button></div>`;
     bindRecorders(app);
@@ -601,10 +609,10 @@
         <div id="bank" style="margin-top:14px"></div>`);
       const bank = $("#bank");
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
-      $("#rp1").onclick = () => { const q = pick(B.p1); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b1", 30)}</div>`; bindRecorders(bank); say(q); };
-      $("#rp2").onclick = () => { const p = pick(B.p2); bank.innerHTML = `<div class="photo"><div class="ph-title">${esc(p.title)}</div><p>${esc(p.desc)}</p>${recorder("b2", 60)}</div>`; bindRecorders(bank); };
-      $("#rp3").onclick = () => { const p = pick(B.p3); bank.innerHTML = `<div class="prompt-card"><p>${esc(p.situation)}</p><div class="opt-cloud">${p.options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>${recorder("b3", 150)}`; bindRecorders(bank); };
-      $("#rp4").onclick = () => { const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b4", 45)}</div>`; bindRecorders(bank); say(q); };
+      $("#rp1").onclick = () => { const q = pick(B.p1); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b1", 30)}${sample("p1", B.p1.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
+      $("#rp2").onclick = () => { const p = pick(B.p2); bank.innerHTML = `<div class="photo"><div class="ph-title">${esc(p.title)}</div><p>${esc(p.desc)}</p>${recorder("b2", 60)}${sample("p2", B.p2.indexOf(p))}</div>`; bindRecorders(bank); };
+      $("#rp3").onclick = () => { const p = pick(B.p3); bank.innerHTML = `<div class="prompt-card"><p>${esc(p.situation)}</p><div class="opt-cloud">${p.options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>${recorder("b3", 150)}${sample("p3", B.p3.indexOf(p))}`; bindRecorders(bank); };
+      $("#rp4").onclick = () => { const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b4", 45)}${sample("p4", B.p4.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
       return;
     }
     if (tab === "resources") {

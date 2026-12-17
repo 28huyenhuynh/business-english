@@ -46,7 +46,7 @@
    paras: [
     "Many parents complain that their teenage children stay up late and then can't get up in the morning. But scientists say this is not just laziness. (1)",
     "During the teenage years, the body starts producing the sleep hormone later in the evening. (2) This means that many teenagers simply aren't tired until 11 pm or later.",
-    "However, school usually starts early in the morning. (3) Experts say teenagers need between eight and ten hours of sleep a night.",
+    "However, school usually starts early in the morning. Experts say teenagers need between eight and ten hours of sleep a night. (3)",
     "Lack of sleep can cause a lot of problems. (4) It can also make people feel more stressed and less able to concentrate in class.",
     "So what can teenagers do? (5) It's also a good idea to go to bed at the same time every night, even at weekends."
    ],

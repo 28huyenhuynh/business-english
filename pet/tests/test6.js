@@ -68,7 +68,7 @@
   p6: {
    title: "Blog: My new hobby",
    text: "This year I decided to try something new, so I started rock climbing. I'd always been scared (1) ___ heights, so it was a big challenge for me. There's a climbing centre near my house, (2) ___ I go twice a week. The instructors are great and they always make sure everyone is safe. At first I could only climb (3) ___ the way to the top of the easiest wall. Now I can do most of them! The best thing about climbing is that you have to think, not just use your muscles. If you're looking (4) ___ a hobby that's good (5) ___ both your body and your mind, I'd recommend climbing. Just don't look down (6) ___ you start!",
-   a: [["of"], ["where"], ["half", "part"], ["for"], ["for"], ["when", "until", "before", "once"]]
+   a: [["of"], ["where"], ["half"], ["for"], ["for"], ["when", "until", "before", "once"]]
   }
  },
  writing: {

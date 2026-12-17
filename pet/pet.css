@@ -92,3 +92,10 @@ textarea.fbtext{min-height:110px}
 .stats{grid-template-columns:repeat(4,1fr)}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0;padding-left:0}}
 .hero-side .countdown{font-family:var(--num);font-size:72px;line-height:1;font-weight:600;color:var(--red)}
+
+.explain{margin-top:6px;color:var(--ink);font-size:14px;background:#fff6c9;border-left:3px solid #e6d27a;padding:6px 10px}
+.qb.inline .explain{display:block;margin:6px 0 8px}
+details.sample{background:var(--ok-soft);border:1px solid var(--ok);padding:8px 12px;margin-top:10px;flex-basis:100%}
+details.sample summary{cursor:pointer;font-weight:600;color:var(--ok)}
+details.sample p{margin:6px 0}
+.prompt{flex-wrap:wrap}
