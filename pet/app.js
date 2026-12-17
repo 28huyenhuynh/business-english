@@ -157,6 +157,7 @@
   function setActive(route) { $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === route)); }
   function router() {
     if (flushExam) { try { flushExam(); } catch (e) { /* ignore */ } flushExam = null; }
+    if (stopActiveRec) { try { stopActiveRec(); } catch (e) { /* ignore */ } }
     stopAudio(); clearInterval(timerInt);
     const [r, a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
     window.scrollTo(0, 0);
@@ -176,6 +177,7 @@
     }
     if (r === "skills" || r === "writing" || r === "speaking" || r === "resources") { setActive("skills"); return skillsPage(r === "skills" ? (a || "writing") : r); }
     if (r === "review" && testById(a) && (b === "reading" || b === "listening")) { setActive("tests"); return reviewPage(testById(a), b, +c || 0, location.hash.split("/")[5] || ""); }
+    if (r === "recordings") { setActive("skills"); return recordingsPage(); }
     if (r === "notes") { setActive("notes"); return notesPage(); }
     if (r === "progress") { setActive("tests"); return progressPage(); }
     if (r === "account") { setActive(""); return accountPage(); }
@@ -701,33 +703,94 @@
   }
 
   /* ---------- speaking ---------- */
-  let mediaRec = null;
-  function recorder(id, seconds) {
-    return `<div class="recbox" data-rec="${id}" data-sec="${seconds}"><button class="btn small" data-go>🎤 Record (${seconds}s)</button><span class="rtime muted small"></span><div class="transcript"></div><audio controls hidden></audio></div>`;
+  /* ---------- recordings: saved in this browser (IndexedDB) ---------- */
+  const RecDB = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open("pet-recordings", 1);
+      r.onupgradeneeded = () => { const st = r.result.createObjectStore("recs", { keyPath: "id", autoIncrement: true }); st.createIndex("key", "key"); };
+      r.onsuccess = () => res(r.result); r.onerror = () => { dbp = null; rej(r.error); };
+    }));
+    const run = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const tx = db.transaction("recs", mode); const q = fn(tx.objectStore("recs")); tx.oncomplete = () => res(q && "result" in q ? q.result : undefined); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
+    return { add: (r) => run("readwrite", (s) => s.add(r)), all: () => run("readonly", (s) => s.getAll()), byKey: (k) => run("readonly", (s) => s.index("key").getAll(k)), del: (id) => run("readwrite", (s) => s.delete(id)) };
+  })();
+  const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  const fmtSec = (x) => `${Math.floor(x / 60)}:${String(Math.round(x) % 60).padStart(2, "0")}`;
+  let stopActiveRec = null;
+  function recorder(id, seconds, label) {
+    return `<div class="recbox" data-rec="${esc(id)}" data-sec="${seconds}" data-label="${esc(label || "")}"><button class="btn small" data-go>🎤 Record (${seconds}s)</button><span class="rtime muted small"></span><div class="transcript"></div><div class="prevs"></div></div>`;
+  }
+  function recItem(r, withTitle) {
+    const url = URL.createObjectURL(r.blob);
+    const ext = /mp4|aac|m4a/.test(r.mime || "") ? "m4a" : /ogg/.test(r.mime || "") ? "ogg" : "webm";
+    return `<div class="prev" data-id="${r.id}">${withTitle ? `<div class="prev-title">${esc(r.label || r.key)}</div>` : ""}
+      <audio controls preload="metadata" src="${url}"></audio>
+      <span class="muted small">${new Date(r.t).toLocaleString()} · ${fmtSec(r.dur || 0)}${r.words ? " · " + r.words + " words" : ""}</span>
+      <a class="small" href="${url}" download="${esc((r.key || "recording").replace(/[^\w-]+/g, "-"))}-${new Date(r.t).toISOString().slice(0, 16).replace(/[:T]/g, "-")}.${ext}">⬇ Tải</a>
+      <button class="note-btn" type="button" data-del="${r.id}">Xoá</button>
+      ${r.text ? `<div class="muted small transcript-saved">“${esc(r.text)}”</div>` : ""}</div>`;
+  }
+  async function drawPrevs(box) {
+    const host = $(".prevs", box); if (!host) return;
+    let list = [];
+    try { list = (await RecDB.byKey(box.dataset.rec)).sort((a, b) => b.t - a.t); } catch (e) { host.innerHTML = '<div class="muted small">Trình duyệt này không cho lưu bản ghi (có thể đang ở chế độ ẩn danh). Bạn vẫn nghe lại được ngay sau khi ghi.</div>'; return; }
+    host.innerHTML = list.length ? `<div class="muted small">Đã lưu ${list.length} bản ghi trên máy này${list.length > 3 ? " (hiện 3 bản mới nhất, xem tất cả ở <a href='#/recordings'>Recordings</a>)" : ""}:</div>` + list.slice(0, 3).map((r) => recItem(r, false)).join("") : "";
+    $$("[data-del]", host).forEach((b) => b.onclick = async () => { if (!confirm("Xoá bản ghi này?")) return; await RecDB.del(+b.dataset.del); drawPrevs(box); });
   }
   function bindRecorders(root) {
     $$(".recbox", root).forEach((box) => {
-      const btn = $("[data-go]", box), sec = +box.dataset.sec; let stopFn = null;
+      const btn = $("[data-go]", box), sec = +box.dataset.sec, tr = $(".transcript", box), rt = $(".rtime", box);
+      let stopFn = null;
+      drawPrevs(box);
       btn.onclick = async () => {
         if (stopFn) { stopFn(); return; }
-        let stream = null, chunks = [], rec = null, sr = null;
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { alertBox("Không truy cập được micro. Hãy cho phép quyền micro trong trình duyệt."); return; }
-        try { rec = new MediaRecorder(stream); rec.ondataavailable = (e) => chunks.push(e.data); rec.start(); mediaRec = rec; } catch (e) { rec = null; }
-        const tr = $(".transcript", box); tr.textContent = SR ? "Listening…" : "";
-        sr = listen((txt) => tr.textContent = txt, () => {});
-        const t0 = Date.now(); btn.innerHTML = '<span class="rec-dot"></span> Stop';
-        const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $(".rtime", box).textContent = `${s}s / ${sec}s`; if (s >= sec) stopFn(); }, 250);
+        if (stopActiveRec) stopActiveRec();
+        if (!navigator.mediaDevices || !window.MediaRecorder) { alertBox("Trình duyệt này không ghi âm được. Hãy dùng Chrome, Edge hoặc Safari bản mới."); return; }
+        let stream;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+        catch (e) { alertBox(e && e.name === "NotAllowedError" ? "Bạn chưa cho phép dùng micro. Bấm biểu tượng ổ khoá cạnh thanh địa chỉ → cho phép Micro, rồi thử lại." : "Không mở được micro (" + (e && e.name || e) + ")."); return; }
+        const chunks = []; let rec;
+        try { rec = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach((x) => x.stop()); alertBox("Không ghi âm được trên trình duyệt này."); return; }
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.start(1000);
+        // live transcript only on computers: on phones it fights the recorder for the microphone
+        let sr = null, srText = "", srOn = !MOBILE && !!SR;
+        const startSR = () => { if (!srOn) return; sr = listen((txt) => { tr.textContent = srText + txt; }, (fin) => { srText += fin; if (srOn) startSR(); }); if (!sr) srOn = false; };
+        tr.textContent = srOn ? "Đang ghi… (lời bạn nói sẽ hiện ở đây)" : "Đang ghi…"; startSR();
+        const t0 = Date.now(); btn.innerHTML = '<span class="rec-dot"></span> Stop'; box.classList.add("recording");
+        const tick = setInterval(() => { const s2 = Math.floor((Date.now() - t0) / 1000); rt.textContent = `${s2}s / ${sec}s`; if (s2 >= sec) stopFn(); }, 250);
         stopFn = () => {
-          clearInterval(tick); stopFn = null; btn.textContent = `🎤 Record again (${sec}s)`;
+          clearInterval(tick); stopFn = null; stopActiveRec = null; srOn = false; box.classList.remove("recording");
           if (sr) try { sr.stop(); } catch (e) { /* ignore */ }
-          if (rec && rec.state !== "inactive") { rec.onstop = () => { const a = $("audio", box); a.src = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" })); a.hidden = false; stream.getTracks().forEach((x) => x.stop()); }; rec.stop(); }
-          else stream.getTracks().forEach((x) => x.stop());
-          const words = wc(tr.textContent === "Listening…" ? "" : tr.textContent);
-          $(".rtime", box).textContent = `${Math.floor((Date.now() - t0) / 1000)}s${SR ? " · " + words + " words" : ""}`;
-          markToday(); save();
+          btn.textContent = `🎤 Record again (${sec}s)`;
+          const dur = (Date.now() - t0) / 1000;
+          rec.onstop = async () => {
+            stream.getTracks().forEach((x) => x.stop());
+            const text = (tr.textContent.startsWith("Đang ghi") ? "" : tr.textContent).trim();
+            tr.textContent = text ? "“" + text + "”" : "";
+            if (!chunks.length) { rt.textContent = "Không thu được âm thanh. Kiểm tra micro rồi thử lại."; return; }
+            const blob = new Blob(chunks, { type: rec.mimeType || chunks[0].type || "audio/webm" });
+            rt.textContent = `${fmtSec(dur)}${text ? " · " + wc(text) + " words" : ""} · đang lưu…`;
+            try { await RecDB.add({ key: box.dataset.rec, label: box.dataset.label, blob, mime: blob.type, dur, text, words: wc(text), t: Date.now() }); rt.textContent = rt.textContent.replace("đang lưu…", "đã lưu ✓"); }
+            catch (e) { rt.textContent = rt.textContent.replace("đang lưu…", "chưa lưu được"); const h = $(".prevs", box); if (h) h.insertAdjacentHTML("afterbegin", recItem({ id: 0, key: box.dataset.rec, blob, mime: blob.type, dur, t: Date.now() }, false)); return; }
+            S.recCount = (S.recCount || 0) + 1; markToday(); save(); drawPrevs(box);
+          };
+          if (rec.state !== "inactive") rec.stop(); else rec.onstop();
         };
+        stopActiveRec = stopFn;
       };
     });
+  }
+  async function recordingsPage() {
+    app.innerHTML = `<div class="kicker">Speaking</div><div class="page-head"><h1>Recordings</h1><span class="en">bản ghi âm của tôi</span></div>
+      <p class="muted">Bản ghi được lưu <b>trong trình duyệt trên máy này</b> (không tải lên mạng, không đồng bộ sang máy khác). Muốn gửi cho giáo viên, bấm ⬇ Tải rồi gửi file qua Zalo/Messenger.</p><div id="rlist"><p class="muted">Loading…</p></div>`;
+    let list;
+    try { list = (await RecDB.all()).sort((a, b) => b.t - a.t); } catch (e) { $("#rlist").innerHTML = '<div class="notice">Trình duyệt này không cho lưu bản ghi (có thể đang ở chế độ ẩn danh).</div>'; return; }
+    if (!list.length) { $("#rlist").innerHTML = '<p class="muted">Chưa có bản ghi nào. Vào một đề → Speaking, hoặc Tips → Speaking để luyện.</p>'; return; }
+    const groups = {}; list.forEach((r) => { const g = r.key.startsWith("bank") ? "Speaking bank" : ((testById(r.key.split("-")[0]) || {}).title || "Other"); (groups[g] = groups[g] || []).push(r); });
+    $("#rlist").innerHTML = `<p class="muted small">${list.length} bản ghi · khoảng ${(list.reduce((n, r) => n + (r.blob ? r.blob.size : 0), 0) / 1048576).toFixed(1)} MB</p>` +
+      Object.entries(groups).map(([g, rs]) => `<h2>${esc(g)}</h2>${rs.map((r) => recItem(r, true)).join("")}`).join("");
+    $$("[data-del]", $("#rlist")).forEach((b) => b.onclick = async () => { if (!confirm("Xoá bản ghi này?")) return; await RecDB.del(+b.dataset.del); recordingsPage(); });
   }
   function sample(part, i) {
     const s = ((window.SPEAKING_SAMPLES || {})[part] || [])[i]; if (!s) return "";
@@ -738,14 +801,14 @@
     const B = window.SPEAKING_BANK, sp = t.speaking;
     app.innerHTML = `<a class="back-link" href="#/test/${t.id}">← ${esc(t.title)}</a>
       <div class="exam-bar"><div><b>${esc(t.title)} · Speaking</b><div class="muted small">${SKILL_VI.speaking}. Nên luyện cùng 1 người bạn đóng vai thí sinh B.</div></div></div>
-      <div class="notice">Bấm 🔊 để nghe câu hỏi, bấm 🎤 để ghi âm rồi nghe lại. Ghi âm chỉ lưu trên máy bạn, không gửi đi đâu.</div>
+      <div class="notice">Bấm 🔊 để nghe câu hỏi, bấm 🎤 để ghi âm. Bản ghi tự lưu trên máy này (không tải lên mạng), mở lại vẫn nghe được. Xem tất cả ở <a href="#/recordings">Recordings</a>.</div>
       <section class="part"><h2>Part 1 <small>Interview · 2-3 phút</small></h2><p class="muted small">Trả lời 2-3 câu cho mỗi câu hỏi, có lý do hoặc ví dụ.</p>
-        ${sp.p1.map((i, n) => `<div class="prompt">${speakBtn(B.p1[i])}<div class="q">${esc(B.p1[i])}</div>${recorder("s1-" + n, 30)}${sample("p1", i)}</div>`).join("")}</section>
+        ${sp.p1.map((i, n) => `<div class="prompt">${speakBtn(B.p1[i])}<div class="q">${esc(B.p1[i])}</div>${recorder(t.id + "-s1-" + i, 30, "Part 1: " + B.p1[i])}${sample("p1", i)}</div>`).join("")}</section>
       <section class="part"><h2>Part 2 <small>Describe a photo · 1 phút mỗi ảnh</small></h2><p class="muted small">Trong đề thật bạn sẽ nhìn ảnh. Ở đây hãy đọc mô tả, tưởng tượng bức ảnh, rồi tự mô tả lại bằng lời của mình trong 1 phút (người, nơi chốn, hành động, đoán cảm xúc).</p>
-        ${sp.p2.map((i, n) => `<div class="photo"><div class="ph-title">Photo ${n ? "B" : "A"}: ${esc(B.p2[i].title)}</div><details><summary>Show the photo description</summary><p>${esc(B.p2[i].desc)}</p></details>${recorder("s2-" + n, 60)}${sample("p2", i)}</div>`).join("")}</section>
+        ${sp.p2.map((i, n) => `<div class="photo"><div class="ph-title">Photo ${n ? "B" : "A"}: ${esc(B.p2[i].title)}</div><details><summary>Show the photo description</summary><p>${esc(B.p2[i].desc)}</p></details>${recorder(t.id + "-s2-" + i, 60, "Part 2 photo: " + B.p2[i].title)}${sample("p2", i)}</div>`).join("")}</section>
       <section class="part"><h2>Part 3 <small>Collaborative task · 2-3 phút</small></h2><div class="prompt-card"><p>${speakBtn(B.p3[sp.p3].situation)} ${esc(B.p3[sp.p3].situation)}</p><div class="opt-cloud">${B.p3[sp.p3].options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>
-        <p class="muted small">Nói về từng lựa chọn (ưu/nhược), hỏi ý kiến bạn cặp, rồi cùng chọn phương án tốt nhất.</p>${recorder("s3", 150)}${sample("p3", sp.p3)}</section>
-      <section class="part"><h2>Part 4 <small>Discussion · 3 phút</small></h2>${sp.p4.map((i, n) => `<div class="prompt">${speakBtn(B.p4[i])}<div class="q">${esc(B.p4[i])}</div>${recorder("s4-" + n, 45)}${sample("p4", i)}</div>`).join("")}</section>
+        <p class="muted small">Nói về từng lựa chọn (ưu/nhược), hỏi ý kiến bạn cặp, rồi cùng chọn phương án tốt nhất.</p>${recorder(t.id + "-s3-" + sp.p3, 150, "Part 3: " + B.p3[sp.p3].situation.slice(0, 60) + "…")}${sample("p3", sp.p3)}</section>
+      <section class="part"><h2>Part 4 <small>Discussion · 3 phút</small></h2>${sp.p4.map((i, n) => `<div class="prompt">${speakBtn(B.p4[i])}<div class="q">${esc(B.p4[i])}</div>${recorder(t.id + "-s4-" + i, 45, "Part 4: " + B.p4[i])}${sample("p4", i)}</div>`).join("")}</section>
       <div class="check"><b>Self-check</b>${["I answered with full sentences and gave reasons", "I described the photo for about 1 minute without long pauses", "I asked my partner's opinion in Part 3", "I used a range of vocabulary, not just 'good' and 'nice'", "I spoke clearly and not too fast"].map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
       <div class="row" style="margin-top:16px"><button class="btn" id="spDone">${S.speak[t.id] ? "✓ Practised" : "Mark as practised"}</button></div>`;
     bindRecorders(app);
@@ -761,14 +824,14 @@
       const B = window.SPEAKING_BANK;
       notes(pane, window.SPEAKING_GUIDE);
       pane.insertAdjacentHTML("beforeend", `<h2>Speaking bank <small>luyện thêm</small></h2>
-        <div class="row"><button class="btn small" id="rp1">Random Part 1 question</button><button class="btn small" id="rp2">Random photo</button><button class="btn small" id="rp3">Random Part 3 task</button><button class="btn small" id="rp4">Random Part 4 question</button></div>
+        <p class="muted small">Bản ghi tự lưu trên máy này. <a href="#/recordings">Xem tất cả bản ghi →</a></p><div class="row"><button class="btn small" id="rp1">Random Part 1 question</button><button class="btn small" id="rp2">Random photo</button><button class="btn small" id="rp3">Random Part 3 task</button><button class="btn small" id="rp4">Random Part 4 question</button></div>
         <div id="bank" style="margin-top:14px"></div>`);
       const bank = $("#bank");
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
-      $("#rp1").onclick = () => { const q = pick(B.p1); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b1", 30)}${sample("p1", B.p1.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
-      $("#rp2").onclick = () => { const p = pick(B.p2); bank.innerHTML = `<div class="photo"><div class="ph-title">${esc(p.title)}</div><p>${esc(p.desc)}</p>${recorder("b2", 60)}${sample("p2", B.p2.indexOf(p))}</div>`; bindRecorders(bank); };
-      $("#rp3").onclick = () => { const p = pick(B.p3); bank.innerHTML = `<div class="prompt-card"><p>${esc(p.situation)}</p><div class="opt-cloud">${p.options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>${recorder("b3", 150)}${sample("p3", B.p3.indexOf(p))}`; bindRecorders(bank); };
-      $("#rp4").onclick = () => { const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("b4", 45)}${sample("p4", B.p4.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
+      $("#rp1").onclick = () => { if (stopActiveRec) stopActiveRec(); const q = pick(B.p1); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("bank-p1-" + B.p1.indexOf(q), 30, "Part 1: " + q)}${sample("p1", B.p1.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
+      $("#rp2").onclick = () => { if (stopActiveRec) stopActiveRec(); const p = pick(B.p2); bank.innerHTML = `<div class="photo"><div class="ph-title">${esc(p.title)}</div><p>${esc(p.desc)}</p>${recorder("bank-p2-" + B.p2.indexOf(p), 60, "Part 2 photo: " + p.title)}${sample("p2", B.p2.indexOf(p))}</div>`; bindRecorders(bank); };
+      $("#rp3").onclick = () => { if (stopActiveRec) stopActiveRec(); const p = pick(B.p3); bank.innerHTML = `<div class="prompt-card"><p>${esc(p.situation)}</p><div class="opt-cloud">${p.options.map((o) => `<span>${esc(o)}</span>`).join("")}</div></div>${recorder("bank-p3-" + B.p3.indexOf(p), 150, "Part 3: " + p.situation.slice(0, 60) + "…")}${sample("p3", B.p3.indexOf(p))}`; bindRecorders(bank); };
+      $("#rp4").onclick = () => { if (stopActiveRec) stopActiveRec(); const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("bank-p4-" + B.p4.indexOf(q), 45, "Part 4: " + q)}${sample("p4", B.p4.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
       return;
     }
     if (tab === "resources") {

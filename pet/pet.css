@@ -112,3 +112,10 @@ details.sample p{margin:6px 0}
 .note-item{background:var(--card);border:1px solid var(--line-soft);padding:10px 14px;margin:8px 0}
 .note-head{margin-bottom:4px}
 #gnote{min-height:150px}
+
+.recbox.recording{outline:2px solid #c4320a;outline-offset:4px}
+.prevs{flex-basis:100%}
+.prev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--white);border:1px solid var(--line-soft);padding:6px 10px;margin-top:6px}
+.prev audio{height:34px;max-width:300px}
+.prev-title{flex-basis:100%;font-weight:600;font-size:14px}
+.transcript-saved{flex-basis:100%}
