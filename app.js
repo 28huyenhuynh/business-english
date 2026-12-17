@@ -108,25 +108,31 @@
     const totalW = D.units.reduce((n, u) => n + u.vocab.length, 0);
     const knownW = D.units.reduce((n, u) => n + knownCount(u), 0);
     const tests = Object.keys(S.best).length;
+    const su = suggestUnit();
     app.innerHTML = `
       <section class="hero">
-        <div class="kicker" style="color:#ffd6d6">Business Result · Pre-intermediate</div>
-        <h1>Mỗi ngày 15 phút tiếng Anh</h1>
-        <p>Ôn từ vựng, luyện phát âm và làm bài kiểm tra theo các bài đã học trên lớp.</p>
-        <a class="btn" href="#/unit/${esc(suggestUnit().id)}/flash">Bắt đầu luyện hôm nay</a>
+        <div>
+          <div class="kicker">Business Result · Pre-intermediate</div>
+          <h1>Business<br>English<span>.</span></h1>
+          <p>Mỗi ngày 15 phút: ôn từ vựng, luyện phát âm và làm bài kiểm tra theo các bài đã học trên lớp.</p>
+          <a class="btn" href="#/unit/${esc(su.id)}/flash">Bắt đầu luyện hôm nay →</a>
+        </div>
+        <div class="hero-side">
+          <div class="hero-years">UNIT 01 / 0${D.units.length}</div>
+          <div class="stats" style="border:0;margin:0">
+            <div class="stat"><b>${knownW}</b><span>/ ${totalW} từ đã thuộc</span></div>
+            <div class="stat"><b>${streak()}</b><span>ngày liên tiếp</span></div>
+            <div class="stat"><b>${tests}</b><span>bài test</span></div>
+          </div>
+        </div>
       </section>
-      <div class="stats">
-        <div class="stat"><b>${knownW}/${totalW}</b><span>từ đã thuộc</span></div>
-        <div class="stat"><b>${streak()}</b><span>ngày liên tiếp</span></div>
-        <div class="stat"><b>${tests}</b><span>bài test đã làm</span></div>
+      <h2>Luyện mỗi ngày <small>daily practice</small></h2>
+      <div class="grid steps">
+        <a class="card" href="#/unit/${esc(su.id)}/flash"><span class="num">01</span><h3>Flashcard</h3><span class="sub">5 phút</span><div class="muted small">Lật thẻ, nghe phát âm, đánh dấu từ đã thuộc.</div></a>
+        <a class="card" href="#/pron/read"><span class="num">02</span><h3>Đọc to</h3><span class="sub">5 phút</span><div class="muted small">Nghe mẫu rồi đọc theo, máy chấm từng từ.</div></a>
+        <a class="card" href="#/test"><span class="num">03</span><h3>Bài test nhanh</h3><span class="sub">5 phút</span><div class="muted small">10 câu trộn từ các bài đã học.</div></a>
       </div>
-      <h2>Gợi ý luyện mỗi ngày</h2>
-      <div class="grid">
-        <a class="card" href="#/unit/${esc(suggestUnit().id)}/flash"><h3>1. Flashcard (5 phút)</h3><p class="muted small">Lật thẻ, nghe phát âm, đánh dấu từ đã thuộc.</p></a>
-        <a class="card" href="#/pron/read"><h3>2. Đọc to (5 phút)</h3><p class="muted small">Nghe mẫu rồi đọc theo, máy chấm từng từ.</p></a>
-        <a class="card" href="#/test"><h3>3. Bài test nhanh (5 phút)</h3><p class="muted small">10 câu trộn từ các bài đã học.</p></a>
-      </div>
-      <h2>Các bài học</h2>
+      <h2>Bài học <small>contents</small></h2>
       ${unitCards()}`;
   }
   function suggestUnit() {
@@ -137,19 +143,20 @@
       const k = knownCount(u), pct = Math.round((k / u.vocab.length) * 100);
       const best = S.best["quiz-" + u.id];
       return `<a class="card" href="#/unit/${u.id}">
-        <div class="unit-num">${u.num}</div>
-        <h3>${esc(u.title)}</h3>
-        <div class="muted small">${esc(u.vi)} · ${esc(u.lessons)}</div>
+        <span class="num">0${u.num}</span>
+        <h3>${esc(u.vi)}</h3>
+        <span class="sub">${esc(u.title)}</span>
+        <div class="muted small">${esc(u.lessons)}</div>
         <div class="bar"><span style="width:${pct}%"></span></div>
         <div class="muted small" style="margin-top:6px">${k}/${u.vocab.length} từ${best != null ? ` · test tốt nhất ${best}%` : ""}</div>
       </a>`;
     }).join("")}
-      <a class="card" href="#/grammar"><div class="unit-num">G</div><h3>${esc(D.grammar.title)}</h3><div class="muted small">${esc(D.grammar.vi)}</div></a>
-      <a class="card" href="#/pron"><div class="unit-num">P</div><h3>Pronunciation</h3><div class="muted small">Phát âm: cặp từ, trọng âm, đọc to</div></a>
+      <a class="card" href="#/grammar"><span class="num">0${D.units.length + 1}</span><h3>Ngữ pháp</h3><span class="sub">${esc(D.grammar.title)}</span><div class="muted small">${esc(D.grammar.vi)}</div></a>
+      <a class="card" href="#/pron"><span class="num">0${D.units.length + 2}</span><h3>Phát âm</h3><span class="sub">pronunciation</span><div class="muted small">Cặp từ, trọng âm, đọc to</div></a>
     </div>`;
   }
   function unitsPage() {
-    app.innerHTML = `<div class="kicker">Bài học</div><h1>Chọn một unit</h1><p class="muted">Mỗi unit có từ vựng, ghi chú ngữ pháp và mẫu câu, bài test và luyện nói.</p>${unitCards()}`;
+    app.innerHTML = `<div class="kicker">Contents</div><div class="page-head"><h1>Bài học</h1><span class="en">chọn một unit</span></div><p class="muted">Mỗi unit có từ vựng, ghi chú ngữ pháp và mẫu câu, bài test và luyện nói.</p>${unitCards()}`;
   }
 
   function tabs(base, cur, list) {
@@ -159,8 +166,8 @@
   function unitPage(u, tab) {
     markToday();
     const head = `<a class="back-link" href="#/units">← Tất cả bài học</a>
-      <div class="kicker" style="margin-top:10px">Unit ${u.num} · ${esc(u.lessons)}</div>
-      <h1>${esc(u.title)}</h1><div class="muted">${esc(u.vi)}</div>
+      <div class="kicker" style="margin-top:18px">Unit 0${u.num} · ${esc(u.lessons)}</div>
+      <div class="page-head"><h1>${esc(u.vi)}</h1><span class="en">${esc(u.title)}</span></div>
       ${tabs("#/unit/" + u.id, tab, [["vocab", "Từ vựng"], ["flash", "Flashcard"], ["notes", "Ngữ pháp & mẫu câu"], ["quiz", "Bài test"], ["speak", "Luyện nói"]])}`;
     app.innerHTML = head + '<div id="pane"></div>';
     const pane = $("#pane");
@@ -199,7 +206,7 @@
     let i = 0;
     function draw() {
       if (i >= deck.length) {
-        pane.innerHTML = `<div class="qcard result"><div class="score">🎉</div><h2>Xong một lượt!</h2>
+        pane.innerHTML = `<div class="qcard result"><div class="score">✓</div><h2 style="justify-content:center">Xong một lượt!</h2>
           <p class="muted">Đã thuộc ${knownCount(u)}/${u.vocab.length} từ của unit này.</p>
           <div class="row" style="justify-content:center"><button class="btn" id="again">Học lại</button><a class="btn ghost" href="#/unit/${u.id}/quiz">Làm bài test</a></div></div>`;
         $("#again").onclick = () => flashcards(pane, u);
@@ -294,14 +301,14 @@
   /* ---------- speaking ---------- */
   function speaking(pane, u) {
     pane.innerHTML = srNotice + `<p class="muted">Chọn một câu hỏi, bấm <b>Nói</b> và trả lời khoảng 45-60 giây. Cố gắng dùng từ vựng của unit này.</p>
-      ${u.speak.map((q, i) => `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div><button class="btn small" data-rec="${i}">🎤 Nói</button></div>`).join("")}
+      <div class="prompts">${u.speak.map((q, i) => `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div><button class="btn small" data-rec="${i}">🎤 Nói</button></div>`).join("")}</div>
       <div id="out"></div>`;
     const out = $("#out"); let rec = null, t0 = 0;
     pane.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => {
       if (rec) { rec.stop(); return; }
       if (!SR) { alertBox("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome."); return; }
       t0 = Date.now(); b.innerHTML = '<span class="rec-dot"></span> Dừng';
-      out.innerHTML = `<div class="card"><b>Đang nghe…</b><div class="transcript" id="tr"></div></div>`;
+      out.innerHTML = `<div class="out-card"><b>Đang nghe…</b><div class="transcript" id="tr"></div></div>`;
       rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; }, (finalText) => {
         rec = null; b.innerHTML = "🎤 Nói"; markToday();
         const secs = Math.round((Date.now() - t0) / 1000);
@@ -310,7 +317,7 @@
           const key = norm(v.w.split("/")[0]).replace(/\b(be|a|an|the)\b/g, "").trim().split(" ")[0];
           return key && words.some((w) => w.startsWith(key.slice(0, Math.max(4, key.length - 2))));
         });
-        out.innerHTML = `<div class="card"><h3>Kết quả</h3>
+        out.innerHTML = `<div class="out-card"><h3>Kết quả</h3>
           <p class="transcript" style="color:var(--ink)">${esc(finalText || "(Không nghe rõ, thử lại nhé)")}</p>
           <p class="small muted">${secs} giây · ${words.length} từ${secs ? ` · khoảng ${Math.round(words.length / secs * 60)} từ/phút` : ""}</p>
           <div>${used.length ? "Từ vựng của unit đã dùng: " + used.map((v) => `<span class="used">${esc(v.w)}</span>`).join("") : '<span class="muted small">Chưa dùng từ vựng nào của unit. Thử thêm 2-3 từ nhé!</span>'}</div></div>`;
@@ -323,7 +330,7 @@
   function grammarPage(tab) {
     markToday();
     const g = D.grammar;
-    app.innerHTML = `<div class="kicker">Ngữ pháp</div><h1>${esc(g.title)}</h1><div class="muted">${esc(g.vi)}</div>
+    app.innerHTML = `<div class="kicker">Grammar</div><div class="page-head"><h1>${esc(g.title)}</h1><span class="en">${esc(g.vi)}</span></div>
       ${tabs("#/grammar", tab, [["notes", "Ghi chú"], ["quiz", "Bài test"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "quiz") quiz(pane, g.quiz, "quiz-grammar", 12); else notes(pane, g.notes);
@@ -332,8 +339,7 @@
   /* ---------- pronunciation ---------- */
   function pronPage(tab) {
     markToday();
-    app.innerHTML = `<div class="kicker">Phát âm</div><h1>Pronunciation lab</h1>
-      <div class="muted">Nghe và phân biệt, trọng âm, đọc to có chấm điểm.</div>
+    app.innerHTML = `<div class="kicker">Pronunciation</div><div class="page-head"><h1>Phát âm</h1><span class="en">nghe phân biệt, trọng âm, đọc to</span></div>
       ${tabs("#/pron", tab, [["pairs", "Nghe phân biệt"], ["stress", "Trọng âm"], ["read", "Đọc to"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "stress") stressGame(pane); else if (tab === "read") readAloud(pane); else pairsGame(pane);
@@ -428,7 +434,7 @@
           const pct = mark(finalText, true);
           S.best["read-" + pi] = Math.max(S.best["read-" + pi] || 0, pct); save();
           const missed = [...rd.querySelectorAll(".wd.miss")].map((w) => w.textContent.replace(/[^\w'-]/g, ""));
-          $("#res").innerHTML = `<div class="card" style="margin-top:12px"><h3>${pct}% từ được nhận đúng</h3>
+          $("#res").innerHTML = `<div class="out-card"><h3>${pct}% từ được nhận đúng</h3>
             <p class="small muted">Máy nghe được: “${esc(finalText || "…")}”</p>
             ${missed.length ? `<p class="small">Từ cần luyện lại (bấm để nghe):</p><div>${[...new Set(missed)].map((w) => `<button class="btn ghost small" data-say="${esc(w)}" style="margin:3px">${esc(w)}</button>`).join("")}</div>` : "<p>Tuyệt vời, máy nghe đúng tất cả các từ! 🎉</p>"}
             <p class="small muted">Lưu ý: máy chấm theo nhận diện giọng nói nên chỉ để tham khảo. Hãy chú ý âm cuối của các từ màu đỏ.</p></div>`;
@@ -454,7 +460,7 @@
   /* ---------- mixed test ---------- */
   function testPage() {
     const sources = [["all", "Tất cả các bài"], ...D.units.map((u) => [u.id, `Unit ${u.num}: ${u.title}`]), ["grammar", "Gerunds & to-infinitives"], ["vocab", "Ôn từ vựng tổng hợp"]];
-    app.innerHTML = `<div class="kicker">Kiểm tra</div><h1>Bài test tổng hợp</h1>
+    app.innerHTML = `<div class="kicker">Test</div><div class="page-head"><h1>Kiểm tra</h1><span class="en">bài test tổng hợp</span></div>
       <p class="muted">Câu hỏi trộn ngẫu nhiên, có giải thích sau mỗi câu. Điểm cao nhất được lưu lại.</p>
       <div class="row" style="margin:14px 0">
         <select class="inline" id="src">${sources.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>
