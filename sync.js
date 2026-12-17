@@ -48,6 +48,30 @@ if (cfg && cfg.apiKey) {
         console.warn(e);
       }
     },
+    async saveRecording(meta, b64, mime) {
+      const uid = Cloud.user.uid;
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const m = { kind: meta.kind, unit: meta.unit || "", passage: meta.passage ?? null, prompt: meta.prompt || "", transcript: meta.transcript || "",
+        secs: meta.secs || 0, score: meta.score ?? null, mime, t: Date.now() };
+      await F.setDoc(F.doc(db, "users", uid, "recordingAudio", id), { data: b64, mime });
+      await F.setDoc(F.doc(db, "users", uid, "recordings", id), m);
+      return id;
+    },
+    async listRecordings(uid) {
+      uid = uid || Cloud.user.uid;
+      const snap = await F.getDocs(F.query(F.collection(db, "users", uid, "recordings"), F.orderBy("t", "desc"), F.limit(40)));
+      return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    },
+    async getAudio(uid, id) {
+      const d = await F.getDoc(F.doc(db, "users", uid, "recordingAudio", id));
+      if (!d.exists()) throw new Error("missing");
+      return d.data();
+    },
+    async deleteRecording(id) {
+      const uid = Cloud.user.uid;
+      await F.deleteDoc(F.doc(db, "users", uid, "recordings", id));
+      await F.deleteDoc(F.doc(db, "users", uid, "recordingAudio", id));
+    },
     async listUsers() {
       const snap = await F.getDocs(F.collection(db, "users"));
       return snap.docs.map((d) => {

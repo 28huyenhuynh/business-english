@@ -93,24 +93,123 @@
 
   /* ---------- speech recognition ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function listen(onResult, onEnd) {
-    if (!SR) return null;
-    const r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
-    let finalText = "";
-    r.onresult = (ev) => {
-      let interim = "";
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + " ";
-        else interim += ev.results[i][0].transcript;
-      }
-      onResult(finalText + interim);
+  /* One recording session: records audio (MediaRecorder) and transcribes (SpeechRecognition) at the same time.
+     Recognition restarts after each pause, so long answers are not cut off. */
+  const MAX_SECS = 120;
+  function startSession(onText, onDone) {
+    let stopped = false, finalText = "", interim = "", r = null, mr = null, stream = null, chunks = [], srErr = "", t0 = Date.now(), timer = null, finished = false;
+    const pending = { mr: false, sr: false };
+    function finish() {
+      if (finished || pending.mr || pending.sr) return;
+      finished = true; clearTimeout(timer);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      const secs = Math.round((Date.now() - t0) / 1000);
+      const blob = chunks.length ? new Blob(chunks, { type: (mr && mr.mimeType) || chunks[0].type || "audio/webm" }) : null;
+      onDone((finalText + " " + interim).trim(), blob, secs, srErr);
+    }
+    function startSR() {
+      if (!SR || stopped) return;
+      r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      r.onresult = (ev) => {
+        interim = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript.trim() + " ";
+          else interim += ev.results[i][0].transcript;
+        }
+        onText((finalText + interim).trim());
+      };
+      r.onerror = (ev) => {
+        if (ev.error === "no-speech" || ev.error === "aborted") return;
+        srErr = ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "not-allowed" : ev.error;
+        if (srErr === "not-allowed" && !mr) stopped = true;
+      };
+      r.onend = () => {
+        if (interim) { finalText += interim + " "; interim = ""; }
+        if (!stopped && (!srErr || srErr === "no-speech")) { try { r.start(); return; } catch (e) { /* fall through */ } }
+        pending.sr = false; if (stopped) finish();
+      };
+      try { r.start(); pending.sr = true; } catch (e) { srErr = "start"; }
+    }
+    const api = {
+      stop() {
+        if (stopped) return; stopped = true;
+        if (r && pending.sr) { try { r.stop(); } catch (e) { pending.sr = false; } }
+        if (mr && mr.state !== "inactive") mr.stop(); else pending.mr = false;
+        finish();
+      },
     };
-    r.onerror = (ev) => { if (ev.error === "not-allowed") alertBox("Please allow microphone access to practise speaking."); };
-    r.onend = () => onEnd(finalText);
-    try { r.start(); } catch (e) { return null; }
-    return r;
+    (async () => {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+          const types = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
+          const mimeType = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+          mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 32000 }, mimeType ? { mimeType } : {}));
+          mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+          mr.onstop = () => { pending.mr = false; finish(); };
+          mr.start(1000); pending.mr = true;
+        } catch (e) {
+          if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) { srErr = "not-allowed"; stopped = true; finish(); return; }
+        }
+      }
+      if (stopped) { finish(); return; }
+      startSR();
+      if (!pending.mr && !pending.sr) { srErr = srErr || "unsupported"; stopped = true; finish(); return; }
+      t0 = Date.now();
+      timer = setTimeout(() => api.stop(), MAX_SECS * 1000);
+    })();
+    return api;
   }
-  const srNotice = SR ? "" : '<div class="notice">Recording and pronunciation scoring work best in <b>Google Chrome</b> (computer or Android). On iPhone, use the latest Safari. If it does not work, you can still listen to the model and read along.</div>';
+  const micError = (err) => ({
+    "not-allowed": "The microphone is blocked. Tap the lock icon next to the web address, allow Microphone, then reload the page.",
+    "unsupported": "This browser cannot use the microphone. Please open the site in Google Chrome or Safari.",
+  }[err] || "");
+  const srWarn = (err, hasAudio) => !err || err === "not-allowed" || err === "unsupported" ? "" :
+    `<p class="small muted">${hasAudio ? "Your recording is fine, but " : ""}${err === "network" ? "speech-to-text needs a good internet connection and works in Chrome, Edge or Safari (not Brave or Firefox)." : err === "audio-capture" ? "speech-to-text could not use the microphone on this device." : "speech-to-text had a problem (" + esc(err) + ")."}</p>`;
+  function blobToB64(blob) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); }); }
+  /* Save a recording to the account (if logged in) and show the status in el */
+  async function keepRecording(el, blob, meta) {
+    if (!blob) return;
+    if (!(window.Cloud && window.Cloud.user)) { el.innerHTML = '<span class="muted small">Log in to save your recordings and let your teacher listen.</span>'; return; }
+    el.innerHTML = '<span class="muted small">Saving recording…</span>';
+    try {
+      const b64 = await blobToB64(blob);
+      if (b64.length > 950000) { el.innerHTML = '<span class="muted small">This recording is too long to save (max about 2 minutes).</span>'; return; }
+      await window.Cloud.saveRecording(meta, b64, blob.type);
+      el.innerHTML = '<span class="small good">✓ Saved. Your teacher can listen to it.</span>';
+      if (meta.onSaved) meta.onSaved();
+    } catch (e) { el.innerHTML = `<span class="small low">Could not save the recording (${esc(e.code || e.message || e)}).</span>`; }
+  }
+  async function playCloud(btn, uid, id) {
+    if (btn._audio) { btn._audio.paused ? btn._audio.play() : btn._audio.pause(); return; }
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Loading…";
+    try {
+      const a = await window.Cloud.getAudio(uid, id);
+      const audio = new Audio(`data:${a.mime};base64,${a.data}`); btn._audio = audio;
+      audio.onplay = () => { btn.textContent = "⏸ Pause"; }; audio.onpause = audio.onended = () => { btn.textContent = "▶ Play"; };
+      btn.disabled = false; audio.play();
+    } catch (e) { btn.disabled = false; btn.textContent = label; alertBox("Could not load the recording."); }
+  }
+  /* list of the student's own saved recordings, filtered */
+  async function myRecordings(el, filterFn) {
+    if (!(window.Cloud && window.Cloud.user)) { el.innerHTML = ""; return; }
+    let list;
+    try { list = (await window.Cloud.listRecordings()).filter(filterFn).slice(0, 8); } catch (e) { el.innerHTML = ""; return; }
+    if (!list.length) { el.innerHTML = ""; return; }
+    const uid = window.Cloud.user.uid;
+    el.innerHTML = `<h3 style="margin:26px 0 8px">My saved recordings</h3>${list.map((x) => `<div class="rec-row" data-id="${x.id}"><button class="btn ghost small" data-play>▶ Play</button>
+      <div class="rec-info"><div class="small">${esc(x.prompt || "")}</div><div class="muted small">${new Date(x.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })} · ${x.secs || 0}s${x.score != null ? " · " + x.score + "%" : ""}</div></div>
+      <button class="linkbtn" data-del>Delete</button></div>`).join("")}`;
+    el.querySelectorAll(".rec-row").forEach((row) => {
+      row.querySelector("[data-play]").onclick = (e) => playCloud(e.currentTarget, uid, row.dataset.id);
+      const del = row.querySelector("[data-del]");
+      del.onclick = async () => {
+        if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "Tap again to delete"; del.classList.add("danger"); return; }
+        try { await window.Cloud.deleteRecording(row.dataset.id); row.remove(); } catch (e) { alertBox("Could not delete the recording."); }
+      };
+    });
+  }
+  const srNotice = SR ? "" : '<div class="notice">Speech-to-text works best in <b>Google Chrome</b> (computer or Android) or Safari on iPhone. In this browser you can still record and listen to yourself.</div>';
 
   /* ---------- router ---------- */
   function setActive(route) {
@@ -355,29 +454,39 @@
 
   /* ---------- speaking ---------- */
   function speaking(pane, u) {
-    pane.innerHTML = srNotice + `<p class="muted">Choose a question, tap <b>Speak</b> and answer for about 45-60 seconds. Try to use the vocabulary from this unit.</p>
+    pane.innerHTML = srNotice + `<p class="muted">Choose a question, tap <b>Speak</b> and answer for about 45-60 seconds. Tap <b>Stop</b> when you finish. Try to use the vocabulary from this unit.</p>
       <div class="prompts">${u.speak.map((q, i) => `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div><button class="btn small" data-rec="${i}">🎤 Speak</button></div>`).join("")}</div>
-      <div id="out"></div>`;
-    const out = $("#out"); let rec = null, t0 = 0;
+      <div id="out"></div><div id="mine"></div>`;
+    const out = $("#out"), mine = $("#mine"); let sess = null, active = null;
+    const refreshMine = () => myRecordings(mine, (x) => x.kind === "speak" && x.unit === u.id);
+    refreshMine();
     pane.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => {
-      if (rec) { rec.stop(); return; }
-      if (!SR) { alertBox("This browser does not support speech recognition. Please use Chrome."); return; }
-      t0 = Date.now(); b.innerHTML = '<span class="rec-dot"></span> Stop';
-      out.innerHTML = `<div class="out-card"><b>Listening…</b><div class="transcript" id="tr"></div></div>`;
-      rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; }, (finalText) => {
-        rec = null; b.innerHTML = "🎤 Speak"; markToday();
-        const secs = Math.round((Date.now() - t0) / 1000);
+      if (sess) { if (active === b) sess.stop(); return; }
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      const q = u.speak[+b.dataset.rec];
+      active = b; b.innerHTML = '<span class="rec-dot"></span> Stop';
+      pane.querySelectorAll("[data-rec]").forEach((x) => { if (x !== b) x.disabled = true; });
+      out.innerHTML = `<div class="out-card"><b>Recording…</b> <span class="muted small" id="clock">0:00</span><div class="small muted" style="margin-top:4px">${esc(q)}</div><div class="transcript" id="tr"></div></div>`;
+      const t0 = Date.now(); const clock = setInterval(() => { const c = $("#clock"); if (c) { const s2 = Math.round((Date.now() - t0) / 1000); c.textContent = Math.floor(s2 / 60) + ":" + String(s2 % 60).padStart(2, "0"); } }, 500);
+      sess = startSession((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; }, (finalText, blob, secs, err) => {
+        clearInterval(clock); sess = null; active = null; b.innerHTML = "🎤 Speak";
+        pane.querySelectorAll("[data-rec]").forEach((x) => { x.disabled = false; });
+        if (micError(err)) { out.innerHTML = `<div class="notice">${micError(err)}</div>`; return; }
+        markToday(); save();
         const words = norm(finalText).split(" ").filter(Boolean);
         const used = u.vocab.filter((v) => {
           const key = norm(v.w.split("/")[0]).replace(/\b(be|a|an|the)\b/g, "").trim().split(" ")[0];
           return key && words.some((w) => w.startsWith(key.slice(0, Math.max(4, key.length - 2))));
         });
         out.innerHTML = `<div class="out-card"><h3>Your answer</h3>
-          <p class="transcript" style="color:var(--ink)">${esc(finalText || "(Couldn't hear you clearly. Please try again.)")}</p>
-          <p class="small muted">${secs} seconds · ${words.length} words${secs ? ` · about ${Math.round(words.length / secs * 60)} words/minute` : ""}</p>
-          <div>${used.length ? "Unit vocabulary you used: " + used.map((v) => `<span class="used">${esc(v.w)}</span>`).join("") : '<span class="muted small">No unit vocabulary yet. Try to use 2-3 words!</span>'}</div></div>`;
+          <p class="small muted" style="margin:0 0 8px">${esc(q)}</p>
+          ${blob ? `<audio controls src="${URL.createObjectURL(blob)}" class="player"></audio><div id="savest"></div>` : ""}
+          ${finalText ? `<p class="transcript" style="color:var(--ink)">${esc(finalText)}</p>` : `<p class="small muted">${SR && !err ? "Couldn't hear you clearly. Please speak a bit louder and try again." : "No transcript."}</p>`}
+          ${srWarn(err, !!blob)}
+          <p class="small muted">${secs} seconds${words.length ? ` · ${words.length} words${secs ? ` · about ${Math.round(words.length / secs * 60)} words/minute` : ""}` : ""}</p>
+          ${words.length ? `<div>${used.length ? "Unit vocabulary you used: " + used.map((v) => `<span class="used">${esc(v.w)}</span>`).join("") : '<span class="muted small">No unit vocabulary yet. Try to use 2-3 words!</span>'}</div>` : ""}</div>`;
+        if (blob) keepRecording($("#savest"), blob, { kind: "speak", unit: u.id, prompt: q, transcript: finalText, secs, onSaved: refreshMine });
       });
-      if (!rec) { b.innerHTML = "🎤 Speak"; alertBox("Could not start the microphone."); }
     });
   }
 
@@ -473,28 +582,38 @@
       rd.innerHTML = `<p class="muted small" style="margin-top:12px">1) Listen to the model · 2) Tap <b>Read</b> and read the whole passage aloud · 3) <span style="background:var(--ok-soft)">Green</span> words were heard correctly, <span style="background:var(--red);color:#fff">red</span> words need more practice.</p>
         <div class="passage" id="pass">${toks.map((t, i) => `<span class="wd" data-i="${i}">${esc(t)}</span>`).join(" ")}</div>
         <div class="row" style="margin-top:12px"><button class="btn ghost" id="lis">🔊 Listen</button><button class="btn ghost" id="slw">🐢 Slow</button><span class="spacer"></span><button class="btn" id="rec">🎤 Read</button></div>
-        <div id="res"></div>`;
+        <div id="res"></div><div id="mine"></div>`;
+      const refreshMine = () => myRecordings($("#mine"), (x) => x.kind === "read" && x.passage === pi);
+      refreshMine();
       $("#lis").onclick = () => say(p.text); $("#slw").onclick = () => say(p.text, 0.65);
       rd.querySelectorAll(".wd").forEach((w) => w.onclick = () => say(w.textContent.replace(/[^\w'-]/g, "")));
       let rec = null;
       $("#rec").onclick = () => {
         const btn = $("#rec");
         if (rec) { rec.stop(); return; }
-        if (!SR) { alertBox("This browser does not support speech recognition. Please use Chrome."); return; }
         if ("speechSynthesis" in window) speechSynthesis.cancel();
         btn.innerHTML = '<span class="rec-dot"></span> Stop';
-        $("#res").innerHTML = '<div class="transcript" id="tr">Đang nghe…</div>';
-        rec = listen((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; mark(txt, false); }, (finalText) => {
-          rec = null; btn.innerHTML = "🎤 Read again"; markToday();
+        $("#res").innerHTML = '<div class="transcript" id="tr">Recording… read the passage, then tap Stop.</div>';
+        rec = startSession((txt) => { const tr = $("#tr"); if (tr) tr.textContent = txt; mark(txt, false); }, (finalText, blob, secs, err) => {
+          rec = null; btn.innerHTML = "🎤 Read again";
+          if (micError(err)) { $("#res").innerHTML = `<div class="notice">${micError(err)}</div>`; return; }
+          markToday();
+          const player = blob ? `<audio controls src="${URL.createObjectURL(blob)}" class="player"></audio><div id="savest"></div>` : "";
+          if (!finalText) {
+            $("#res").innerHTML = `<div class="out-card"><h3>Your recording</h3>${player}<p class="small muted">${SR && !err ? "The app couldn't hear the words clearly. Try again a bit louder." : "No score: speech-to-text is not available here, but you can listen to yourself."}</p>${srWarn(err, !!blob)}</div>`;
+            if (blob) keepRecording($("#savest"), blob, { kind: "read", passage: pi, prompt: p.title, transcript: "", secs, score: null, onSaved: refreshMine });
+            save(); return;
+          }
           const pct = mark(finalText, true);
           S.best["read-" + pi] = Math.max(S.best["read-" + pi] || 0, pct); logResult("read-" + pi, pct); save();
           const missed = [...rd.querySelectorAll(".wd.miss")].map((w) => w.textContent.replace(/[^\w'-]/g, ""));
-          $("#res").innerHTML = `<div class="out-card"><h3>${pct}% of words recognised</h3>
+          $("#res").innerHTML = `<div class="out-card"><h3>${pct}% of words recognised</h3>${player}
             <p class="small muted">The app heard: “${esc(finalText || "…")}”</p>
             ${missed.length ? `<p class="small">Words to practise (tap to listen):</p><div>${[...new Set(missed)].map((w) => `<button class="btn ghost small" data-say="${esc(w)}" style="margin:3px">${esc(w)}</button>`).join("")}</div>` : "<p>Excellent! Every word was recognised. 🎉</p>"}
-            <p class="small muted">Note: the score comes from speech recognition, so use it as a guide only. Pay attention to the final sounds of the red words.</p></div>`;
+            ${srWarn(err, !!blob)}
+            <p class="small muted">Note: the score comes from speech recognition, so use it as a guide only. Listen to your recording and pay attention to the final sounds of the red words.</p></div>`;
+          if (blob) keepRecording($("#savest"), blob, { kind: "read", passage: pi, prompt: p.title, transcript: finalText, secs, score: pct, onSaved: refreshMine });
         });
-        if (!rec) { btn.innerHTML = "🎤 Read"; alertBox("Could not start the microphone."); }
       };
       function mark(said, final) {
         const heard = norm(said).split(" ").filter(Boolean);
@@ -696,6 +815,7 @@
             <div><h3>Vocabulary by unit</h3>${units.map(({ u, k, missing }) => `<div class="arow"><span>Unit ${u.num}: ${esc(u.title)}</span><b>${k}/${u.vocab.length}</b></div><div class="bar"><span style="width:${Math.round(k / u.vocab.length * 100)}%"></span></div>${missing.length && missing.length < u.vocab.length ? `<div class="muted small" style="margin:6px 0 12px">Not learned: ${missing.map(esc).join(", ")}</div>` : '<div style="height:12px"></div>'}`).join("")}</div>
             <div><h3>Best scores</h3>${bests.length ? bests.map(([k, v]) => `<div class="arow"><span>${esc(labelFor(k))}</span><b class="${v >= 80 ? "good" : v < 50 ? "low" : ""}">${v}%</b></div>`).join("") : '<p class="muted small">No tests yet.</p>'}
               ${(st.notes || []).some((n) => !n.del) ? `<h3 style="margin-top:20px">Student notes</h3>${(st.notes || []).filter((n) => !n.del).slice().reverse().slice(0, 30).map((n) => `<div class="note-card small"><div class="note-meta"><span class="tag">${unitLabel(n.u)}</span><span class="muted small">${new Date(n.upd || n.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></div><div class="note-text">${esc(n.text)}</div></div>`).join("")}` : ""}
+              <h3 style="margin-top:20px">Recordings</h3><div class="recs" data-uid="${x.uid}"><button class="btn ghost small" data-loadrec>Load recordings</button></div>
               ${most.length ? `<h3 style="margin-top:20px">Most missed</h3>${most.map((m) => `<div class="arow small"><span>${esc(m.q)} <span class="good">(${esc(m.a)})</span></span><b class="low">${m.n}×</b></div>`).join("")}` : ""}
               <h3 style="margin-top:20px">Test history</h3>${att.length ? att.slice(0, 30).map((a) => `<details class="att"><summary><span>${esc(labelFor(a.k))}</span><span><b class="${a.pct >= 80 ? "good" : a.pct < 50 ? "low" : ""}">${a.pct}%</b> <span class="muted small">${a.score}/${a.n}${a.dur ? " · " + mmss(a.dur) : ""} · ${new Date(a.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></span></summary>
                 ${a.wrong && a.wrong.length ? a.wrong.map((w) => `<div class="wq"><div>${esc(w.q)}</div><div class="small">Answered: <span class="low">${esc(w.g || "")}</span> · Correct: <span class="good">${esc(w.a)}</span></div></div>`).join("") : '<p class="small good" style="margin:8px 0">All correct.</p>'}</details>`).join("")
@@ -703,6 +823,16 @@
           </div></section>`;
       }).join("")}`;
     $("#reload").onclick = () => adminPage();
+    app.querySelectorAll(".recs").forEach((box) => box.querySelector("[data-loadrec]").onclick = async () => {
+      const uid = box.dataset.uid; box.innerHTML = '<p class="muted small">Loading…</p>';
+      let list; try { list = await window.Cloud.listRecordings(uid); } catch (e) { box.innerHTML = `<p class="small low">Could not load recordings (${esc(e.code || e.message)}).</p>`; return; }
+      if (!list.length) { box.innerHTML = '<p class="muted small">No recordings yet.</p>'; return; }
+      box.innerHTML = list.map((r) => `<div class="rec-row" data-id="${r.id}"><button class="btn ghost small" data-play>▶ Play</button>
+        <div class="rec-info"><div class="small"><span class="tag">${r.kind === "read" ? "Read aloud" : r.unit ? unitLabel(r.unit) : "Speaking"}</span> ${esc(r.prompt || "")}</div>
+        <div class="muted small">${new Date(r.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })} · ${r.secs || 0}s${r.score != null ? " · " + r.score + "%" : ""}</div>
+        ${r.transcript ? `<details><summary class="small">Transcript</summary><div class="small">${esc(r.transcript)}</div></details>` : ""}</div></div>`).join("");
+      box.querySelectorAll(".rec-row").forEach((row) => row.querySelector("[data-play]").onclick = (e) => playCloud(e.currentTarget, uid, row.dataset.id));
+    });
   }
   window.App = {
     getState: () => S,
