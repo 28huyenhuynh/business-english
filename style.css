@@ -217,3 +217,19 @@ details.att summary::-webkit-details-marker{display:none}
 details.att summary>span:first-child::before{content:"+ ";color:var(--red);font-weight:700}
 details.att[open] summary>span:first-child::before{content:"− "}
 .wq{padding:8px 0 8px 14px;border-left:3px solid var(--red);margin:0 0 8px;font-size:14px}
+
+/* ---------- my notes ---------- */
+.note-input{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:12px;border:2px solid var(--ink);background:#fff;resize:vertical;border-radius:0;margin-bottom:10px}
+.note-input:focus{outline:none;border-color:var(--red)}
+.note-sel,.note-search{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--ink);background:#fff;border-radius:0;max-width:100%}
+.note-search{width:180px}
+.note-card{background:#fff;border:1px solid var(--line);padding:12px 14px;margin-bottom:10px}
+.note-card.editing{border-color:var(--red);border-width:2px}
+.note-card.small{font-size:14px;padding:10px 12px}
+.note-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.note-meta .spacer{flex:1}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.tag{background:var(--ink);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;text-transform:uppercase}
+.linkbtn{background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:var(--muted,#666);cursor:pointer;text-decoration:underline}
+.linkbtn:hover{color:var(--red)} .linkbtn.danger{color:var(--red);font-weight:700}
+@media (max-width:720px){.note-search{width:130px}}

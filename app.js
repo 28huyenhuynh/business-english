@@ -13,6 +13,7 @@
   if (!Array.isArray(S.log)) S.log = [];
   if (!Array.isArray(S.att)) S.att = [];
   if (!S.cur || typeof S.cur !== "object") S.cur = {};
+  if (!Array.isArray(S.notes)) S.notes = [];
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
@@ -34,6 +35,9 @@
       if (!S.cur[k] || (c.upd || 0) > (S.cur[k].upd || 0)) S.cur[k] = c;
     }
     for (const k of Object.keys(S.cur)) if (ids.has(S.cur[k].id)) delete S.cur[k];
+    const byId = new Map(S.notes.map((x) => [x.id, x]));
+    (remote.notes || []).forEach((x) => { const l = byId.get(x.id); if (!l || (x.upd || 0) > (l.upd || 0)) byId.set(x.id, x); });
+    S.notes = [...byId.values()].sort((a, b) => a.t - b.t);
   }
   function markToday() {
     const d = new Date().toISOString().slice(0, 10);
@@ -123,6 +127,7 @@
     if (r === "grammar") { setActive("grammar"); return grammarPage(a || "notes"); }
     if (r === "pron") { setActive("pron"); return pronPage(a || "pairs"); }
     if (r === "test") { setActive("test"); return testPage(); }
+    if (r === "notes") { setActive("notes"); return notesPage(a || "all"); }
     if (r === "account") { setActive("account"); return accountPage(); }
     if (r === "admin") { setActive("admin"); return adminPage(); }
     location.hash = "#/";
@@ -195,7 +200,7 @@
     const head = `<a class="back-link" href="#/units">← All units</a>
       <div class="kicker" style="margin-top:18px">Unit 0${u.num} · ${esc(u.lessons)}</div>
       <div class="page-head"><h1>${esc(u.title)}</h1><span class="en">${esc(u.vi)}</span></div>
-      ${tabs("#/unit/" + u.id, tab, [["vocab", "Vocabulary"], ["flash", "Flashcards"], ["notes", "Grammar & phrases"], ["quiz", "Quiz"], ["speak", "Speaking"]])}`;
+      ${tabs("#/unit/" + u.id, tab, [["vocab", "Vocabulary"], ["flash", "Flashcards"], ["notes", "Grammar & phrases"], ["quiz", "Quiz"], ["speak", "Speaking"], ["mynotes", "My notes"]])}`;
     app.innerHTML = head + '<div id="pane"></div>';
     const pane = $("#pane");
     if (tab === "vocab") vocabList(pane, u);
@@ -203,6 +208,7 @@
     else if (tab === "notes") notes(pane, u.notes);
     else if (tab === "quiz") quiz(pane, u.quiz, "quiz-" + u.id, 12);
     else if (tab === "speak") speaking(pane, u);
+    else if (tab === "mynotes") notesView(pane, u.id);
     else vocabList(pane, u);
   }
 
@@ -530,6 +536,66 @@
   }
 
 
+
+  /* ---------- my notes ---------- */
+  const unitLabel = (id) => { const u = unitById(id); return u ? `Unit ${u.num}` : "General"; };
+  function notesPage(filter) {
+    app.innerHTML = `<div class="kicker">Notes</div><div class="page-head"><h1>My notes</h1><span class="en">ghi chú của tôi</span></div>
+      <p class="muted">Write down new words, useful sentences or anything you want to remember.${window.Cloud && window.Cloud.user ? " Your notes sync to all your devices." : ""}</p>
+      ${tabs("#/notes", filter, [["all", "All"], ["general", "General"], ...D.units.map((u) => [u.id, "Unit " + u.num])])}<div id="pane"></div>`;
+    notesView($("#pane"), filter === "all" ? null : filter === "general" ? "" : filter);
+  }
+  function notesView(pane, unit) {
+    // unit: null = all, "" = general, otherwise a unit id
+    let editing = null, q = "";
+    const fixed = unit !== null;
+    function render() {
+      const list = S.notes.filter((n) => !n.del && (unit === null || (n.u || "") === unit) && (!q || n.text.toLowerCase().includes(q))).slice().reverse();
+      const ed = editing && S.notes.find((n) => n.id === editing);
+      pane.innerHTML = `<form class="note-form" id="nf">
+          <textarea id="nt" class="note-input" rows="3" placeholder="e.g. headquarters = trụ sở chính. Our headquarters is in Ho Chi Minh City.">${ed ? esc(ed.text) : ""}</textarea>
+          <div class="row" style="align-items:center">
+            ${fixed ? "" : `<select id="nu" class="note-sel"><option value="">General</option>${D.units.map((u) => `<option value="${u.id}">Unit ${u.num}: ${esc(u.title)}</option>`).join("")}</select>`}
+            <span class="spacer"></span>
+            ${ed ? '<button type="button" class="btn ghost" id="ncancel">Cancel</button>' : ""}
+            <button class="btn">${ed ? "Save changes" : "+ Add note"}</button>
+          </div>
+        </form>
+        <div class="row" style="margin:22px 0 6px;align-items:center"><b>${list.length} note${list.length === 1 ? "" : "s"}</b><span class="spacer"></span>
+          <input id="nq" class="note-search" placeholder="Search…" value="${esc(q)}"></div>
+        <div class="note-list">${list.length ? list.map((n) => `<div class="note-card${n.id === editing ? " editing" : ""}" data-id="${n.id}">
+            <div class="note-meta"><span class="tag">${unitLabel(n.u)}</span><span class="muted small">${new Date(n.upd || n.t).toLocaleDateString()}</span><span class="spacer"></span>
+              <button class="linkbtn" data-act="edit">Edit</button><button class="linkbtn" data-act="del">Delete</button></div>
+            <div class="note-text">${esc(n.text)}</div></div>`).join("")
+          : `<p class="muted">${q ? "No notes match your search." : "No notes yet. Write your first note above."}</p>`}</div>`;
+      const nt = $("#nt"), nu = $("#nu");
+      if (nu) nu.value = ed ? (ed.u || "") : (unit || "");
+      if (ed) { nt.focus(); nt.setSelectionRange(nt.value.length, nt.value.length); }
+      nt.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#nf").requestSubmit(); });
+      $("#nf").onsubmit = (e) => {
+        e.preventDefault();
+        const text = nt.value.trim(); if (!text) { nt.focus(); return; }
+        const u = fixed ? unit : nu.value, now = Date.now();
+        if (ed) Object.assign(ed, { text, u, upd: now });
+        else S.notes.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), u, text, t: now, upd: now });
+        editing = null; markToday(); save(); render();
+      };
+      if (ed) $("#ncancel").onclick = () => { editing = null; render(); };
+      const nq = $("#nq");
+      nq.oninput = () => { q = nq.value.trim().toLowerCase(); const pos = nq.selectionStart; render(); const n2 = $("#nq"); n2.focus(); n2.setSelectionRange(pos, pos); };
+      pane.querySelectorAll(".note-card").forEach((card) => {
+        const n = S.notes.find((x) => x.id === card.dataset.id);
+        card.querySelector('[data-act="edit"]').onclick = () => { editing = n.id; render(); window.scrollTo(0, pane.offsetTop - 80); };
+        const del = card.querySelector('[data-act="del"]');
+        del.onclick = () => {
+          if (del.dataset.sure) { Object.assign(n, { del: true, text: "", upd: Date.now() }); if (editing === n.id) editing = null; save(); render(); }
+          else { del.dataset.sure = 1; del.textContent = "Tap again to delete"; del.classList.add("danger"); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = "Delete"; del.classList.remove("danger"); } }, 3000); }
+        };
+      });
+    }
+    render();
+  }
+
   /* ---------- account & admin ---------- */
   const cloudOn = () => !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey);
   const isAdmin = () => !!(window.Cloud && window.Cloud.user && (window.ADMIN_EMAILS || []).map((e) => e.toLowerCase()).includes((window.Cloud.user.email || "").toLowerCase()));
@@ -629,6 +695,7 @@
           <div class="admin-grid">
             <div><h3>Vocabulary by unit</h3>${units.map(({ u, k, missing }) => `<div class="arow"><span>Unit ${u.num}: ${esc(u.title)}</span><b>${k}/${u.vocab.length}</b></div><div class="bar"><span style="width:${Math.round(k / u.vocab.length * 100)}%"></span></div>${missing.length && missing.length < u.vocab.length ? `<div class="muted small" style="margin:6px 0 12px">Not learned: ${missing.map(esc).join(", ")}</div>` : '<div style="height:12px"></div>'}`).join("")}</div>
             <div><h3>Best scores</h3>${bests.length ? bests.map(([k, v]) => `<div class="arow"><span>${esc(labelFor(k))}</span><b class="${v >= 80 ? "good" : v < 50 ? "low" : ""}">${v}%</b></div>`).join("") : '<p class="muted small">No tests yet.</p>'}
+              ${(st.notes || []).some((n) => !n.del) ? `<h3 style="margin-top:20px">Student notes</h3>${(st.notes || []).filter((n) => !n.del).slice().reverse().slice(0, 30).map((n) => `<div class="note-card small"><div class="note-meta"><span class="tag">${unitLabel(n.u)}</span><span class="muted small">${new Date(n.upd || n.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></div><div class="note-text">${esc(n.text)}</div></div>`).join("")}` : ""}
               ${most.length ? `<h3 style="margin-top:20px">Most missed</h3>${most.map((m) => `<div class="arow small"><span>${esc(m.q)} <span class="good">(${esc(m.a)})</span></span><b class="low">${m.n}×</b></div>`).join("")}` : ""}
               <h3 style="margin-top:20px">Test history</h3>${att.length ? att.slice(0, 30).map((a) => `<details class="att"><summary><span>${esc(labelFor(a.k))}</span><span><b class="${a.pct >= 80 ? "good" : a.pct < 50 ? "low" : ""}">${a.pct}%</b> <span class="muted small">${a.score}/${a.n}${a.dur ? " · " + mmss(a.dur) : ""} · ${new Date(a.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></span></summary>
                 ${a.wrong && a.wrong.length ? a.wrong.map((w) => `<div class="wq"><div>${esc(w.q)}</div><div class="small">Answered: <span class="low">${esc(w.g || "")}</span> · Correct: <span class="good">${esc(w.a)}</span></div></div>`).join("") : '<p class="small good" style="margin:8px 0">All correct.</p>'}</details>`).join("")
@@ -651,7 +718,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Hello! Welcome to our office. Did you have a good trip?");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], att: [], cur: {}, voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], att: [], cur: {}, notes: S.notes, voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   router();
