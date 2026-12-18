@@ -196,31 +196,31 @@ window.PLAN = [
   ["Đọc hướng dẫn Speaking", "#/speaking", "Speaking Test 1 (ghi âm và nghe lại)", "#/test/t1/speaking", "Từ vựng: Work & jobs", "#/vocab/v3"],
   ["Ôn: Past perfect & used to", "#/grammar/g4", "Ôn: Future forms", "#/grammar/g5", "Từ vựng: Travel & holidays", "#/vocab/v4"],
   ["Viết Test 1 Part 2 (article hoặc story)", "#/test/t1/writing", "Ôn: Comparatives", "#/grammar/g6", "Quick test ngữ pháp 20 câu", "#/quick"],
-  ["Nghỉ nhẹ: ôn flashcards từ đã học", "#/vocab", "Xem lại các câu sai trong Test 1", "#/test/t1", "", ""]
+  ["Nghỉ nhẹ: ôn flashcards từ đã học", "#/vocab", "Xem lại các câu sai trong Test 1", "#/test/t1", "Từ vựng: Signs & notices", "#/vocab/v16"]
  ]},
  { w: "Tuần 2: Luyện từng Part", days: [
   ["Reading Part 1 + 2 (Test 2)", "#/test/t2/reading", "Ôn: Modals ability/obligation", "#/grammar/g7", "Từ vựng: Shopping & money", "#/vocab/v5"],
   ["Listening Test 2", "#/test/t2/listening", "Ôn: Modals of possibility", "#/grammar/g8", "Từ vựng: Food & drink", "#/vocab/v6"],
-  ["Viết email Test 2", "#/test/t2/writing", "Ôn: Conditionals", "#/grammar/g9", "", ""],
+  ["Viết email Test 2", "#/test/t2/writing", "Ôn: Conditionals", "#/grammar/g9", "Ôn: -ed/-ing & adverbs", "#/grammar/g19"],
   ["Speaking Test 2", "#/test/t2/speaking", "Ôn: Passive voice", "#/grammar/g10", "Từ vựng: Health & fitness", "#/vocab/v7"],
-  ["Reading Part 3-6 (Test 2)", "#/test/t2/reading", "Ôn: Relative clauses", "#/grammar/g11", "", ""],
+  ["Reading Part 3-6 (Test 2)", "#/test/t2/reading", "Ôn: Relative clauses", "#/grammar/g11", "Ôn: Present perfect continuous", "#/grammar/g18"],
   ["Viết article/story Test 2", "#/test/t2/writing", "Ôn: Gerunds & infinitives", "#/grammar/g12", "Từ vựng: Sport & free time", "#/vocab/v8"],
-  ["Quick test 40 câu", "#/quick", "Ôn flashcards", "#/vocab", "", ""]
+  ["Quick test 40 câu", "#/quick", "Ôn flashcards", "#/vocab", "Đọc: Mẹo làm bài từng Part", "#/skills/strategies"]
  ]},
  { w: "Tuần 3: Tăng tốc + đề thi thử", days: [
   ["Full Reading Test 3 (bấm giờ)", "#/test/t3/reading", "Ôn: Reported speech", "#/grammar/g13", "Từ vựng: Entertainment & media", "#/vocab/v9"],
   ["Full Listening Test 3", "#/test/t3/listening", "Ôn: Articles & quantifiers", "#/grammar/g14", "Từ vựng: Technology", "#/vocab/v10"],
-  ["Writing Test 3 (cả 2 part, 45 phút)", "#/test/t3/writing", "Ôn: Prepositions", "#/grammar/g15", "", ""],
+  ["Writing Test 3 (cả 2 part, 45 phút)", "#/test/t3/writing", "Ôn: Prepositions", "#/grammar/g15", "Từ vựng: Confusing words", "#/vocab/v18"],
   ["Speaking Test 3", "#/test/t3/speaking", "Ôn: Linking words", "#/grammar/g16", "Từ vựng: Environment & weather", "#/vocab/v11"],
   ["Full Test 5: Reading", "#/test/t5/reading", "Ôn: Phrasal verbs", "#/grammar/g17", "Từ vựng: People & feelings", "#/vocab/v12"],
   ["Full Test 5: Listening", "#/test/t5/listening", "Test 5: Writing", "#/test/t5/writing", "Speaking bank: 1 ảnh Part 2", "#/speaking"],
-  ["Quick test 40 câu", "#/quick", "Xem lại lỗi sai Test 3", "#/test/t3", "", ""]
+  ["Quick test 40 câu", "#/quick", "Xem lại lỗi sai Test 3", "#/test/t3", "Từ vựng: Collocations", "#/vocab/v17"]
  ]},
  { w: "Tuần 4: Thi thử như thật + sửa lỗi", days: [
-  ["Full Test 4: Reading", "#/test/t4/reading", "Full Test 4: Writing", "#/test/t4/writing", "", ""],
-  ["Full Test 4: Listening", "#/test/t4/listening", "Full Test 4: Speaking", "#/test/t4/speaking", "", ""],
+  ["Full Test 4: Reading", "#/test/t4/reading", "Full Test 4: Writing", "#/test/t4/writing", "Ôn: Question tags & indirect questions", "#/grammar/g21"],
+  ["Full Test 4: Listening", "#/test/t4/listening", "Full Test 4: Speaking", "#/test/t4/speaking", "Từ vựng: Word formation", "#/vocab/v20"],
   ["Full Test 6: Reading + Listening", "#/test/t6", "Ôn ngữ pháp có điểm thấp nhất", "#/progress", "Test 6: Writing", "#/test/t6/writing"],
-  ["Đề mẫu chính thức của Cambridge (Reading + Listening)", "#/resources", "Speaking bank: Part 3 + Part 4", "#/speaking", "", ""],
+  ["Đề mẫu chính thức của Cambridge (Reading + Listening)", "#/resources", "Speaking bank: Part 3 + Part 4", "#/speaking", "Đọc lại: Mẹo làm bài + checklist ngày thi", "#/skills/strategies"],
   ["Full Test 7: Reading + Listening", "#/test/t7", "Test 7: Writing", "#/test/t7/writing", "Quick test 40 câu", "#/quick"],
   ["Full Test 8: Reading + Listening", "#/test/t8", "Test 8: Speaking", "#/test/t8/speaking", "Ôn flashcards toàn bộ", "#/vocab"],
   ["Nghỉ ngơi, ngủ sớm. Kiểm tra giấy tờ đi thi!", "", "", "", "", ""],

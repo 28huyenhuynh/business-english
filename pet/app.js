@@ -853,7 +853,7 @@
   /* ---------- skills (writing tips, speaking bank, resources) ---------- */
   function skillsPage(tab) {
     app.innerHTML = `<div class="kicker">Tips</div><div class="page-head"><h1>Skills & resources</h1><span class="en">mẹo và tài liệu</span></div>
-      ${tabs("#/skills", tab, [["writing", "Writing"], ["speaking", "Speaking"], ["resources", "Official tests"]])}<div id="pane"></div>`;
+      ${tabs("#/skills", tab, [["strategies", "Mẹo làm bài"], ["writing", "Writing"], ["speaking", "Speaking"], ["resources", "Official tests"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "speaking") {
       const B = window.SPEAKING_BANK;
@@ -869,6 +869,7 @@
       $("#rp4").onclick = () => { if (stopActiveRec) stopActiveRec(); const q = pick(B.p4); bank.innerHTML = `<div class="prompt">${speakBtn(q)}<div class="q">${esc(q)}</div>${recorder("bank-p4-" + B.p4.indexOf(q), 45, "Part 4: " + q)}${sample("p4", B.p4.indexOf(q))}</div>`; bindRecorders(bank); say(q); };
       return;
     }
+    if (tab === "strategies") { pane.innerHTML = `<p class="muted">Mẹo cho từng Part của đề thi. Đọc trước khi làm đề, và đọc lại trước ngày thi.</p>`; const box = document.createElement("div"); pane.appendChild(box); notes(box, window.STRATEGIES); return; }
     if (tab === "resources") {
       pane.innerHTML = `<p class="muted">Đề mẫu chính thức của Cambridge, miễn phí. Nên làm ở tuần 3-4 sau khi đã làm xong ${T.length} đề trên web để kiểm tra trình độ thật.</p>
         ${window.LINKS.map((l) => `<div class="note"><h3><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a></h3><p style="margin:0">${esc(l.d)}</p></div>`).join("")}`;
