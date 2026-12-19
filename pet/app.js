@@ -34,6 +34,7 @@
     (r.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
     S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-400);
     if (r.examDate) S.examDate = r.examDate;
+    if (r.planMode) S.planMode = r.planMode;
     if (r.start && r.start < S.start) S.start = r.start;
   }
   function markToday() { const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); } }
@@ -190,7 +191,8 @@
 
   /* ---------- home ---------- */
   function planDayIndex() { return Math.max(0, Math.floor((new Date(today()) - new Date(S.start)) / 864e5)); }
-  const allPlanDays = () => window.PLAN.flatMap((w, wi) => w.days.map((d, di) => ({ key: wi + "-" + di, d, w: w.w })));
+  const planX3 = () => S.planMode !== "x1" && !!window.PLAN_X3;
+  const allPlanDays = () => (planX3() ? window.PLAN_X3 : window.PLAN).flatMap((w, wi) => w.days.map((d, di) => ({ key: (planX3() ? "x" : "") + wi + "-" + di, d, w: w.w })));
   function daysLeft() { if (!S.examDate) return null; return Math.ceil((new Date(S.examDate) - new Date(today())) / 864e5); }
   function taskLinks(d) { const out = []; for (let i = 0; i < d.length; i += 2) if (d[i]) out.push([d[i], d[i + 1]]); return out; }
   function home() {
@@ -201,7 +203,7 @@
       <section class="hero">
         <div><div class="kicker">Cambridge B1 Preliminary</div>
         <h1>PET in <span>30 days</span></h1>
-        <p>Ngữ pháp, từ vựng và ${T.length} đề thi thử đủ 4 kỹ năng theo đúng format mới. Mỗi ngày khoảng 60-90 phút.</p></div>
+        <p>Ngữ pháp, từ vựng và ${T.length} đề thi thử đủ 4 kỹ năng theo đúng format mới. ${planX3() ? "Lộ trình tăng cường: mỗi ngày khoảng 3-4 tiếng." : "Mỗi ngày khoảng 60-90 phút."}</p></div>
         <div class="hero-side"><div class="countdown">${dl == null ? "?" : Math.max(dl, 0)}</div><div class="muted small">${dl == null ? '<a href="#" id="setDate">Đặt ngày thi</a> để đếm ngược' : "days until the exam"}</div></div>
       </section>
       <div class="stats">
@@ -231,16 +233,19 @@
 
   /* ---------- plan ---------- */
   function planPage() {
-    const cur = planDayIndex(); let n = 0;
+    const cur = planDayIndex(); let n = 0; const P = planX3() ? window.PLAN_X3 : window.PLAN, pre = planX3() ? "x" : "";
     app.innerHTML = `<div class="kicker">Plan</div><div class="page-head"><h1>30-day plan</h1><span class="en">lộ trình 30 ngày</span></div>
+      <div class="tabs" id="mode"><button data-m="x3" class="${planX3() ? "active" : ""}">Tăng cường x3 · 3-4 tiếng/ngày</button><button data-m="x1" class="${planX3() ? "" : "active"}">Thường · 60-90 phút/ngày</button></div>
       <p class="muted">Bắt đầu từ ${esc(S.start)}. Mỗi ngày làm các mục rồi tick ✓. Ngày hôm nay được tô đậm. <a href="#" id="restart">Bắt đầu lại từ hôm nay</a></p>
-      ${window.PLAN.map((w, wi) => `<h2>${esc(w.w)}</h2><div class="plan">${w.days.map((d, di) => {
-        const key = wi + "-" + di, num = ++n;
+      ${planX3() ? `<div class="notice">Mỗi ngày gồm: 📖 Reading · 🎧 Listening · 📐 2 bài ngữ pháp · 🔤 2 chủ đề từ vựng · ✏️ Writing · 🗣 Speaking · 🔁 ôn lại. Mục 📕 không có link là test trong sách Cambridge PET 1-8 (format cũ), mở bằng file <b>sach-cambridge.html</b> trên máy. Mệt thì ưu tiên 📖 🎧 ✏️ 🗣 trước.</div>` : ""}
+      ${P.map((w, wi) => `<h2>${esc(w.w)}</h2><div class="plan">${w.days.map((d, di) => {
+        const key = pre + wi + "-" + di, num = ++n;
         return `<div class="plan-day ${num - 1 === cur ? "now" : ""} ${S.plan[key] ? "done" : ""}">
           <label class="pd-check"><input type="checkbox" data-k="${key}" ${S.plan[key] ? "checked" : ""}><b>Day ${num}</b></label>
-          <div class="pd-tasks">${taskLinks(d).map(([l, h]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join("")}</div></div>`;
+          <div class="pd-tasks ${planX3() ? "x3" : ""}">${taskLinks(d).map(([l, h]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join("")}</div></div>`;
       }).join("")}</div>`).join("")}`;
     $$("[data-k]").forEach((c) => c.onchange = () => { S.plan[c.dataset.k] = c.checked; if (c.checked) markToday(); save(); c.closest(".plan-day").classList.toggle("done", c.checked); });
+    $$("#mode button").forEach((b) => b.onclick = () => { S.planMode = b.dataset.m; save(); planPage(); });
     $("#restart").onclick = (e) => { e.preventDefault(); if (confirm("Đặt ngày hôm nay là Day 1?")) { S.start = today(); save(); planPage(); } };
   }
 
