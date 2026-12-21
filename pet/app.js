@@ -167,6 +167,7 @@
     if (r === "plan") { setActive("plan"); return planPage(); }
     if (r === "grammar") { setActive("grammar"); const g = G.find((x) => x.id === a); return g ? grammarTopic(g, b || "notes") : grammarList(); }
     if (r === "quick") { setActive("grammar"); return quickPage(); }
+    if (r === "vocab-challenge") { setActive("vocab"); return vocabChallenge(); }
     if (r === "vocab") { setActive("vocab"); const v = V.find((x) => x.id === a); return v ? vocabTopic(v, b || "list") : vocabList(); }
     if (r === "tests") { setActive("tests"); return testsPage(); }
     if (r === "test" && testById(a)) {
@@ -312,38 +313,76 @@
     app.innerHTML = `<div class="kicker">Grammar</div><div class="page-head"><h1>Grammar for B1</h1><span class="en">ngữ pháp</span></div>
       <p class="muted">${G.length} chủ điểm hay gặp trong đề PET. Đọc ghi chú rồi làm quiz, cố gắng đạt 80% trở lên.</p>
       <div class="row" style="margin:12px 0 4px"><a class="btn" href="#/quick">Quick test: mixed grammar →</a></div>
+      <p class="muted small">Mỗi chủ điểm có 2 mức: <b>Quiz</b> (cơ bản) và <b>Ứng dụng</b> (sửa lỗi sai, viết lại câu, dùng trong email và hội thoại, giống Reading Part 5-6 và Writing).</p>
       <div class="grid">${G.map((g, i) => `<a class="card" href="#/grammar/${g.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(g.title)}</h3><span class="sub">${esc(g.vi)}</span>
-        <div class="bar"><span style="width:${S.best["gram-" + g.id] || 0}%"></span></div><div class="muted small">${S.best["gram-" + g.id] != null ? "Best: " + S.best["gram-" + g.id] + "%" : "Not done yet"}</div></a>`).join("")}</div>`;
+        <div class="bar"><span style="width:${S.best["gram-" + g.id] || 0}%"></span></div><div class="muted small">Quiz: ${S.best["gram-" + g.id] != null ? S.best["gram-" + g.id] + "%" : "-"} · Ứng dụng: ${S.best["gramadv-" + g.id] != null ? S.best["gramadv-" + g.id] + "%" : "-"}</div></a>`).join("")}</div>`;
   }
   function grammarTopic(g, tab) {
     app.innerHTML = `<a class="back-link" href="#/grammar">← All grammar</a>
       <div class="page-head"><h1>${esc(g.title)}</h1><span class="en">${esc(g.vi)}</span></div>
-      ${tabs("#/grammar/" + g.id, tab, [["notes", "Notes"], ["quiz", "Quiz"]])}<div id="pane"></div>`;
-    const pane = $("#pane");
+      ${tabs("#/grammar/" + g.id, tab, [["notes", "Notes"], ["quiz", "Quiz"], ["apply", "Ứng dụng 🔥"]])}<div id="pane"></div>`;
+    const pane = $("#pane"), adv = advOf(g.id);
     if (tab === "quiz") quiz(pane, g.quiz, "gram-" + g.id);
-    else { notes(pane, g.notes); pane.insertAdjacentHTML("beforeend", `<a class="btn" href="#/grammar/${g.id}/quiz">Take the quiz →</a>`); }
+    else if (tab === "apply") { if (!adv.length) { pane.innerHTML = '<p class="muted">Chưa có bài ứng dụng cho chủ điểm này.</p>'; return; } pane.innerHTML = '<p class="muted">Dạng bài khó hơn: tìm và sửa lỗi sai, viết lại câu giữ nguyên nghĩa, chọn đáp án trong email, tin nhắn, hội thoại. Gõ đúng chính tả nhé.</p><div id="aq"></div>'; quiz($("#aq"), adv, "gramadv-" + g.id); }
+    else { notes(pane, g.notes); pane.insertAdjacentHTML("beforeend", `<div class="row"><a class="btn" href="#/grammar/${g.id}/quiz">Take the quiz →</a>${adv.length ? `<a class="btn ghost" href="#/grammar/${g.id}/apply">Ứng dụng 🔥</a>` : ""}</div>`); }
   }
+  const advOf = (gid) => ((window.GRAMMAR_ADV || {})[gid] || []).map((q) => Object.assign({ say: false }, q));
   function quickPage() {
     app.innerHTML = `<a class="back-link" href="#/grammar">← Grammar</a><div class="page-head"><h1>Quick test</h1><span class="en">kiểm tra nhanh</span></div>
       <p class="muted">Câu hỏi ngẫu nhiên từ tất cả chủ điểm ngữ pháp, có giải thích sau mỗi câu.</p>
-      <div class="row" style="margin:14px 0"><select class="inline" id="len"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="40">40 questions</option></select><button class="btn" id="go">Start</button></div>
+      <div class="row" style="margin:14px 0"><select class="inline" id="lvl"><option value="basic">Cơ bản</option><option value="adv">Ứng dụng (khó) 🔥</option><option value="mix" selected>Trộn cả hai</option></select><select class="inline" id="len"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="40">40 questions</option></select><button class="btn" id="go">Start</button></div>
       <div id="pane"></div>`;
-    $("#go").onclick = () => quiz($("#pane"), G.flatMap((g) => g.quiz), "quick", +$("#len").value);
+    $("#go").onclick = () => { const l = $("#lvl").value, basic = G.flatMap((g) => g.quiz), adv = G.flatMap((g) => advOf(g.id));
+      quiz($("#pane"), l === "basic" ? basic : l === "adv" ? adv : basic.concat(adv, adv), l === "basic" ? "quick" : "quick-" + l, +$("#len").value); };
   }
 
   /* ---------- vocabulary ---------- */
   const wkey = (v, w) => v.id + "|" + w[0];
   function vocabList() {
     app.innerHTML = `<div class="kicker">Vocabulary</div><div class="page-head"><h1>B1 topics</h1><span class="en">từ vựng theo chủ đề</span></div>
-      <p class="muted">Mỗi ngày học 1 chủ đề: xem danh sách, lật flashcards, rồi làm quiz.</p>
+      <p class="muted">Mỗi ngày học 1 chủ đề: xem danh sách, lật flashcards, làm quiz, rồi làm <b>Điền từ</b> và <b>Gõ từ</b> để dùng từ trong câu.</p>
+      <div class="row" style="margin:10px 0"><a class="btn" href="#/vocab-challenge">Thử thách từ vựng: trộn tất cả chủ đề 🔥</a></div>
       <div class="grid">${V.map((v, i) => { const k = v.words.filter((w) => S.known[wkey(v, w)]).length; return `<a class="card" href="#/vocab/${v.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(v.title)}</h3><span class="sub">${esc(v.vi)}</span>
         <div class="bar"><span style="width:${Math.round(k / v.words.length * 100)}%"></span></div><div class="muted small">${k}/${v.words.length} words known</div></a>`; }).join("")}</div>`;
   }
+  // Applied vocabulary: blank the word inside its own example sentence.
+  function blankOf(w) {
+    const cands = w[0].replace(/\(.*?\)/g, "").split(/[→\/]/).map((x) => x.trim()).filter(Boolean);
+    for (const c of cands) {
+      const base = c.replace(/[^A-Za-z' -]/g, "").trim(); if (!base) continue;
+      const forms = [base, base + "s", base + "es", base + "ed", base + "d", base + "ing", base.replace(/e$/, "") + "ing", base.replace(/y$/, "ies"), base.replace(/y$/, "ied")];
+      for (const f of forms) {
+        const m = w[2].match(new RegExp("\\b" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i"));
+        if (m) return { base, form: m[0], sent: w[2].slice(0, m.index) + "_____" + w[2].slice(m.index + m[0].length) };
+      }
+    }
+    return null;
+  }
+  function vocabApplied(topics, mode) {
+    const items = topics.flatMap((v) => v.words.map((w) => ({ v, w, b: blankOf(w) }))).filter((x) => x.b);
+    return items.map((x) => {
+      if (mode === "type") return { t: "fill", q: `${x.w[1]}: "${x.b.sent}" (${x.b.form[0]}…)`, a: [x.b.form, x.b.base], e: x.w[2], say: false };
+      const sameTopic = items.filter((y) => y.v === x.v && y.b.base.toLowerCase() !== x.b.base.toLowerCase());
+      const others = shuffle(sameTopic.length >= 3 ? sameTopic : items.filter((y) => y.b.base !== x.b.base)).slice(0, 3).map((y) => y.b.base);
+      return { t: "mc", q: x.b.sent, o: [x.b.base, ...others], a: 0, e: `${x.w[0]}: ${x.w[1]}. ${x.w[2]}`, say: false };
+    });
+  }
+  function vocabChallenge() {
+    app.innerHTML = `<a class="back-link" href="#/vocab">← Vocabulary</a><div class="page-head"><h1>Thử thách từ vựng 🔥</h1><span class="en">vocabulary challenge</span></div>
+      <p class="muted">Câu hỏi ngẫu nhiên từ tất cả ${V.length} chủ đề, dùng từ trong ngữ cảnh thật.</p>
+      <div class="row" style="margin:14px 0"><select class="inline" id="vm"><option value="context">Chọn từ điền vào câu</option><option value="type">Gõ từ (khó hơn)</option></select><select class="inline" id="vl"><option value="20" selected>20 câu</option><option value="40">40 câu</option></select><button class="btn" id="go">Start</button></div><div id="pane"></div>`;
+    $("#go").onclick = () => { const m = $("#vm").value; quiz($("#pane"), vocabApplied(V, m), "vchal-" + m, +$("#vl").value); };
+  }
   function vocabTopic(v, tab) {
     app.innerHTML = `<a class="back-link" href="#/vocab">← All topics</a><div class="page-head"><h1>${esc(v.title)}</h1><span class="en">${esc(v.vi)}</span></div>
-      ${tabs("#/vocab/" + v.id, tab, [["list", "Word list"], ["flash", "Flashcards"], ["quiz", "Quiz"]])}<div id="pane"></div>`;
+      ${tabs("#/vocab/" + v.id, tab, [["list", "Word list"], ["flash", "Flashcards"], ["quiz", "Quiz"], ["context", "Điền từ 🔥"], ["type", "Gõ từ 🔥"]])}<div id="pane"></div>`;
     const pane = $("#pane");
     if (tab === "flash") return flashcards(pane, v);
+    if (tab === "context" || tab === "type") {
+      const pool = vocabApplied([v], tab); if (!pool.length) { pane.innerHTML = '<p class="muted">Chủ đề này chưa có câu phù hợp.</p>'; return; }
+      pane.innerHTML = `<p class="muted">${tab === "context" ? "Chọn từ hợp với câu. Các đáp án đều cùng chủ đề nên phải hiểu ngữ cảnh." : "Đọc nghĩa tiếng Việt và câu, gõ đúng từ còn thiếu (chia đúng dạng như trong câu, có gợi ý chữ cái đầu)."}</p><div id="vq"></div>`;
+      return quiz($("#vq"), pool, (tab === "context" ? "vctx-" : "vtype-") + v.id);
+    }
     if (tab === "quiz") {
       const pool = v.words.map((w) => {
         const others = shuffle(v.words.filter((x) => x !== w)).slice(0, 3);
@@ -906,6 +945,11 @@
     if ((m = k.match(/^gram-(.+)$/))) { const g = G.find((x) => x.id === m[1]); return g ? "Grammar: " + g.title : k; }
     if ((m = k.match(/^vocab-(.+)$/))) { const v = V.find((x) => x.id === m[1]); return v ? "Vocab: " + v.title : k; }
     if (k === "quick") return "Quick grammar test";
+    if (k === "quick-adv") return "Quick test ngữ pháp (ứng dụng)";
+    if (k === "quick-mix") return "Quick test ngữ pháp (trộn)";
+    if ((m = k.match(/^gramadv-(.+)$/))) { const g = G.find((x) => x.id === m[1]); return g ? "Ngữ pháp ứng dụng: " + g.title : k; }
+    if ((m = k.match(/^v(ctx|type)-(.+)$/))) { const v = V.find((x) => x.id === m[2]); return (m[1] === "ctx" ? "Điền từ: " : "Gõ từ: ") + (v ? v.title : m[2]); }
+    if ((m = k.match(/^vchal-(.+)$/))) return "Thử thách từ vựng (" + (m[1] === "type" ? "gõ từ" : "điền từ") + ")";
     return k;
   }
 
