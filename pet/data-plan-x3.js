@@ -1,5 +1,5 @@
 // Intensive plan (about 3x the normal plan): ~9 tasks a day, 3-4 hours.
-// Tasks without a link use the Cambridge books opened locally with sach-cambridge.html.
+// Tasks without a link use the 2020-format books opened locally with sach-pet-2020.html.
 window.PLAN_X3 = [
  {
   "w": "Tuần 1: Nền tảng + đo trình độ",
@@ -7,7 +7,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 1: Reading (bấm giờ 45')",
     "#/test/t1/reading",
-    "🎧 Sách PET 1 Test 1: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary Trainer Test 1: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Present simple & present continuous",
     "#/grammar/g1",
@@ -25,7 +25,7 @@ window.PLAN_X3 = [
     "#/skills/strategies"
    ],
    [
-    "📕 Sách PET 1 Test 2: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 1 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 1: Listening",
     "#/test/t1/listening",
@@ -45,9 +45,9 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 1 Test 3: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary Trainer Test 2: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 1 Test 3: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary Trainer Test 2: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Future forms",
     "#/grammar/g5",
@@ -67,7 +67,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 2: Reading (bấm giờ 45')",
     "#/test/t2/reading",
-    "🎧 Sách PET 1 Test 4: Listening (file sach-cambridge.html)",
+    "🎧 Exam Booster: Listening trong Unit 2 (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Modals: ability, obligation, advice",
     "#/grammar/g7",
@@ -85,7 +85,7 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 2 Test 1: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 3 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 2: Listening",
     "#/test/t2/listening",
@@ -105,9 +105,9 @@ window.PLAN_X3 = [
     "#/quick"
    ],
    [
-    "📕 Sách PET 2 Test 2: Reading (file sach-cambridge.html)",
+    "📕 Sách Exam Trainer Oxford Test 1: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 2 Test 2: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 1: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Relative clauses",
     "#/grammar/g11",
@@ -127,7 +127,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 3: Reading (bấm giờ 45')",
     "#/test/t3/reading",
-    "🎧 Sách PET 2 Test 3: Listening (file sach-cambridge.html)",
+    "🎧 Exam Booster: Listening trong Unit 4 (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Reported speech",
     "#/grammar/g13",
@@ -150,7 +150,7 @@ window.PLAN_X3 = [
   "w": "Tuần 2: Tăng tốc ngữ pháp, từ vựng",
   "days": [
    [
-    "📕 Sách PET 2 Test 4: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary Trainer Test 3: Reading (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 3: Listening",
     "#/test/t3/listening",
@@ -170,9 +170,9 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 3 Test 1: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 5 (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 3 Test 1: Listening (file sach-cambridge.html)",
+    "🎧 Exam Booster: Listening trong Unit 5 (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Phrasal verbs (B1)",
     "#/grammar/g17",
@@ -192,7 +192,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 4: Reading (bấm giờ 45')",
     "#/test/t4/reading",
-    "🎧 Sách PET 3 Test 2: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 2: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: -ed / -ing adjectives & adverbs",
     "#/grammar/g19",
@@ -210,7 +210,7 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 3 Test 3: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 6 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 4: Listening",
     "#/test/t4/listening",
@@ -230,9 +230,9 @@ window.PLAN_X3 = [
     "#/skills/strategies"
    ],
    [
-    "📕 Sách PET 3 Test 4: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary Trainer Test 4: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 3 Test 4: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary Trainer Test 4: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: have something done",
     "#/grammar/g23",
@@ -252,7 +252,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 5: Reading (bấm giờ 45')",
     "#/test/t5/reading",
-    "🎧 Sách PET 4 Test 1: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 3: Listening (file sach-pet-2020.html)",
     "",
     "📐 Ngữ pháp: Reflexive pronouns & each other",
     "#/grammar/g25",
@@ -270,7 +270,7 @@ window.PLAN_X3 = [
     "#/quick"
    ],
    [
-    "📕 Sách PET 4 Test 2: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 7 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 5: Listening",
     "#/test/t5/listening",
@@ -295,9 +295,9 @@ window.PLAN_X3 = [
   "w": "Tuần 3: Đề full + ôn vòng 2",
   "days": [
    [
-    "📕 Sách PET 4 Test 3: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary Trainer Test 5: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 4 Test 3: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary Trainer Test 5: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Present perfect vs past simple",
     "#/grammar/g3/quiz",
@@ -317,7 +317,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 6: Reading (bấm giờ 45')",
     "#/test/t6/reading",
-    "🎧 Sách PET 4 Test 4: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 4: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Future forms",
     "#/grammar/g5/quiz",
@@ -335,7 +335,7 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 5 Test 1: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 8 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 6: Listening",
     "#/test/t6/listening",
@@ -355,9 +355,9 @@ window.PLAN_X3 = [
     "#/quick"
    ],
    [
-    "📕 Sách PET 5 Test 2: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary Trainer Test 6: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 5 Test 2: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary Trainer Test 6: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Conditionals 0, 1, 2",
     "#/grammar/g9/quiz",
@@ -377,7 +377,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 7: Reading (bấm giờ 45')",
     "#/test/t7/reading",
-    "🎧 Sách PET 5 Test 3: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 5: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Relative clauses",
     "#/grammar/g11/quiz",
@@ -395,7 +395,7 @@ window.PLAN_X3 = [
     "#/skills/strategies"
    ],
    [
-    "📕 Sách PET 5 Test 4: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 9 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 7: Listening",
     "#/test/t7/listening",
@@ -415,9 +415,9 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 6 Test 1: Reading (file sach-cambridge.html)",
+    "📕 Sách Exam Trainer Oxford Test 6: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 6 Test 1: Listening (file sach-cambridge.html)",
+    "🎧 Sách Exam Trainer Oxford Test 6: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Prepositions",
     "#/grammar/g15/quiz",
@@ -442,7 +442,7 @@ window.PLAN_X3 = [
    [
     "📖 Full Test 8: Reading (bấm giờ 45')",
     "#/test/t8/reading",
-    "🎧 Sách PET 6 Test 2: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary 1 (Cambridge) Test 1: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Phrasal verbs (B1)",
     "#/grammar/g17/quiz",
@@ -460,7 +460,7 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 6 Test 3: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 10 (file sach-pet-2020.html)",
     "",
     "🎧 Full Test 8: Listening",
     "#/test/t8/listening",
@@ -480,9 +480,9 @@ window.PLAN_X3 = [
     "#/skills/strategies"
    ],
    [
-    "📕 Sách PET 6 Test 4: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary 1 (Cambridge) Test 2: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 6 Test 4: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary 1 (Cambridge) Test 2: Listening (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: Question tags & indirect questions",
     "#/grammar/g21/quiz",
@@ -502,7 +502,7 @@ window.PLAN_X3 = [
    [
     "📖 Đề mẫu chính thức Cambridge: Reading",
     "#/resources",
-    "🎧 Sách PET 7 Test 1: Listening (file sach-cambridge.html)",
+    "🎧 Exam Booster: Listening trong Unit 11 (file sach-pet-2020.html)",
     "",
     "📐 Làm lại quiz: have something done",
     "#/grammar/g23/quiz",
@@ -520,7 +520,7 @@ window.PLAN_X3 = [
     "#/quick"
    ],
    [
-    "📕 Sách PET 7 Test 2: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary 1 (Cambridge) Test 3: Reading (file sach-pet-2020.html)",
     "",
     "🎧 Đề mẫu chính thức Cambridge: Listening",
     "#/resources",
@@ -540,9 +540,9 @@ window.PLAN_X3 = [
     "#/notes"
    ],
    [
-    "📕 Sách PET 7 Test 3: Reading (file sach-cambridge.html)",
+    "📗 Exam Booster: Reading trong Unit 12 (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 7 Test 3: Listening (file sach-cambridge.html)",
+    "🎧 Exam Booster: Listening trong Unit 12 (file sach-pet-2020.html)",
     "",
     "📐 Quick test ngữ pháp 40 câu",
     "#/quick",
@@ -560,9 +560,9 @@ window.PLAN_X3 = [
     "#/skills/strategies"
    ],
    [
-    "📕 Sách PET 7 Test 4: Reading (file sach-cambridge.html)",
+    "📕 Sách B1 Preliminary 1 (Cambridge) Test 4: Reading (file sach-pet-2020.html)",
     "",
-    "🎧 Sách PET 7 Test 4: Listening (file sach-cambridge.html)",
+    "🎧 Sách B1 Preliminary 1 (Cambridge) Test 4: Listening (file sach-pet-2020.html)",
     "",
     "📐 Quick test ngữ pháp 40 câu",
     "#/quick",

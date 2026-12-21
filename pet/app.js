@@ -237,7 +237,7 @@
     app.innerHTML = `<div class="kicker">Plan</div><div class="page-head"><h1>30-day plan</h1><span class="en">lộ trình 30 ngày</span></div>
       <div class="tabs" id="mode"><button data-m="x3" class="${planX3() ? "active" : ""}">Tăng cường x3 · 3-4 tiếng/ngày</button><button data-m="x1" class="${planX3() ? "" : "active"}">Thường · 60-90 phút/ngày</button></div>
       <p class="muted">Bắt đầu từ ${esc(S.start)}. Mỗi ngày làm các mục rồi tick ✓. Ngày hôm nay được tô đậm. <a href="#" id="restart">Bắt đầu lại từ hôm nay</a></p>
-      ${planX3() ? `<div class="notice">Mỗi ngày gồm: 📖 Reading · 🎧 Listening · 📐 2 bài ngữ pháp · 🔤 2 chủ đề từ vựng · ✏️ Writing · 🗣 Speaking · 🔁 ôn lại. Mục 📕 không có link là test trong sách Cambridge PET 1-8 (format cũ), mở bằng file <b>sach-cambridge.html</b> trên máy. Mệt thì ưu tiên 📖 🎧 ✏️ 🗣 trước.</div>` : ""}
+      ${planX3() ? `<div class="notice">Mỗi ngày gồm: 📖 Reading · 🎧 Listening · 📐 2 bài ngữ pháp · 🔤 2 chủ đề từ vựng · ✏️ Writing · 🗣 Speaking · 🔁 ôn lại. Mục 📕 📗 không có link là test trong bộ sách format 2020 (B1 Preliminary 1, Trainer, Oxford Exam Trainer, Exam Booster), mở bằng file <b>sach-pet-2020.html</b> trong thư mục PET trên máy. Mệt thì ưu tiên 📖 🎧 ✏️ 🗣 trước.</div>` : ""}
       ${P.map((w, wi) => `<h2>${esc(w.w)}</h2><div class="plan">${w.days.map((d, di) => {
         const key = pre + wi + "-" + di, num = ++n;
         return `<div class="plan-day ${num - 1 === cur ? "now" : ""} ${S.plan[key] ? "done" : ""}">
