@@ -53,7 +53,12 @@
       const r = await fetch("https://api.languagetool.org/v2/check", { method: "POST", body, signal: ctrl.signal });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const d = await r.json();
-      return (d.matches || []).filter((m) => !/WHITESPACE|EN_QUOTES|DASH_RULE|COMMA_PARENTHESIS/.test(m.rule && m.rule.id || "")).slice(0, 25).map((m) => ({
+      return (d.matches || []).filter((m) => {
+        const id = m.rule && m.rule.id || "", w = text.substr(m.offset, m.length);
+        if (/WHITESPACE|EN_QUOTES|DASH_RULE|COMMA_PARENTHESIS|COMMA_COMPOUND_SENTENCE|PUNCTUATION_PARAGRAPH_END/.test(id)) return false;
+        if ((m.rule && m.rule.issueType) === "misspelling" && /^[A-ZÀ-Ỹ]/.test(w)) return false; // names of people and places
+        return true;
+      }).slice(0, 25).map((m) => ({
         wrong: text.substr(m.offset, m.length), fix: (m.replacements || []).slice(0, 3).map((x) => x.value), msg: m.message, ctx: m.context ? m.context.text : "", type: m.rule && m.rule.issueType || ""
       }));
     } finally { clearTimeout(tm); }
