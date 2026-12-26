@@ -9,10 +9,44 @@
   const KEY = "pet-b1-v1";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, wbak: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
   if (!S.start) S.start = today();
+  const TIMED = ["writing", "attempts", "drafts", "wdraft", "wbak", "notes", "autoFb"];
+  // Merge only time-stamped data from another copy (another tab), so a stale tab never wipes newer work.
+  function mergeTimed(r) {
+    if (!r || typeof r !== "object") return;
+    for (const f of TIMED) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) {
+      if (f === "wbak") { S.wbak[k] = mergeBak(S.wbak[k], v); continue; }
+      if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; } }
+    S.fbSeen = S.fbSeen || {}; for (const [k, v] of Object.entries(r.fbSeen || {})) if (v > (S.fbSeen[k] || 0)) S.fbSeen[k] = v;
+    for (const [k, v] of Object.entries(S.drafts)) if (S.attempts[k] && (S.attempts[k].t || 0) > (v.t || 0)) delete S.drafts[k];
+    S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
+    const seen = new Set(S.log.map((x) => x.k + x.t));
+    (r.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
+    S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-400);
+  }
+  function mergeBak(a, b) {
+    const all = [...(a || []), ...(b || [])], seen = new Set();
+    return all.filter((x) => x && x.text && !seen.has(x.t) && seen.add(x.t)).sort((x, y) => x.t - y.t).slice(-6);
+  }
+  function writeLocal() {
+    try { mergeTimed(load()); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  }
+  // Another tab saved: take its newer work so this tab does not overwrite it later.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    let r; try { r = JSON.parse(e.newValue); } catch (x) { return; }
+    mergeTimed(r);
+    if (r.known) S.known = r.known; if (r.plan) S.plan = r.plan;
+    for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
+    $$(".wbox").forEach((box) => { const ta = $(".wtext", box), d = (S.wdraft || {})[box.dataset.k];
+      if (!ta || !d || d.text === ta.value || (d.t || 0) <= (Number(ta.dataset.t) || 0)) return;
+      if (document.activeElement !== ta) { ta.value = d.text; ta.dataset.t = d.t; ta.dispatchEvent(new Event("refresh")); return; }
+      if (!$(".othertab", box)) { ta.insertAdjacentHTML("beforebegin", `<div class="notice resume othertab">⚠️ Bài này vừa được sửa ở <b>tab khác</b>. <button class="btn small">Tải bản mới nhất</button> rồi chỉ viết ở 1 tab thôi nhé.</div>`);
+        $(".othertab button", box).onclick = () => { const x = S.wdraft[box.dataset.k]; ta.value = x.text; ta.dataset.t = x.t; ta.dispatchEvent(new Event("refresh")); $(".othertab", box).remove(); }; } });
+  });
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    writeLocal();
     if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
   }
   function logResult(k, pct) { S.log.push({ k, pct, t: Date.now() }); S.log = S.log.slice(-400); }
@@ -25,14 +59,8 @@
     if (!r || typeof r !== "object") return;
     Object.assign(S.known, r.known || {}); Object.assign(S.plan, r.plan || {}); Object.assign(S.speak, r.speak || {});
     for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
-    for (const f of ["writing", "attempts", "drafts", "wdraft", "notes", "autoFb"]) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; }
-    S.fbSeen = S.fbSeen || {}; for (const [k, v] of Object.entries(r.fbSeen || {})) if (v > (S.fbSeen[k] || 0)) S.fbSeen[k] = v;
+    mergeTimed(r);
     for (const [k, v] of Object.entries(S.notes)) if (v.del && !v.text) delete S.notes[k];
-    for (const [k, v] of Object.entries(S.drafts)) if (S.attempts[k] && (S.attempts[k].t || 0) > (v.t || 0)) delete S.drafts[k];
-    S.days = [...new Set([...(S.days || []), ...(r.days || [])])].sort().slice(-400);
-    const seen = new Set(S.log.map((x) => x.k + x.t));
-    (r.log || []).forEach((x) => { if (!seen.has(x.k + x.t)) S.log.push(x); });
-    S.log.sort((a, b) => a.t - b.t); S.log = S.log.slice(-400);
     if (r.examDate) S.examDate = r.examDate;
     if (r.planMode) S.planMode = r.planMode;
     if (r.start && r.start < S.start) S.start = r.start;
@@ -438,7 +466,7 @@
     app.innerHTML = `<a class="back-link" href="#/tests">← All tests</a><div class="page-head"><h1>${esc(t.title)}</h1><span class="en">đề thi thử đủ 4 kỹ năng</span></div>
       <div class="grid">${Object.keys(SKILLS).map((s, i) => `<a class="card" href="#/test/${t.id}/${s}"><span class="num">0${i + 1}</span><h3>${SKILLS[s]}</h3><span class="sub">${SKILL_VI[s]}</span>
         <div class="small" style="margin-top:8px">${s === "reading" ? "Best: " + scoreTag(t.id + "-reading", 32) : s === "listening" ? "Best: " + scoreTag(t.id + "-listening", 25) : s === "writing" ? (S.writing[t.id + "-w1"] ? "✓ Submitted" : "Not done") : (S.speak[t.id] ? "✓ Practised" : "Not done")}</div>
-        ${S.drafts[t.id + "-" + s] ? '<div class="small goodtxt">▶ Đang làm dở, bấm để làm tiếp</div>' : ""}</a>`).join("")}</div>
+        ${S.drafts[t.id + "-" + s] && Object.keys(S.drafts[t.id + "-" + s].ans || {}).length ? '<div class="small goodtxt">▶ Đang làm dở, bấm để làm tiếp</div>' : ""}</a>`).join("")}</div>
       ${["reading", "listening"].some((s) => S.attempts[t.id + "-" + s]) ? `<h2>Xem lại bài đã nộp</h2><div class="row">${["reading", "listening"].filter((s) => S.attempts[t.id + "-" + s]).map((s) => { const a = S.attempts[t.id + "-" + s]; return `<a class="btn ghost" href="#/review/${t.id}/${s}/0">${SKILLS[s]}: ${a.got}/${a.total} · sai ${(a.wrong || []).length} câu</a>`; }).join("")}</div>` : ""}
       <p class="muted small" style="margin-top:18px">Thứ tự thi thật: Reading → Writing → Listening, Speaking thi riêng (có thể khác ngày).</p>`;
   }
@@ -542,12 +570,12 @@
     if (d && d.ans && Object.keys(d.ans).length) {
       restore(exam, d.ans); if (!part && d.left > 0) left = d.left;
       exam.insertAdjacentHTML("beforebegin", `<div class="notice resume">▶ <b>Đang làm tiếp</b> bài bạn làm dở lúc ${new Date(d.t).toLocaleString()} (${Object.keys(d.ans).length}/${items.length} câu${part ? "" : ", còn " + fmt(left)}). <a href="#" id="restart">Làm lại từ đầu</a></div>`);
-      $("#restart").onclick = (e) => { e.preventDefault(); if (confirm("Xoá bài đang làm dở và làm lại từ đầu?")) { delete S.drafts[key]; save(); flushExam = null; router(); } };
+      $("#restart").onclick = (e) => { e.preventDefault(); if (confirm("Xoá bài đang làm dở và làm lại từ đầu?")) { S.drafts[key] = { ans: {}, t: Date.now() }; save(); flushExam = null; router(); } };
     }
     const persist = (force) => {
       const ans = collect(exam); if (!Object.keys(ans).length && !S.drafts[key]) return;
       S.drafts[key] = { ans, left, t: Date.now() };
-      if (force || Date.now() - lastSave > 20000) { lastSave = Date.now(); save(); } else { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+      if (force || Date.now() - lastSave > 20000) { lastSave = Date.now(); save(); } else writeLocal();
     };
     const count = () => { const n = Object.keys(collect(exam)).length; $("#answered").textContent = `${n}/${items.length} answered · tự động lưu ✓`; };
     exam.addEventListener("change", () => { count(); persist(true); });
@@ -626,7 +654,7 @@
       <textarea class="wtext" id="gnote" placeholder="Từ mới, cấu trúc hay, lỗi hay mắc, mẹo làm bài…">${esc(g)}</textarea><div class="muted small" id="gsaved"></div>
       <h2>Ghi chú theo câu <small>${n} ghi chú</small></h2>${notesList(S.notes, true)}`;
     let tm = null; const ta = $("#gnote");
-    ta.oninput = () => { S.notes._general = { text: ta.value, t: Date.now() }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } clearTimeout(tm); tm = setTimeout(() => { save(); $("#gsaved").textContent = "Đã lưu ✓"; }, 1500); };
+    ta.oninput = () => { S.notes._general = { text: ta.value, t: Date.now() }; writeLocal(); clearTimeout(tm); tm = setTimeout(() => { save(); $("#gsaved").textContent = "Đã lưu ✓"; }, 1500); };
     $$("[data-jump-note]").forEach((a) => a.onclick = () => { jumpKey = a.dataset.jumpNote; });
   }
   function showReview(t, skill, part, items, rv) {
@@ -738,10 +766,13 @@
   function writeBox(k, title, promptHtml, model, checklist) {
     const w = S.writing[k], d = (S.wdraft || {})[k];
     const useDraft = d && d.text && (!w || d.t > w.t) && d.text !== (w && w.text);
+    const shown = useDraft ? d.text : w ? w.text : "";
+    const bak = ((S.wbak || {})[k] || []).filter((b) => wc(b.text) >= wc(shown) + 8 && !shown.includes(b.text.trim())).sort((a, b) => wc(b.text) - wc(a.text) || b.t - a.t)[0];
     return `<section class="part wbox" data-k="${k}"><h2>${title}</h2><div class="prompt-card">${promptHtml}</div>
       ${feedbackFor(k)}
       ${useDraft ? `<div class="notice resume">▶ <b>Đang viết tiếp</b> bản nháp tự lưu lúc ${new Date(d.t).toLocaleString()}. Nhớ bấm <b>Save & submit</b> khi xong.</div>` : ""}
-      <textarea class="wtext" placeholder="Write your answer here (about 100 words)…">${esc(useDraft ? d.text : w ? w.text : "")}</textarea>
+      ${bak ? `<div class="notice resume">⚠️ Có bản nháp dài hơn lúc ${new Date(bak.t).toLocaleString()} (${wc(bak.text)} từ). <button class="btn small" data-restore="${bak.t}">Khôi phục bản này</button><details class="small"><summary>Xem trước</summary><div class="student-text">${br(bak.text)}</div></details></div>` : ""}
+      <textarea class="wtext" data-t="${useDraft ? d.t : w ? w.t : 0}" placeholder="Write your answer here (about 100 words)…">${esc(shown)}</textarea>
       <div class="row"><span class="wcount muted small">0 words</span><span class="spacer"></span><button class="btn small ghost" data-model>Show model answer</button><button class="btn small" data-save>Save & submit</button></div>
       <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div>
       <div class="autofb-host">${S.autoFb && S.autoFb[k] && window.WritingFeedback ? window.WritingFeedback.render(S.autoFb[k]) : ""}</div>
@@ -754,10 +785,17 @@
       const ta = $(".wtext", box), cnt = $(".wcount", box);
       const upd = () => { const n = wc(ta.value); cnt.textContent = n + " words"; cnt.className = "wcount small " + (n >= 90 && n <= 130 ? "goodtxt" : n > 140 ? "lowtxt" : "muted"); };
       let tm = null;
-      ta.oninput = () => { upd(); S.wdraft = S.wdraft || {}; S.wdraft[box.dataset.k] = { text: ta.value, t: Date.now() };
-        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+      ta.oninput = () => { upd(); const k = box.dataset.k, now = Date.now(); S.wdraft = S.wdraft || {}; S.wdraft[k] = { text: ta.value, t: now }; ta.dataset.t = now;
+        if (wc(ta.value) >= 10) { S.wbak = S.wbak || {}; const list = S.wbak[k] = S.wbak[k] || [], last = list[list.length - 1];
+          if (last && now - last.t < 120000 && wc(ta.value) >= wc(last.text) - 3) { last.text = ta.value; last.t = now; } else if (!last || last.text !== ta.value) list.push({ text: ta.value, t: now });
+          S.wbak[k] = list.slice(-6); }
+        writeLocal();
         clearTimeout(tm); tm = setTimeout(save, 4000); };
+      ta.addEventListener("refresh", upd);
       upd();
+      const rb = $("[data-restore]", box); if (rb) rb.onclick = () => { const b = (S.wbak[box.dataset.k] || []).find((x) => String(x.t) === rb.dataset.restore);
+        if (!b) return; if (ta.value.trim() && !confirm("Thay chữ đang có trong ô bằng bản nháp " + wc(b.text) + " từ?")) return;
+        ta.value = b.text; ta.oninput(); rb.closest(".notice").remove(); ta.focus(); };
       $("[data-model]", box).onclick = (e) => { const m = $(".model", box); m.hidden = !m.hidden; e.target.textContent = m.hidden ? "Show model answer (bài mẫu)" : "Hide model answer"; };
       $("[data-save]", box).onclick = () => {
         if (wc(ta.value) < 20) { alertBox("Viết thêm chút nữa rồi hãy lưu nhé (khoảng 100 từ)."); return; }
@@ -1067,6 +1105,9 @@
             <div><h3>Ghi chú của học sinh</h3>${(st.notes || {})._general && st.notes._general.text ? `<div class="note-item"><b>Ghi chú chung</b><div>${br(st.notes._general.text)}</div></div>` : ""}${notesList(st.notes, false)}</div>
             <div><h3>Recent activity</h3>${(st.log || []).slice(-14).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted small">No activity yet.</p>'}</div>
           </div>
+          ${(() => { const wd = Object.entries(st.wdraft || {}).filter(([k, d]) => d.text && wc(d.text) >= 5 && (!wr[k] || d.t > wr[k].t));
+            const bk = Object.entries(st.wbak || {}).map(([k, l]) => [k, (l || []).slice().sort((a, b) => wc(b.text) - wc(a.text))[0]]).filter(([k, b]) => b && (!wr[k] || b.t > wr[k].t) && !wd.some(([k2, d]) => k2 === k && d.text === b.text) && (!(st.wdraft || {})[k] || wc(b.text) > wc(st.wdraft[k].text) + 8));
+            return wd.length || bk.length ? `<h3>✍️ Writing đang viết (chưa nộp)</h3>${wd.map(([k, d]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · nháp ${wc(d.text)} từ · ${new Date(d.t).toLocaleString()}</summary><div class="student-text">${br(d.text)}</div></details>`).join("")}${bk.map(([k, b]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · bản lưu dự phòng ${wc(b.text)} từ · ${new Date(b.t).toLocaleString()}</summary><div class="student-text">${br(b.text)}</div></details>`).join("")}` : ""; })()}
           <h3>Writing submissions (${Object.keys(wr).length})${needsReview(wr, x.feedback).length ? ` · <span class="newtag">${needsReview(wr, x.feedback).length} chưa nhận xét</span>` : ""}</h3>
           ${Object.entries(wr).sort((a, b) => b[1].t - a[1].t).map(([k, w]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · ${w.words} words · ${new Date(w.t).toLocaleString()} ${needsReview({ [k]: w }, x.feedback).length ? '· <span class="newtag">CHƯA NHẬN XÉT</span>' : "· 💬 feedback sent"}</summary>
             <details class="muted small"><summary>Task</summary><p>${br(writingPrompt(k))}</p></details>
@@ -1089,7 +1130,7 @@
     onFeedback: () => { updateBell(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (!r || r === "inbox") router(); },
     onLogin: () => { if (isAdmin()) refreshPending(); },
     getState: () => S,
-    applyRemote: (remote) => { merge(remote); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } },
+    applyRemote: (remote) => { merge(remote); writeLocal(); },
     rerender: () => { updateAccountNav(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", "", "test", "skills", "writing"].includes(r)) router(); },
   };
   updateAccountNav();
@@ -1104,7 +1145,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Good morning. You will hear a woman talking about a summer art camp.");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } save(); dlg.close && dlg.close(); router(); }
   };
 
   save();
