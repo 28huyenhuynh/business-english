@@ -598,3 +598,8 @@ window.PLAN_X3 = [
   ]
  }
 ];
+// Daily listening dictation (10 sentences), harder as the weeks go on.
+(function () {
+  const lv = ["Dễ", "Vừa", "Khó", "Chép cả câu"];
+  (window.PLAN_X3 || []).forEach((w, wi) => w.days.forEach((d) => d.push("🎧 Nghe & điền từ: 10 câu, mức " + lv[Math.min(wi, 3)], "#/dictation")));
+})();

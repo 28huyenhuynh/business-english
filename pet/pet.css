@@ -143,3 +143,12 @@ details.sample p{margin:6px 0}
 .fbtable{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0;background:var(--white)}
 .fbtable th,.fbtable td{border:1px solid var(--line-soft);padding:5px 7px;text-align:left;vertical-align:top}
 .aiblock{background:#fff;border:1px solid #9ec5a8;padding:10px 12px;margin-bottom:10px}
+/* listening dictation */
+.dcard{background:var(--card,#fff);border:1px solid var(--line,#ddd);padding:18px;margin-top:12px}
+.dsent{font-size:18px;line-height:2.1}
+.din{font-size:16px;padding:2px 6px;margin:0 2px;border:0;border-bottom:2px solid var(--red);background:transparent;min-width:3em}
+.din.ok{border-color:#1a7f37;color:#1a7f37;font-weight:600}
+.din.bad{border-color:#c0392b;color:#c0392b;text-decoration:line-through}
+.dfull{width:100%;font-size:16px}
+.tag{display:inline-block;padding:2px 8px;margin:2px;background:#fff4c2;border:1px solid #e8d48a;font-size:13px}
+.gapin.din{width:auto}

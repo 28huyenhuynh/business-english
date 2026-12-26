@@ -9,9 +9,10 @@
   const KEY = "pet-b1-v1";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, wbak: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  const fresh = () => ({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, wbak: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: today(), voice: "", rate: 0.9, owner: "" });
+  let S = Object.assign(fresh(), load());
   if (!S.start) S.start = today();
-  const TIMED = ["writing", "attempts", "drafts", "wdraft", "wbak", "notes", "autoFb"];
+  const TIMED = ["writing", "attempts", "drafts", "wdraft", "wbak", "notes", "autoFb", "dictMiss"];
   // Merge only time-stamped data from another copy (another tab), so a stale tab never wipes newer work.
   function mergeTimed(r) {
     if (!r || typeof r !== "object") return;
@@ -39,12 +40,16 @@
     mergeTimed(r);
     if (r.known) S.known = r.known; if (r.plan) S.plan = r.plan;
     for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
+    syncBoxes();
+  });
+  // Show newer draft text (from another tab or device) in open writing boxes.
+  function syncBoxes() {
     $$(".wbox").forEach((box) => { const ta = $(".wtext", box), d = (S.wdraft || {})[box.dataset.k];
       if (!ta || !d || d.text === ta.value || (d.t || 0) <= (Number(ta.dataset.t) || 0)) return;
       if (document.activeElement !== ta) { ta.value = d.text; ta.dataset.t = d.t; ta.dispatchEvent(new Event("refresh")); return; }
-      if (!$(".othertab", box)) { ta.insertAdjacentHTML("beforebegin", `<div class="notice resume othertab">⚠️ Bài này vừa được sửa ở <b>tab khác</b>. <button class="btn small">Tải bản mới nhất</button> rồi chỉ viết ở 1 tab thôi nhé.</div>`);
+      if (!$(".othertab", box)) { ta.insertAdjacentHTML("beforebegin", `<div class="notice resume othertab">⚠️ Bài này vừa được sửa ở <b>tab hoặc máy khác</b>. <button class="btn small">Tải bản mới nhất</button> rồi chỉ viết ở 1 tab thôi nhé.</div>`);
         $(".othertab button", box).onclick = () => { const x = S.wdraft[box.dataset.k]; ta.value = x.text; ta.dataset.t = x.t; ta.dispatchEvent(new Event("refresh")); $(".othertab", box).remove(); }; } });
-  });
+  }
   function save() {
     writeLocal();
     if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
@@ -183,6 +188,8 @@
     tick(); timerInt = setInterval(tick, 1000);
   }
 
+  // phones often close a tab without "beforeunload": save the exam when the page is hidden
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && flushExam) { try { flushExam(); } catch (e) { /* ignore */ } } });
   /* ---------- router ---------- */
   function setActive(route) { $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === route)); }
   function router() {
@@ -195,6 +202,7 @@
     if (r === "plan") { setActive("plan"); return planPage(); }
     if (r === "grammar") { setActive("grammar"); const g = G.find((x) => x.id === a); return g ? grammarTopic(g, b || "notes") : grammarList(); }
     if (r === "quick") { setActive("grammar"); return quickPage(); }
+    if (r === "dictation") { setActive("tests"); return dictPage(); }
     if (r === "vocab-challenge") { setActive("vocab"); return vocabChallenge(); }
     if (r === "vocab") { setActive("vocab"); const v = V.find((x) => x.id === a); return v ? vocabTopic(v, b || "list") : vocabList(); }
     if (r === "tests") { setActive("tests"); return testsPage(); }
@@ -253,6 +261,7 @@
         <a class="card" href="#/vocab"><span class="num">03</span><h3>Vocabulary</h3><span class="sub">${V.reduce((n, v) => n + v.words.length, 0)} words</span><div class="muted small">12 B1 topics with flashcards, audio and quizzes.</div></a>
         <a class="card" href="#/skills/writing"><span class="num">04</span><h3>Writing & Speaking tips</h3><span class="sub">templates</span><div class="muted small">How each part is marked, useful phrases, model answers.</div></a>
         <a class="card" href="#/notes"><span class="num">📝</span><h3>Sổ ghi chú</h3><span class="sub">${Object.values(S.notes).filter((x) => x.text).length} notes</span><div class="muted small">Ghi chú lỗi sai ở từng câu và ghi chú chung để ôn trước ngày thi.</div></a>
+        <a class="card" href="#/dictation"><span class="num">🎧</span><h3>Nghe & điền từ</h3><span class="sub">dictation</span><div class="muted small">Nghe từng câu rồi gõ từ còn thiếu, có nghe chậm và ôn câu sai.</div></a>
         <a class="card" href="#/quick"><span class="num">05</span><h3>Quick test</h3><span class="sub">10-40 questions</span><div class="muted small">Mixed grammar questions from all topics.</div></a>
         <a class="card" href="#/skills/resources"><span class="num">06</span><h3>Official tests</h3><span class="sub">Cambridge</span><div class="muted small">Free official sample papers to do in week 3-4.</div></a>
       </div>`;
@@ -451,6 +460,7 @@
     app.innerHTML = `<div class="kicker">Mock tests</div><div class="page-head"><h1>Practice tests</h1><span class="en">đề thi thử</span></div>
       <p class="muted">${T.length} đề viết theo đúng format B1 Preliminary từ 2020. Làm full đề có bấm giờ, hoặc luyện từng Part. Sau đó làm thêm đề mẫu chính thức ở mục <a href="#/skills/resources">Official tests</a>.</p>
       <div class="notice">Mục tiêu đạt B1 (ước lượng): Reading từ <b>23/32</b>, Listening từ <b>18/25</b>. Writing và Speaking tự đánh giá theo tiêu chí, hoặc gửi bài cho giáo viên chấm.</div>
+      <div class="notice resume">🎧 <b>Mới: Nghe & điền từ.</b> Nghe từng câu trong bài nghe của 8 đề rồi gõ từ còn thiếu. <a class="btn small" href="#/dictation">Luyện ngay →</a></div>
       ${draftList()}
       <div class="grid">${T.map((t, i) => `<a class="card" href="#/test/${t.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t.title)}</h3><span class="sub">4 skills</span>
         <div class="small" style="margin-top:8px">Reading ${scoreTag(t.id + "-reading", 32)} · Listening ${scoreTag(t.id + "-listening", 25)}</div>
@@ -774,11 +784,18 @@
       ${bak ? `<div class="notice resume">⚠️ Có bản nháp dài hơn lúc ${new Date(bak.t).toLocaleString()} (${wc(bak.text)} từ). <button class="btn small" data-restore="${bak.t}">Khôi phục bản này</button><details class="small"><summary>Xem trước</summary><div class="student-text">${br(bak.text)}</div></details></div>` : ""}
       <textarea class="wtext" data-t="${useDraft ? d.t : w ? w.t : 0}" placeholder="Write your answer here (about 100 words)…">${esc(shown)}</textarea>
       <div class="row"><span class="wcount muted small">0 words</span><span class="spacer"></span><button class="btn small ghost" data-model>Show model answer</button><button class="btn small" data-save>Save & submit</button></div>
-      <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div>
+      <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div><div class="syncstate small muted"></div>
       <div class="autofb-host">${S.autoFb && S.autoFb[k] && window.WritingFeedback ? window.WritingFeedback.render(S.autoFb[k]) : ""}</div>
       ${window.WritingFeedback ? `<div class="row"><button class="btn small ghost" data-fbrun>🤖 ${S.autoFb && S.autoFb[k] ? "Nhận xét lại" : "Nhận xét tự động (không nộp)"}</button></div>` : ""}
       <div class="check"><b>Self-check</b>${checklist.map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
       <div class="model" hidden><b>Model answer</b><p>${br(model)}</p><p class="muted small">Bài mẫu chỉ để tham khảo cách triển khai ý. Đừng học thuộc nguyên văn.</p></div></section>`;
+  }
+  function paintSync(el) {
+    if (!el) return; const C = window.Cloud;
+    if (!C || !C.user) { el.textContent = "💾 Bản nháp tự lưu trên máy này. Đăng nhập để lưu lên tài khoản."; el.className = "syncstate small muted"; return; }
+    if (C.pending) { el.textContent = "⏳ Đang lưu lên tài khoản…"; el.className = "syncstate small muted"; return; }
+    if (C.lastErr) { el.textContent = "⚠️ Chưa lưu lên tài khoản được (" + C.lastErr + "). Bài vẫn được giữ trên máy này, đừng xoá dữ liệu trình duyệt."; el.className = "syncstate small lowtxt"; return; }
+    el.textContent = C.lastOk ? "✓ Đã lưu lên tài khoản lúc " + new Date(C.lastOk).toLocaleTimeString() : "💾 Đã lưu trên máy."; el.className = "syncstate small goodtxt";
   }
   function bindWriting(root) {
     $$(".wbox", root).forEach((box) => {
@@ -792,6 +809,7 @@
         writeLocal();
         clearTimeout(tm); tm = setTimeout(save, 4000); };
       ta.addEventListener("refresh", upd);
+      paintSync($(".syncstate", box));
       upd();
       const rb = $("[data-restore]", box); if (rb) rb.onclick = () => { const b = (S.wbak[box.dataset.k] || []).find((x) => String(x.t) === rb.dataset.restore);
         if (!b) return; if (ta.value.trim() && !confirm("Thay chữ đang có trong ô bằng bản nháp " + wc(b.text) + " từ?")) return;
@@ -998,6 +1016,125 @@
       <h2>Grammar</h2>${G.map((g) => `<div class="arow"><span>${esc(g.title)}</span><b class="${S.best["gram-" + g.id] >= 80 ? "good" : S.best["gram-" + g.id] < 50 ? "low" : ""}">${S.best["gram-" + g.id] != null ? S.best["gram-" + g.id] + "%" : "-"}</b></div>`).join("")}
       <h2>Recent activity</h2>${S.log.slice(-15).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted">Nothing yet.</p>'}`;
   }
+  /* ---------- listening dictation: nghe rồi điền từ ---------- */
+  const STOP = new Set("the a an and or but so to of in on at for with from by about as is are was were be been being am do does did have has had i you he she it we they me him her us them my your his its our their this that these those there here what which who when where why how not no yes very really just also too then than if because will would can could should shall may might must let's i'm i've i'll i'd you're it's that's don't didn't doesn't isn't wasn't can't won't okay oh well".split(" "));
+  let DICT = null;
+  function dictBank() {
+    if (DICT) return DICT;
+    DICT = [];
+    T.forEach((t) => {
+      const Lz = t.listening || {}; let n = 0;
+      const add = (line, part) => {
+        const text = String(line).replace(/^[A-Z][A-Za-z]{0,6}:\s*/, "");
+        text.split(/(?<=[.!?])\s+/).forEach((sen) => {
+          const w = (sen.match(/[A-Za-z0-9'’-]+/g) || []).length;
+          if (w >= 6 && w <= 26) DICT.push({ id: t.id + "-" + part + "-" + (n++), test: t.id, part, text: sen.trim() });
+        });
+      };
+      (Lz.p1 || []).forEach((q) => q.s.forEach((x) => add(x, 1)));
+      (Lz.p2 || []).forEach((q) => q.s.forEach((x) => add(x, 2)));
+      ((Lz.p3 || {}).s || []).forEach((x) => add(x, 3));
+      ((Lz.p4 || {}).s || []).forEach((x) => add(x, 4));
+    });
+    return DICT;
+  }
+  const dnorm = (s) => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9']/g, "");
+  const NUMW = { "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "12": "twelve", "15": "fifteen", "20": "twenty", "30": "thirty", "40": "forty", "50": "fifty", "100": "hundred" };
+  function dsame(a, b) { a = dnorm(a); b = dnorm(b); return a === b || NUMW[a] === b || NUMW[b] === a; }
+  function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+  // choose which words to hide: content words, numbers and names first
+  function dictMake(item, level) {
+    const toks = item.text.split(/(\s+)/);
+    const cand = [];
+    toks.forEach((tk, i) => { const core = tk.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, ""); const low = core.toLowerCase();
+      if (!core || STOP.has(low) || core.length < 3) return;
+      const score = (/\d/.test(core) ? 3 : 0) + (core.length >= 6 ? 2 : 1) + (/^[A-Z]/.test(core) && i > 0 ? 1 : 0) + Math.random();
+      cand.push({ i, core, score }); });
+    if (level === "full") return { toks, gaps: toks.map((tk, i) => ({ i, core: tk.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, "") })).filter((g) => g.core) };
+    const n = level === "easy" ? 1 : level === "mid" ? Math.min(3, Math.max(2, Math.round(cand.length / 3))) : Math.min(6, Math.max(4, Math.round(cand.length / 2)));
+    const gaps = cand.sort((a, b) => b.score - a.score).slice(0, n).sort((a, b) => a.i - b.i);
+    return { toks, gaps };
+  }
+  function dictPage() {
+    const lv = S.dictLevel || "mid", src = S.dictSrc || "all";
+    const miss = Object.keys(S.dictMiss || {}).filter((k) => !S.dictMiss[k].ok);
+    app.innerHTML = `<a class="back-link" href="#/tests">← Tests</a><div class="page-head"><h1>Nghe & điền từ</h1><span class="en">listening dictation</span></div>
+      <p class="lead">Nghe từng câu trong bài nghe của 8 đề rồi gõ từ còn thiếu. Luyện nghe chính tả, số, tên riêng như Listening Part 3.</p>
+      <div class="row wrap" style="gap:12px;margin:10px 0">
+        <label class="field" style="margin:0">Mức độ <select id="dlv"><option value="easy">Dễ: 1 từ/câu</option><option value="mid">Vừa: 2-3 từ/câu</option><option value="hard">Khó: 4-6 từ/câu</option><option value="full">Chép cả câu</option></select></label>
+        <label class="field" style="margin:0">Nguồn <select id="dsrc"><option value="all">Tất cả 8 đề</option>${T.map((t) => `<option value="${t.id}">${esc(t.title)}</option>`).join("")}<option value="miss">Ôn câu sai (${miss.length})</option></select></label>
+        <label class="field" style="margin:0">Số câu <select id="dlen"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+        <button class="btn" id="dgo">Bắt đầu</button></div>
+      <p class="muted small">Mẹo: nghe 1 lần lấy ý, lần 2 gõ, lần 3 kiểm tra. Bấm <b>🐢</b> để nghe chậm. Phím tắt: <b>Ctrl + Space</b> nghe lại, <b>Enter</b> kiểm tra / câu tiếp.</p>
+      <div id="dpane"></div>`;
+    $("#dlv").value = lv; $("#dsrc").value = src === "miss" && !miss.length ? "all" : src;
+    $("#dgo").onclick = () => { S.dictLevel = $("#dlv").value; S.dictSrc = $("#dsrc").value; save();
+      let pool = dictBank(); if (S.dictSrc === "miss") pool = pool.filter((x) => miss.includes(x.id)); else if (S.dictSrc !== "all") pool = pool.filter((x) => x.test === S.dictSrc);
+      if (!pool.length) { $("#dpane").innerHTML = '<p class="muted">Chưa có câu nào ở mục này.</p>'; return; }
+      dictRun($("#dpane"), shuffle(pool).slice(0, +$("#dlen").value), S.dictLevel); };
+  }
+  function dictRun(pane, items, level) {
+    let i = 0, right = 0, total = 0, done = false, plays = 0;
+    const draw = () => {
+      if (i >= items.length) return finish();
+      const it = items[i], m = dictMake(it, level); done = false; plays = 0;
+      const gi = new Set(m.gaps.map((g) => g.i));
+      const body = level === "full" ? `<textarea class="wtext dfull" rows="3" placeholder="Gõ lại cả câu bạn nghe được…" autocapitalize="off" spellcheck="false"></textarea>`
+        : `<div class="dsent">${m.toks.map((tk, k) => { if (!gi.has(k)) return esc(tk); const core = m.gaps.find((g) => g.i === k).core, pre = tk.slice(0, tk.indexOf(core)), post = tk.slice(tk.indexOf(core) + core.length);
+            return `${esc(pre)}<input class="gapin din" data-i="${k}" size="${Math.max(4, core.length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(post)}`; }).join("")}</div>`;
+      pane.innerHTML = `<div class="dcard"><div class="row"><b>Câu ${i + 1}/${items.length}</b><span class="spacer"></span><span class="muted small">${esc((testById(it.test) || {}).title || "")} · Listening Part ${it.part}</span></div>
+        <div class="row" style="gap:8px;margin:10px 0"><button class="btn" id="dplay">▶ Nghe</button><button class="btn ghost" id="dslow" title="Nghe chậm">🐢 Chậm</button><span class="muted small" id="dplays"></span></div>
+        ${body}<div class="dfb small"></div>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="dcheck">Kiểm tra</button><button class="btn ghost" id="dshow">Hiện đáp án</button><span class="spacer"></span><span class="muted small dscore">Đúng ${right}/${total} từ</span></div></div>`;
+      const play = (slow) => { plays++; $("#dplays").textContent = "Đã nghe " + plays + " lần"; say(it.text, slow ? 0.65 : (S.rate || 0.9)); const f = $(".din, .dfull", pane); if (f) f.focus(); };
+      $("#dplay").onclick = () => play(false); $("#dslow").onclick = () => play(true);
+      setTimeout(() => play(false), 300);
+      const check = (reveal) => {
+        if (done) { i++; return draw(); }
+        done = true; let ok = 0, n = 0; const wrongs = [];
+        if (level === "full") {
+          const want = m.gaps.map((g) => g.core), got = ($(".dfull", pane).value.match(/[A-Za-z0-9'’-]+/g) || []);
+          // align word by word (simple LCS)
+          const A = want.map(dnorm), B = got.map(dnorm), L2 = Array.from({ length: A.length + 1 }, () => Array(B.length + 1).fill(0));
+          for (let x = A.length - 1; x >= 0; x--) for (let y = B.length - 1; y >= 0; y--) L2[x][y] = A[x] === B[y] || dsame(A[x], B[y]) ? L2[x + 1][y + 1] + 1 : Math.max(L2[x + 1][y], L2[x][y + 1]);
+          const hit = new Set(); let x = 0, y = 0; while (x < A.length && y < B.length) { if (A[x] === B[y] || dsame(A[x], B[y])) { hit.add(x); x++; y++; } else if (L2[x + 1][y] >= L2[x][y + 1]) x++; else y++; }
+          n = want.length; ok = hit.size;
+          $(".dfb", pane).innerHTML = `<div class="dsent">${want.map((w, k) => hit.has(k) ? `<span class="goodtxt">${esc(w)}</span>` : `<b class="lowtxt"><u>${esc(w)}</u></b>`).join(" ")}</div><div class="muted">${ok}/${n} từ đúng. Từ gạch chân là chỗ bạn nghe sót hoặc viết sai.</div>`;
+          want.forEach((w, k) => { if (!hit.has(k)) wrongs.push(w); });
+        } else {
+          $$(".din", pane).forEach((inp) => { const g = m.gaps.find((z) => z.i === +inp.dataset.i); n++;
+            const v = inp.value.trim(); if (reveal) inp.value = g.core;
+            if (!reveal && dsame(v, g.core)) { ok++; inp.classList.add("ok"); }
+            else { inp.classList.add("bad"); wrongs.push(g.core);
+              const near = v && lev(dnorm(v), dnorm(g.core)) <= (g.core.length >= 6 ? 2 : 1);
+              inp.insertAdjacentHTML("afterend", ` <span class="lowtxt small">→ <b>${esc(g.core)}</b>${near ? " (gần đúng, sai chính tả)" : ""}</span>`); }
+            inp.disabled = true; });
+          $(".dfb", pane).innerHTML = `<div class="muted" style="margin-top:8px">Câu đầy đủ: ${esc(it.text)}</div>`;
+        }
+        right += ok; total += n; $(".dscore", pane).textContent = "Đúng " + right + "/" + total + " từ";
+        S.dictMiss = S.dictMiss || {}; S.dictMiss[it.id] = { ok: ok === n, t: Date.now(), w: wrongs.slice(0, 6) };
+        writeLocal();
+        $("#dcheck").textContent = i + 1 < items.length ? "Câu tiếp →" : "Xem kết quả"; $("#dshow").disabled = true; $("#dcheck").focus();
+      };
+      $("#dcheck").onclick = () => check(false); $("#dshow").onclick = () => check(true);
+      pane.onkeydown = (e) => {
+        if (e.key === " " && e.ctrlKey) { e.preventDefault(); play(false); }
+        else if (e.key === "Enter" && !(e.target.classList.contains("dfull") && e.shiftKey)) { e.preventDefault(); check(false); }
+      };
+    };
+    const finish = () => {
+      stopAudio();
+      const pct = total ? setScore("dict-" + level, right, total) : 0;
+      const words = Object.values(S.dictMiss || {}).filter((x) => !x.ok && x.t > Date.now() - 3600e3).flatMap((x) => x.w || []);
+      pane.innerHTML = `<div class="result"><h2>${right}/${total} từ đúng · ${pct}%</h2>
+        <p>${pct >= 85 ? "Rất tốt! Thử mức khó hơn nhé." : pct >= 60 ? "Khá ổn. Nghe lại câu sai ở mục <b>Ôn câu sai</b>." : "Cố lên! Hãy dùng nút 🐢 nghe chậm và chọn mức Dễ trước."}</p>
+        ${words.length ? `<p class="small">Từ hay nghe sót: ${[...new Set(words)].slice(0, 20).map((w) => `<span class="tag">${esc(w)}</span>`).join(" ")}</p>` : ""}
+        <div class="row"><button class="btn" id="dagain">Làm lượt mới</button><a class="btn ghost" href="#/tests">Về Tests</a></div></div>`;
+      $("#dagain").onclick = () => dictPage();
+    };
+    draw();
+  }
   function labelFor(k) {
     let m;
     if ((m = k.match(/^(t\d)-(reading|listening)$/))) return `${(testById(m[1]) || {}).title || m[1]}: ${SKILLS[m[2]]}`;
@@ -1005,6 +1142,7 @@
     if ((m = k.match(/^gram-(.+)$/))) { const g = G.find((x) => x.id === m[1]); return g ? "Grammar: " + g.title : k; }
     if ((m = k.match(/^vocab-(.+)$/))) { const v = V.find((x) => x.id === m[1]); return v ? "Vocab: " + v.title : k; }
     if (k === "quick") return "Quick grammar test";
+    if ((m = k.match(/^dict-(.+)$/))) return "Nghe & điền từ (" + ({ easy: "dễ", mid: "vừa", hard: "khó", full: "chép cả câu" }[m[1]] || m[1]) + ")";
     if (k === "quick-adv") return "Quick test ngữ pháp (ứng dụng)";
     if (k === "quick-mix") return "Quick test ngữ pháp (trộn)";
     if ((m = k.match(/^gramadv-(.+)$/))) { const g = G.find((x) => x.id === m[1]); return g ? "Ngữ pháp ứng dụng: " + g.title : k; }
@@ -1131,7 +1269,17 @@
     onLogin: () => { if (isAdmin()) refreshPending(); },
     getState: () => S,
     applyRemote: (remote) => { merge(remote); writeLocal(); },
-    rerender: () => { updateAccountNav(); const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", "", "test", "skills", "writing"].includes(r)) router(); },
+    // Before each cloud save: keep newer work saved from other devices.
+    mergeCloud: (remote) => { mergeTimed(remote); for (const [k, v] of Object.entries((remote || {}).best || {})) if (v > (S.best[k] || 0)) { S.best[k] = v; if (remote.raw && remote.raw[k]) S.raw[k] = remote.raw[k]; } writeLocal(); syncBoxes(); },
+    owner: () => S.owner || "",
+    setOwner: (uid) => { S.owner = uid; writeLocal(); },
+    // Another account logs in on this device: keep the old data aside, start clean for the new account.
+    switchAccount: (uid) => {
+      try { localStorage.setItem(KEY + "-backup-" + (S.owner || "guest"), JSON.stringify(S)); } catch (e) { /* ignore */ }
+      S = fresh(); S.owner = uid; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    },
+    onSync: () => { $$(".syncstate").forEach(paintSync); },
+    rerender: () => { updateAccountNav(); const ae = document.activeElement; if (ae && ae.closest && ae.closest(".wbox")) { syncBoxes(); return; } const r = location.hash.replace(/^#\/?/, "").split("/")[0]; if (["account", "admin", "", "test", "skills", "writing"].includes(r)) router(); },
   };
   updateAccountNav();
 
@@ -1145,7 +1293,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Good morning. You will hear a woman talking about a summer art camp.");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, examDate: S.examDate, start: today(), voice: S.voice, rate: S.rate }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Xoá toàn bộ tiến độ trên máy này? (Nếu đang đăng nhập, dữ liệu trên tài khoản vẫn còn và sẽ tự tải lại.)")) { const keep = { examDate: S.examDate, voice: S.voice, rate: S.rate, owner: S.owner }; S = Object.assign(fresh(), keep); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } save(); dlg.close && dlg.close(); router(); }
   };
 
   save();
