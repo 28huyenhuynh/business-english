@@ -14,3 +14,7 @@ window.FIREBASE_CONFIG = {
 
 // Emails that can open the teacher dashboard.
 window.ADMIN_EMAILS = ["hnh2806@gmail.com"];
+
+// Optional AI marking for Writing: deploy ai-worker.js (Cloudflare Worker) and paste its URL here,
+// for example "https://pet-writing.yourname.workers.dev". Leave "" to use only the free automatic checks.
+window.AI_FEEDBACK_URL = "";

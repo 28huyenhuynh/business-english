@@ -9,7 +9,7 @@
   const KEY = "pet-b1-v1";
   const today = () => new Date().toISOString().slice(0, 10);
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, fbSeen: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
+  let S = Object.assign({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: "", voice: "", rate: 0.9 }, load());
   if (!S.start) S.start = today();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -25,7 +25,7 @@
     if (!r || typeof r !== "object") return;
     Object.assign(S.known, r.known || {}); Object.assign(S.plan, r.plan || {}); Object.assign(S.speak, r.speak || {});
     for (const [k, v] of Object.entries(r.best || {})) if (v >= (S.best[k] || 0)) { S.best[k] = v; if (r.raw && r.raw[k]) S.raw[k] = r.raw[k]; }
-    for (const f of ["writing", "attempts", "drafts", "wdraft", "notes"]) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; }
+    for (const f of ["writing", "attempts", "drafts", "wdraft", "notes", "autoFb"]) { S[f] = S[f] || {}; for (const [k, v] of Object.entries(r[f] || {})) if (!S[f][k] || (v.t || 0) > (S[f][k].t || 0)) S[f][k] = v; }
     S.fbSeen = S.fbSeen || {}; for (const [k, v] of Object.entries(r.fbSeen || {})) if (v > (S.fbSeen[k] || 0)) S.fbSeen[k] = v;
     for (const [k, v] of Object.entries(S.notes)) if (v.del && !v.text) delete S.notes[k];
     for (const [k, v] of Object.entries(S.drafts)) if (S.attempts[k] && (S.attempts[k].t || 0) > (v.t || 0)) delete S.drafts[k];
@@ -744,6 +744,8 @@
       <textarea class="wtext" placeholder="Write your answer here (about 100 words)…">${esc(useDraft ? d.text : w ? w.text : "")}</textarea>
       <div class="row"><span class="wcount muted small">0 words</span><span class="spacer"></span><button class="btn small ghost" data-model>Show model answer</button><button class="btn small" data-save>Save & submit</button></div>
       <div class="saved muted small">${w ? "Last saved: " + new Date(w.t).toLocaleString() : ""}</div>
+      <div class="autofb-host">${S.autoFb && S.autoFb[k] && window.WritingFeedback ? window.WritingFeedback.render(S.autoFb[k]) : ""}</div>
+      ${window.WritingFeedback ? `<div class="row"><button class="btn small ghost" data-fbrun>🤖 ${S.autoFb && S.autoFb[k] ? "Nhận xét lại" : "Nhận xét tự động (không nộp)"}</button></div>` : ""}
       <div class="check"><b>Self-check</b>${checklist.map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
       <div class="model" hidden><b>Model answer</b><p>${br(model)}</p><p class="muted small">Bài mẫu chỉ để tham khảo cách triển khai ý. Đừng học thuộc nguyên văn.</p></div></section>`;
   }
@@ -761,8 +763,28 @@
         if (wc(ta.value) < 20) { alertBox("Viết thêm chút nữa rồi hãy lưu nhé (khoảng 100 từ)."); return; }
         S.writing[box.dataset.k] = { text: ta.value, words: wc(ta.value), t: Date.now() }; if (S.wdraft) delete S.wdraft[box.dataset.k]; markToday(); save();
         $(".saved", box).textContent = "Saved ✓ " + new Date().toLocaleString() + (window.Cloud && window.Cloud.user ? " · your teacher can now see it" : " · log in so your teacher can see it");
+        runAutoFb(box, ta.value);
       };
+      const fr = $("[data-fbrun]", box); if (fr) fr.onclick = () => { if (wc(ta.value) < 20) { alertBox("Viết khoảng 100 từ rồi hãy nhờ nhận xét nhé."); return; } runAutoFb(box, ta.value); };
     });
+  }
+  function taskInfo(k) {
+    const [tid, w] = k.split("-"), t = testById(tid); if (!t) return { type: "email", prompt: "" };
+    if (w === "w1") return { type: "email", prompt: t.writing.p1.email + "\n" + t.writing.p1.task, notes: t.writing.p1.notes };
+    const p = t.writing.p2[+w.slice(1) - 2], m = p.prompt.match(/sentence:\s*\n+\s*(.+?)\s*\n/);
+    return { type: p.type.toLowerCase(), prompt: p.prompt, mustBegin: m ? m[1].trim() : "" };
+  }
+  async function runAutoFb(box, text) {
+    if (!window.WritingFeedback) return;
+    const k = box.dataset.k, host = $(".autofb-host", box), btn = $("[data-fbrun]", box);
+    if (btn) btn.disabled = true;
+    try {
+      const res = await window.WritingFeedback.run(taskInfo(k), text, host);
+      if (res.errors) res.errors = res.errors.slice(0, 15).map((e) => ({ wrong: e.wrong, fix: e.fix, msg: e.msg }));
+      S.autoFb = S.autoFb || {}; S.autoFb[k] = res; save();
+      host.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e) { host.innerHTML = '<div class="notice">Chưa nhận xét được (' + esc(e.message || e) + '). Thử lại sau.</div>'; }
+    if (btn) { btn.disabled = false; btn.textContent = "🤖 Nhận xét lại"; }
   }
   const EMAIL_CHECK = ["I answered all 4 notes", "I started and ended like an email (Hi... / See you soon)", "I used linking words (because, so, but, also)", "About 100 words", "I checked tenses, -s and spelling"];
   const P2_CHECK = ["I answered every question (article) / started with the given sentence (story)", "I used paragraphs", "I used a variety of tenses and vocabulary", "About 100 words", "I checked my spelling and punctuation"];
@@ -1049,6 +1071,7 @@
           ${Object.entries(wr).sort((a, b) => b[1].t - a[1].t).map(([k, w]) => `<details class="wsub"><summary><b>${esc(writingTitle(k))}</b> · ${w.words} words · ${new Date(w.t).toLocaleString()} ${needsReview({ [k]: w }, x.feedback).length ? '· <span class="newtag">CHƯA NHẬN XÉT</span>' : "· 💬 feedback sent"}</summary>
             <details class="muted small"><summary>Task</summary><p>${br(writingPrompt(k))}</p></details>
             <div class="student-text">${br(w.text)}</div>
+            ${(st.autoFb || {})[k] && window.WritingFeedback ? `<details class="small"><summary>🤖 Xem nhận xét tự động học sinh đã nhận</summary>${window.WritingFeedback.render(st.autoFb[k])}</details>` : ""}
             <label class="field">Feedback for the student<textarea class="wtext fbtext" data-k="${esc(k)}" placeholder="Content / Communicative achievement / Organisation / Language. Mistakes to fix...">${esc((x.feedback[k] || {}).text || "")}</textarea></label>
             <div class="row"><button class="btn small" data-fb="${esc(k)}">Send feedback</button><span class="muted small fbst"></span></div></details>`).join("") || '<p class="muted small">No writing yet.</p>'}
           </section>`;

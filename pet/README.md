@@ -35,3 +35,18 @@ Mỗi đề là một file trong `tests/`. Copy `test8.js` thành `test9.js`, đ
 - Listening dùng giọng đọc của trình duyệt (Chrome/Edge/Safari). Chọn giọng **en-GB** ở nút bánh răng để giống giọng thi thật hơn.
 - Ghi âm Speaking chỉ lưu trên máy, không tải lên.
 - Điểm đạt B1 (23/32 Reading, 18/25 Listening) là ước lượng, không phải quy đổi chính thức của Cambridge.
+
+## Nhận xét Writing tự động
+
+Bấm **Save & submit** (hoặc nút **🤖 Nhận xét tự động**) là có nhận xét ngay:
+- **Luôn có, miễn phí:** kiểm tra theo đề PET (số từ, chia đoạn, chào và kết email, các ý của đề, câu mở đầu của Story, từ nối) và lỗi ngữ pháp, chính tả từ LanguageTool (api.languagetool.org, giới hạn khoảng 20 lần mỗi phút).
+- **AI chấm (tuỳ chọn):** chấm 4 tiêu chí Cambridge, nhận xét tiếng Việt, sửa lỗi, viết lại bài. Cần một API key, và key được giữ trong Cloudflare Worker để không lộ trên web.
+
+### Bật AI (khoảng 10 phút)
+1. Lấy API key: Claude tại console.anthropic.com (trả theo lượt dùng, mỗi bài chỉ tốn rất ít), hoặc Gemini tại aistudio.google.com (có gói miễn phí).
+2. Vào dash.cloudflare.com (tạo tài khoản miễn phí) → **Workers & Pages** → **Create** → **Create Worker** → Deploy → **Edit code**, xoá code mẫu, dán toàn bộ `ai-worker.js` → **Deploy**.
+3. Worker → **Settings → Variables and Secrets** → **Add** → loại *Secret*, tên `ANTHROPIC_API_KEY` (hoặc `GEMINI_API_KEY`), dán key → Save.
+   Tuỳ chọn: thêm biến `MODEL` nếu muốn đổi model (xem tên model hiện hành trên trang của nhà cung cấp).
+4. Copy địa chỉ Worker (dạng `https://ten-worker.ten-ban.workers.dev`), dán vào `window.AI_FEEDBACK_URL` trong `firebase-config.js`.
+
+Worker chỉ nhận yêu cầu từ `https://28huyenhuynh.github.io`. Nhận xét tự động cũng được lưu, nên giáo viên xem được trong Dashboard.
