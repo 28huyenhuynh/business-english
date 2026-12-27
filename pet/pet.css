@@ -152,3 +152,9 @@ details.sample p{margin:6px 0}
 .dfull{width:100%;font-size:16px}
 .tag{display:inline-block;padding:2px 8px;margin:2px;background:#fff4c2;border:1px solid #e8d48a;font-size:13px}
 .gapin.din{width:auto}
+/* error log */
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:10px 0 18px}
+.spot{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-left:4px solid var(--red);padding:12px 14px}
+.spot-ex{margin-top:6px;padding:6px 8px;background:#fff6f6;border-radius:4px}
+.errbars{max-width:520px}.errbar{display:grid;grid-template-columns:90px 1fr 36px;align-items:center;gap:10px;margin:6px 0}
+.errrow{align-items:flex-start;gap:12px}

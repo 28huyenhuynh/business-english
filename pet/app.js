@@ -12,7 +12,7 @@
   const fresh = () => ({ known: {}, best: {}, raw: {}, days: [], log: [], plan: {}, writing: {}, speak: {}, drafts: {}, attempts: {}, wdraft: {}, wbak: {}, notes: {}, fbSeen: {}, autoFb: {}, examDate: "", start: today(), voice: "", rate: 0.9, owner: "" });
   let S = Object.assign(fresh(), load());
   if (!S.start) S.start = today();
-  const TIMED = ["writing", "attempts", "drafts", "wdraft", "wbak", "notes", "autoFb", "dictMiss"];
+  const TIMED = ["writing", "attempts", "drafts", "wdraft", "wbak", "notes", "autoFb", "dictMiss", "errs"];
   // Merge only time-stamped data from another copy (another tab), so a stale tab never wipes newer work.
   function mergeTimed(r) {
     if (!r || typeof r !== "object") return;
@@ -202,7 +202,8 @@
     if (r === "plan") { setActive("plan"); return planPage(); }
     if (r === "grammar") { setActive("grammar"); const g = G.find((x) => x.id === a); return g ? grammarTopic(g, b || "notes") : grammarList(); }
     if (r === "quick") { setActive("grammar"); return quickPage(); }
-    if (r === "dictation") { setActive("tests"); return dictPage(); }
+    if (r === "dictation") { setActive("tests"); return dictPage(a); }
+    if (r === "errors") { setActive("notes"); return errorsPage(); }
     if (r === "vocab-challenge") { setActive("vocab"); return vocabChallenge(); }
     if (r === "vocab") { setActive("vocab"); const v = V.find((x) => x.id === a); return v ? vocabTopic(v, b || "list") : vocabList(); }
     if (r === "tests") { setActive("tests"); return testsPage(); }
@@ -254,6 +255,7 @@
       <h2>Today <small>${esc(td.w)}</small></h2>
       <div class="today">${taskLinks(td.d).map(([l, h], i) => `<a class="card" href="${h || "#/plan"}"><span class="num">0${i + 1}</span><h3>${esc(l)}</h3></a>`).join("")}</div>
       <div class="row" style="margin-top:14px"><button class="btn ${S.plan[td.key] ? "ok" : ""}" id="doneToday">${S.plan[td.key] ? "✓ Done today" : "Mark today as done"}</button><a class="btn ghost" href="#/plan">See the full plan</a></div>
+      ${(() => { const sp = weakSpots(S, 3); return sp.length ? `<h2>🎯 Nên ôn <small>từ lỗi sai của bạn · <a href="#/errors">xem Sổ lỗi sai →</a></small></h2><div class="spots">${sp.map((x) => spotCard(x, true)).join("")}</div>` : ""; })()}
       <h2>Practise</h2>
       <div class="grid">
         <a class="card" href="#/tests"><span class="num">01</span><h3>Mock tests</h3><span class="sub">${T.length} full tests</span><div class="muted small">Reading, Listening, Writing, Speaking with timer and auto-marking.</div></a>
@@ -314,7 +316,7 @@
         $$(".opt", pane).forEach((b) => b.onclick = () => {
           const j = +b.dataset.j, ok = j === q.a;
           $$(".opt", pane).forEach((x) => { x.disabled = true; if (+x.dataset.j === q.a) x.classList.add("correct"); });
-          if (!ok) b.classList.add("wrong"); done(ok, q.o[q.a]);
+          if (!ok) b.classList.add("wrong"); done(ok, q.o[q.a], q.o[j]);
         });
       } else {
         const f = $("#ff"), inp = $("#fin"); inp.focus();
@@ -322,11 +324,14 @@
           e.preventDefault(); if (!inp.value.trim()) return;
           const ok = q.a.some((a) => norm(a) === norm(inp.value));
           inp.disabled = true; f.querySelector("button").remove(); inp.style.borderColor = ok ? "var(--ok)" : "var(--bad)";
-          done(ok, q.a[0]);
+          done(ok, q.a[0], inp.value.trim());
         };
       }
-      function done(ok, ans) {
-        if (ok) score++; else wrong.push({ q: q.q, a: ans, e: q.e });
+      function done(ok, ans, given) {
+        if (ok) score++; else { wrong.push({ q: q.q, a: ans, e: q.e });
+          const km = String(key || "").match(/^(gram|gramadv|vocab|vctx|vtype)-([gv]\d+)$/);
+          const cat = q.topic || (km ? (km[1].startsWith("gram") ? "gram:" : "vocab:") + km[2] : "");
+          if (cat) { logErr({ cat, src: labelFor(key || ""), q: String(q.q).slice(0, 200), a: ans, g: given }); writeLocal(); } }
         $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "Correct!" : "Not quite."}</b> ${ok ? "" : "Answer: <b>" + esc(ans) + "</b>. "}${esc(q.e || "")}</div>
           <div class="row" style="margin-top:12px">${q.say === false ? "" : speakBtn(q.q.replace(/_{2,}/g, ans).replace(/\(.*?\)/g, ""))}<span class="spacer"></span><button class="btn" id="next">${i + 1 < qs.length ? "Next →" : "See results"}</button></div>`;
         const nx = $("#next"); nx.focus(); nx.onclick = () => { i++; show(); };
@@ -337,7 +342,7 @@
       pane.innerHTML = `<div class="quiz"><div class="qcard result">
         <div class="score">${pct}%</div><p>${score}/${qs.length} correct${key && S.best[key] != null ? ` · best ${S.best[key]}%` : ""}</p>
         <p class="muted">${pct >= 80 ? "Excellent! 👏" : pct >= 50 ? "Good job. Review the questions you missed." : "Đọc lại phần ghi chú rồi làm lại nhé."}</p>
-        <div class="row" style="justify-content:center"><button class="btn" id="redo">New quiz</button></div>
+        <div class="row" style="justify-content:center"><button class="btn" id="redo">New quiz</button>${wrong.length ? '<a class="btn ghost" href="#/errors">🎯 Xem gợi ý ôn tập</a>' : ""}</div>
         ${wrong.length ? `<h3 style="margin-top:20px;text-align:left">Review these</h3>${wrong.map((w) => `<div class="review-item">${esc(w.q)}<br><b style="color:var(--ok)">${esc(w.a)}</b> <span class="muted">${esc(w.e || "")}</span></div>`).join("")}` : ""}
       </div></div>`;
       $("#redo").onclick = () => quiz(pane, pool, key, n);
@@ -369,7 +374,7 @@
       <p class="muted">Câu hỏi ngẫu nhiên từ tất cả chủ điểm ngữ pháp, có giải thích sau mỗi câu.</p>
       <div class="row" style="margin:14px 0"><select class="inline" id="lvl"><option value="basic">Cơ bản</option><option value="adv">Ứng dụng (khó) 🔥</option><option value="mix" selected>Trộn cả hai</option></select><select class="inline" id="len"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="40">40 questions</option></select><button class="btn" id="go">Start</button></div>
       <div id="pane"></div>`;
-    $("#go").onclick = () => { const l = $("#lvl").value, basic = G.flatMap((g) => g.quiz), adv = G.flatMap((g) => advOf(g.id));
+    $("#go").onclick = () => { const l = $("#lvl").value, basic = G.flatMap((g) => g.quiz.map((q) => Object.assign({ topic: "gram:" + g.id }, q))), adv = G.flatMap((g) => advOf(g.id).map((q) => Object.assign({ topic: "gram:" + g.id }, q)));
       quiz($("#pane"), l === "basic" ? basic : l === "adv" ? adv : basic.concat(adv, adv), l === "basic" ? "quick" : "quick-" + l, +$("#len").value); };
   }
 
@@ -398,10 +403,10 @@
   function vocabApplied(topics, mode) {
     const items = topics.flatMap((v) => v.words.map((w) => ({ v, w, b: blankOf(w) }))).filter((x) => x.b);
     return items.map((x) => {
-      if (mode === "type") return { t: "fill", q: `${x.w[1]}: "${x.b.sent}" (${x.b.form[0]}…)`, a: [x.b.form, x.b.base], e: x.w[2], say: false };
+      if (mode === "type") return { topic: "vocab:" + x.v.id, t: "fill", q: `${x.w[1]}: "${x.b.sent}" (${x.b.form[0]}…)`, a: [x.b.form, x.b.base], e: x.w[2], say: false };
       const sameTopic = items.filter((y) => y.v === x.v && y.b.base.toLowerCase() !== x.b.base.toLowerCase());
       const others = shuffle(sameTopic.length >= 3 ? sameTopic : items.filter((y) => y.b.base !== x.b.base)).slice(0, 3).map((y) => y.b.base);
-      return { t: "mc", q: x.b.sent, o: [x.b.base, ...others], a: 0, e: `${x.w[0]}: ${x.w[1]}. ${x.w[2]}`, say: false };
+      return { topic: "vocab:" + x.v.id, t: "mc", q: x.b.sent, o: [x.b.base, ...others], a: 0, e: `${x.w[0]}: ${x.w[1]}. ${x.w[2]}`, say: false };
     });
   }
   function vocabChallenge() {
@@ -547,7 +552,7 @@
     const pass = !part && PASS[skill];
     $("#result").innerHTML = `<div class="qcard result"><div class="score">${got}/${total}</div><p>${pct}% · best ${esc(S.raw[key] || "")}</p>
       ${pass ? `<p class="${got >= pass ? "goodtxt" : "lowtxt"}">${got >= pass ? "Đạt mức B1 (ước lượng). Giỏi lắm! 🎉" : `Cần khoảng ${pass}/${total} để đạt B1 (ước lượng). Xem lại câu sai bên trên nhé.`}</p>` : ""}
-      <div class="row" style="justify-content:center"><button class="btn ghost" id="retry">Try again</button><a class="btn" href="#/test/${t.id}">Back to test</a></div></div>`;
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="retry">Try again</button><a class="btn" href="#/test/${t.id}">Back to test</a>${got < total ? '<a class="btn ghost" href="#/errors">🎯 Gợi ý ôn tập</a>' : ""}</div></div>`;
     $("#retry").onclick = () => router();
     $("#result").scrollIntoView({ behavior: "smooth" });
   }
@@ -660,6 +665,7 @@
     const n = Object.entries(S.notes).filter(([id, x]) => id.includes(":") && x.text).length;
     app.innerHTML = `<div class="kicker">Notebook</div><div class="page-head"><h1>Sổ ghi chú</h1><span class="en">my notes</span></div>
       <p class="muted">Ghi chú tại từng câu: khi xem lại bài đã nộp, bấm <b>📝 Ghi chú</b> dưới câu đó. Trước ngày thi, đọc lại trang này là ôn được hết lỗi sai.</p>
+      <div class="notice resume">🎯 <b>Sổ lỗi sai</b>: web tự thống kê lỗi hay mắc và gợi ý phần nên ôn. <a class="btn small" href="#/errors">Mở Sổ lỗi sai →</a></div>
       <h2>Ghi chú chung <small>tự động lưu</small></h2>
       <textarea class="wtext" id="gnote" placeholder="Từ mới, cấu trúc hay, lỗi hay mắc, mẹo làm bài…">${esc(g)}</textarea><div class="muted small" id="gsaved"></div>
       <h2>Ghi chú theo câu <small>${n} ghi chú</small></h2>${notesList(S.notes, true)}`;
@@ -830,6 +836,19 @@
     const p = t.writing.p2[+w.slice(1) - 2], m = p.prompt.match(/sentence:\s*\n+\s*(.+?)\s*\n/);
     return { type: p.type.toLowerCase(), prompt: p.prompt, mustBegin: m ? m[1].trim() : "" };
   }
+  function logWritingErrs(k, res) {
+    const src = writingTitle(k);
+    (res.checks || []).filter((c) => c.good === false).forEach((c) => {
+      const cat = /^Từ nối/.test(c.msg) ? "wr:link" : "wr:task";
+      logErr({ cat, src, q: c.msg, a: c.tip, n: 1 }, "wr|" + k + "|" + cat + "|" + c.msg.slice(0, 20));
+    });
+    const groups = {};
+    (res.errors || []).forEach((e) => { const m = (e.msg || "") + " " + (e.type || "");
+      const gm = /modal|base form/i.test(m) ? "gram:g7" : /past|tense/i.test(m) ? "gram:g2" : /article|\b(a|an)\b.*(vowel|consonant)/i.test(m) ? "gram:g14" : /preposition/i.test(m) ? "gram:g15" : /agreement|plural|singular|third.person|verb form/i.test(m) ? "gram:g1" : null;
+      const cat = /misspell/i.test(e.type || "") || /spelling/i.test(m) ? "wr:spell" : gm || (/comma|punctuation/i.test(m) ? "wr:punct" : "wr:gram");
+      (groups[cat] = groups[cat] || []).push(e); });
+    Object.entries(groups).forEach(([cat, list]) => logErr({ cat, src, q: list.map((e) => e.wrong).slice(0, 5).join(", "), a: list.map((e) => (e.fix || [])[0]).filter(Boolean).slice(0, 5).join(", "), n: list.length }, "wr|" + k + "|" + cat));
+  }
   async function runAutoFb(box, text) {
     if (!window.WritingFeedback) return;
     const k = box.dataset.k, host = $(".autofb-host", box), btn = $("[data-fbrun]", box);
@@ -837,7 +856,7 @@
     try {
       const res = await window.WritingFeedback.run(taskInfo(k), text, host);
       if (res.errors) res.errors = res.errors.slice(0, 15).map((e) => ({ wrong: e.wrong, fix: e.fix, msg: e.msg }));
-      S.autoFb = S.autoFb || {}; S.autoFb[k] = res; save();
+      S.autoFb = S.autoFb || {}; S.autoFb[k] = res; logWritingErrs(k, res); save();
       host.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) { host.innerHTML = '<div class="notice">Chưa nhận xét được (' + esc(e.message || e) + '). Thử lại sau.</div>'; }
     if (btn) { btn.disabled = false; btn.textContent = "🤖 Nhận xét lại"; }
@@ -1016,6 +1035,91 @@
       <h2>Grammar</h2>${G.map((g) => `<div class="arow"><span>${esc(g.title)}</span><b class="${S.best["gram-" + g.id] >= 80 ? "good" : S.best["gram-" + g.id] < 50 ? "low" : ""}">${S.best["gram-" + g.id] != null ? S.best["gram-" + g.id] + "%" : "-"}</b></div>`).join("")}
       <h2>Recent activity</h2>${S.log.slice(-15).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted">Nothing yet.</p>'}`;
   }
+  /* ---------- error log: track frequent mistakes, suggest what to review ---------- */
+  function logErr(e, id) {
+    S.errs = S.errs || {};
+    id = id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const prev = S.errs[id];
+    S.errs[id] = Object.assign({}, e, { t: Date.now(), n: prev && e.n == null ? (prev.n || 1) + 1 : e.n || 1 });
+    const ks = Object.keys(S.errs);
+    if (ks.length > 500) ks.sort((a, b) => S.errs[a].t - S.errs[b].t).slice(0, ks.length - 500).forEach((k) => delete S.errs[k]);
+  }
+  const R_NAME = { 1: "Thông báo ngắn (notices)", 2: "Ghép người với mô tả", 3: "Bài đọc dài, chọn đáp án", 4: "Điền câu vào bài", 5: "Chọn từ điền vào chỗ trống (từ vựng)", 6: "Điền 1 từ (ngữ pháp)" };
+  const L_NAME = { 1: "Đoạn ngắn, chọn tranh", 2: "Hội thoại ngắn, ý kiến và cảm xúc", 3: "Nghe điền thông tin", 4: "Phỏng vấn dài" };
+  const WR_NAME = { "wr:link": "Writing: từ nối", "wr:len": "Writing: độ dài bài", "wr:para": "Writing: chia đoạn", "wr:task": "Writing: bố cục và yêu cầu đề (đủ ý, độ dài, chia đoạn)", "wr:spell": "Writing: chính tả", "wr:gram": "Writing: ngữ pháp trong bài viết", "wr:punct": "Writing: dấu câu" };
+  // nearest practice page of a part the student has not done well yet
+  function partPractice(sk, p) {
+    const pre = sk === "reading" ? "r" : "l";
+    const t = T.find((x) => S.best[x.id + "-" + pre + p] == null && !S.attempts[x.id + "-" + pre + p]) || T.find((x) => (S.best[x.id + "-" + pre + p] || 0) < 80) || T[0];
+    return { label: "Luyện " + (sk === "reading" ? "Reading" : "Listening") + " Part " + p + " · " + t.title, href: `#/test/${t.id}/${sk}/${p}` };
+  }
+  function catInfo(cat) {
+    let m;
+    if ((m = cat.match(/^gram:(g\d+)$/))) { const g = G.find((x) => x.id === m[1]) || { title: m[1] };
+      return { skill: "Grammar", title: "Ngữ pháp: " + g.title, keys: ["gram-" + m[1], "gramadv-" + m[1]], go: [{ label: "Đọc ghi chú", href: `#/grammar/${m[1]}` }, { label: "Làm quiz", href: `#/grammar/${m[1]}/quiz` }, { label: "Ứng dụng 🔥", href: `#/grammar/${m[1]}/apply` }] }; }
+    if ((m = cat.match(/^vocab:(v\d+)$/))) { const v = V.find((x) => x.id === m[1]) || { title: m[1] };
+      return { skill: "Vocab", title: "Từ vựng: " + v.title, keys: ["vocab-" + m[1], "vctx-" + m[1], "vtype-" + m[1]], go: [{ label: "Flashcards", href: `#/vocab/${m[1]}/flash` }, { label: "Điền từ", href: `#/vocab/${m[1]}/context` }, { label: "Gõ từ", href: `#/vocab/${m[1]}/type` }] }; }
+    if ((m = cat.match(/^r(\d)$/))) { const p = +m[1], go = [partPractice("reading", p), { label: "Mẹo làm Part " + p, href: "#/skills/strategies" }];
+      if (p === 5) go.push({ label: "Thử thách từ vựng", href: "#/vocab-challenge" }); if (p === 6) go.push({ label: "Quick test ngữ pháp", href: "#/quick" });
+      return { skill: "Reading", title: `Reading Part ${p}: ${R_NAME[p]}`, keys: T.flatMap((t) => [t.id + "-r" + p, t.id + "-reading"]), go }; }
+    if ((m = cat.match(/^l(\d)$/))) { const p = +m[1], go = [partPractice("listening", p), { label: "Mẹo làm Part " + p, href: "#/skills/strategies" }];
+      if (p === 3 || p === 1) go.splice(1, 0, { label: "Nghe & điền từ", href: "#/dictation" });
+      return { skill: "Listening", title: `Listening Part ${p}: ${L_NAME[p]}`, keys: T.flatMap((t) => [t.id + "-l" + p, t.id + "-listening"]), go }; }
+    if (cat === "dict") return { skill: "Listening", title: "Nghe chính tả: từ hay nghe sót", keys: ["dict-easy", "dict-mid", "dict-hard", "dict-full"], go: [{ label: "Ôn câu nghe sai", href: "#/dictation/miss" }, { label: "Nghe & điền từ", href: "#/dictation" }] };
+    if (cat.startsWith("wr:")) {
+      const go = cat === "wr:link" ? [{ label: "Ngữ pháp: Linking words", href: "#/grammar/g16" }, { label: "Mẫu câu Writing", href: "#/skills/writing" }]
+        : cat === "wr:spell" ? [{ label: "Gõ từ (luyện chính tả)", href: "#/vocab-challenge" }, { label: "Nghe & chép cả câu", href: "#/dictation" }]
+        : cat === "wr:gram" ? [{ label: "Quick test ngữ pháp", href: "#/quick" }, { label: "Mẹo Writing", href: "#/skills/writing" }]
+        : [{ label: "Cách làm bài Writing", href: "#/skills/writing" }, { label: "Viết thêm 1 bài", href: "#/tests" }];
+      return { skill: "Writing", title: WR_NAME[cat] || "Writing", keys: [], go };
+    }
+    return { skill: "Khác", title: cat, keys: [], go: [] };
+  }
+  // all mistakes: logged errors + wrong answers in the latest attempt of every test part
+  function allErrors(st) {
+    st = st || S; const out = [];
+    Object.entries(st.errs || {}).forEach(([id, e]) => out.push(Object.assign({ id }, e)));
+    Object.entries(st.attempts || {}).forEach(([key, a]) => {
+      const t = testById(key.split("-")[0]); if (!t || !a.wrong) return;
+      const answered = Object.keys(a.ans || {}).length; if (answered < Math.max(2, a.total * 0.3)) return; // skip empty submissions
+      a.wrong.forEach((k) => out.push({ id: key + ":" + k, cat: k.split("-")[0], src: examLabel(key), q: qText(t, k), g: (a.ans || {})[k] == null ? "(bỏ trống)" : "", t: a.t, n: 1, href: `#/review/${t.id}/${key.includes("reading") || /-r\d/.test(key) ? "reading" : "listening"}/${/-[rl]\d$/.test(key) ? key.slice(-1) : 0}` }));
+    });
+    return out.sort((a, b) => b.t - a.t);
+  }
+  function weakSpots(st, limit) {
+    st = st || S; const now = Date.now(), by = {};
+    allErrors(st).forEach((e) => { if (!e.cat) return; const w = Math.pow(0.5, (now - e.t) / (7 * 864e5)) * (e.n || 1);
+      const b = by[e.cat] = by[e.cat] || { cat: e.cat, score: 0, count: 0, last: 0, ex: null }; b.score += w; b.count += e.n || 1; if (e.t > b.last) { b.last = e.t; b.ex = e; } });
+    // grammar topics with a low best score count too, even without detailed mistakes
+    G.forEach((g) => { const B = st.best || {}, best = Math.min(B["gram-" + g.id] ?? 101, B["gramadv-" + g.id] ?? 101); if (best < 75 && !by["gram:" + g.id]) by["gram:" + g.id] = { cat: "gram:" + g.id, score: (100 - best) / 30, count: 0, last: 0, low: best }; });
+    const res = Object.values(by).map((b) => {
+      const info = catInfo(b.cat);
+      // practised well after the last mistake: lower the priority
+      const fixed = (st.log || []).some((l) => info.keys.includes(l.k) && l.t > b.last && l.pct >= 80);
+      return Object.assign(b, info, { fixed, score: b.score * (fixed ? 0.3 : 1) });
+    }).filter((b) => b.score > 0.05).sort((a, b) => b.score - a.score);
+    return limit ? res.slice(0, limit) : res;
+  }
+  function spotCard(s, compact) {
+    const ex = s.ex, why = s.count ? `${s.count} lỗi${s.last ? " · gần nhất " + new Date(s.last).toLocaleDateString() : ""}` : `điểm quiz ${s.low}%`;
+    return `<div class="spot"><div class="row"><b>${esc(s.title)}</b><span class="spacer"></span><span class="tag">${esc(s.skill)}</span></div>
+      <div class="muted small">${why}${s.fixed ? " · đã ôn lại tốt, nhớ làm thêm 1 lần nữa" : ""}</div>
+      ${!compact && ex && ex.q ? `<div class="small spot-ex">❌ ${esc(String(ex.q).slice(0, 140))}${ex.g ? ` · bạn trả lời: <b class="lowtxt">${esc(ex.g)}</b>` : ""}${ex.a ? (String(ex.cat).startsWith("wr:") ? `<br>💡 ${esc(String(ex.a).slice(0, 160))}` : ` · đúng: <b class="goodtxt">${esc(ex.a)}</b>`) : ""}</div>` : ""}
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${s.go.slice(0, compact ? 2 : 3).map((g, i) => `<a class="btn small ${i ? "ghost" : ""}" href="${g.href}">${esc(g.label)} →</a>`).join("")}</div></div>`;
+  }
+  function errorsPage() {
+    const spots = weakSpots(S), errs = allErrors(S), since = Date.now() - 14 * 864e5;
+    const skills = ["Reading", "Listening", "Grammar", "Vocab", "Writing"].map((sk) => [sk, errs.filter((e) => e.t > since && catInfo(e.cat || "").skill === sk).reduce((n, e) => n + (e.n || 1), 0)]);
+    const max = Math.max(1, ...skills.map((x) => x[1]));
+    app.innerHTML = `<div class="kicker">Error log</div><div class="page-head"><h1>Sổ lỗi sai</h1><span class="en">my mistakes</span></div>
+      <p class="muted">Web tự ghi lại câu sai ở đề thi, quiz ngữ pháp, từ vựng, nghe điền từ và lỗi trong bài viết, rồi gợi ý phần nên ôn trước. Bấm nút để đi thẳng tới phần đó.</p>
+      <h2>🎯 Nên ôn trước <small>ưu tiên lỗi lặp lại và lỗi gần đây</small></h2>
+      ${spots.length ? `<div class="spots">${spots.slice(0, 6).map((s) => spotCard(s)).join("")}</div>` : '<p class="muted">Chưa có lỗi nào được ghi lại. Làm vài bài quiz hoặc đề thi rồi quay lại đây nhé.</p>'}
+      <h2>Lỗi theo kỹ năng <small>14 ngày qua</small></h2>
+      <div class="errbars">${skills.map(([sk, n]) => `<div class="errbar"><span>${sk}</span><div class="bar"><span style="width:${Math.round(n / max * 100)}%"></span></div><b>${n}</b></div>`).join("")}</div>
+      <h2>Lỗi gần đây <small>${Math.min(errs.length, 40)} lỗi mới nhất</small></h2>
+      ${errs.length ? errs.slice(0, 40).map((e) => { const info = catInfo(e.cat || ""); return `<div class="arow small errrow"><span><span class="tag">${esc(info.skill)}</span> ${esc(e.src || info.title)}<br><span class="muted">${esc(String(e.q || "").slice(0, 160))}</span>${e.g ? ` · <b class="lowtxt">${esc(e.g)}</b>` : ""}${e.a ? ` → <b class="goodtxt">${esc(e.a)}</b>` : ""}</span><span class="muted">${new Date(e.t).toLocaleDateString()}${e.href ? ` · <a href="${e.href}">xem</a>` : ""}</span></div>`; }).join("") : '<p class="muted">Chưa có.</p>'}`;
+  }
   /* ---------- listening dictation: nghe rồi điền từ ---------- */
   const STOP = new Set("the a an and or but so to of in on at for with from by about as is are was were be been being am do does did have has had i you he she it we they me him her us them my your his its our their this that these those there here what which who when where why how not no yes very really just also too then than if because will would can could should shall may might must let's i'm i've i'll i'd you're it's that's don't didn't doesn't isn't wasn't can't won't okay oh well".split(" "));
   let DICT = null;
@@ -1056,8 +1160,8 @@
     const gaps = cand.sort((a, b) => b.score - a.score).slice(0, n).sort((a, b) => a.i - b.i);
     return { toks, gaps };
   }
-  function dictPage() {
-    const lv = S.dictLevel || "mid", src = S.dictSrc || "all";
+  function dictPage(pre) {
+    const lv = S.dictLevel || "mid", src = pre === "miss" ? "miss" : S.dictSrc || "all";
     const miss = Object.keys(S.dictMiss || {}).filter((k) => !S.dictMiss[k].ok);
     app.innerHTML = `<a class="back-link" href="#/tests">← Tests</a><div class="page-head"><h1>Nghe & điền từ</h1><span class="en">listening dictation</span></div>
       <p class="lead">Nghe từng câu trong bài nghe của 8 đề rồi gõ từ còn thiếu. Luyện nghe chính tả, số, tên riêng như Listening Part 3.</p>
@@ -1114,6 +1218,7 @@
         }
         right += ok; total += n; $(".dscore", pane).textContent = "Đúng " + right + "/" + total + " từ";
         S.dictMiss = S.dictMiss || {}; S.dictMiss[it.id] = { ok: ok === n, t: Date.now(), w: wrongs.slice(0, 6) };
+        if (wrongs.length) logErr({ cat: "dict", src: "Nghe & điền từ", q: it.text, a: wrongs.slice(0, 6).join(", ") });
         writeLocal();
         $("#dcheck").textContent = i + 1 < items.length ? "Câu tiếp →" : "Xem kết quả"; $("#dshow").disabled = true; $("#dcheck").focus();
       };
@@ -1240,6 +1345,7 @@
           ${drafts.length ? `<h3>Đang làm dở</h3>${drafts.map(([k, d]) => `<div class="arow small"><span>${esc(examLabel(k))}</span><span class="muted">${Object.keys(d.ans).length} câu · ${new Date(d.t).toLocaleString()}</span></div>`).join("")}` : ""}
           <div class="admin-grid">
             <div><h3>Grammar</h3>${G.map((g) => `<div class="arow small"><span>${esc(g.title)}</span>${cell("gram-" + g.id)}</div>`).join("")}</div>
+            <div><h3>🎯 Lỗi hay mắc</h3>${weakSpots(st, 5).map((w) => `<div class="arow small"><span>${esc(w.title)}</span><span class="muted">${w.count ? w.count + " lỗi" : "quiz " + w.low + "%"}${w.fixed ? " · đã ôn" : ""}</span></div>`).join("") || '<p class="muted small">Chưa có dữ liệu.</p>'}</div>
             <div><h3>Ghi chú của học sinh</h3>${(st.notes || {})._general && st.notes._general.text ? `<div class="note-item"><b>Ghi chú chung</b><div>${br(st.notes._general.text)}</div></div>` : ""}${notesList(st.notes, false)}</div>
             <div><h3>Recent activity</h3>${(st.log || []).slice(-14).reverse().map((r) => `<div class="arow small"><span>${esc(labelFor(r.k))}</span><span class="muted">${r.pct}% · ${new Date(r.t).toLocaleDateString()}</span></div>`).join("") || '<p class="muted small">No activity yet.</p>'}</div>
           </div>
