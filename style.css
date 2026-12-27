@@ -240,3 +240,14 @@ details.att[open] summary>span:first-child::before{content:"− "}
 .rec-row .rec-info{flex:1;min-width:0}
 .rec-row details summary{cursor:pointer;color:var(--muted)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- speaking videos ---------- */
+.vid-method{margin:6px 0 0;padding-left:22px;line-height:1.6}
+.vid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:10px}
+.vid{background:#fff;border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column}
+.vid.done{border-left:4px solid var(--red)}
+.vid h3{margin:6px 0 2px;font-size:18px}
+.vid h3 a{color:var(--ink);text-decoration:none}
+.vid h3 a:hover{color:var(--red);text-decoration:underline}
+.vid-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vid-check{margin-top:auto;padding-top:10px;display:flex;gap:8px;align-items:center;cursor:pointer}

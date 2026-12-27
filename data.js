@@ -1161,7 +1161,7 @@ window.DATA = {
    "num": 4,
    "title": "Visitors",
    "vi": "Đón khách đến công ty",
-   "lessons": "Lessons 20+",
+   "lessons": "Lessons 20-21",
    "vocab": [
     {
      "w": "HR (Human Resources)",
@@ -1567,6 +1567,944 @@ window.DATA = {
       "appointment"
      ],
      "e": "appointment = cuộc hẹn."
+    }
+   ]
+  },
+  {
+   "id": "u5",
+   "num": 5,
+   "title": "Customer service",
+   "vi": "Dịch vụ khách hàng",
+   "lessons": "Coming up",
+   "vocab": [
+    {
+     "w": "make a complaint",
+     "vi": "khiếu nại",
+     "ex": "The client made a complaint about the late invoice."
+    },
+    {
+     "w": "report a problem",
+     "vi": "báo lỗi, báo sự cố",
+     "ex": "You can report a problem on our website 24/7."
+    },
+    {
+     "w": "explain the issue",
+     "vi": "giải thích vấn đề",
+     "ex": "Please explain the issue in one or two sentences."
+    },
+    {
+     "w": "offer a solution",
+     "vi": "đưa ra giải pháp",
+     "ex": "We always offer a solution within 24 hours."
+    },
+    {
+     "w": "have a query",
+     "vi": "có thắc mắc",
+     "ex": "If you have a query, call our hotline."
+    },
+    {
+     "w": "response time",
+     "vi": "thời gian phản hồi",
+     "ex": "Our average response time is two hours."
+    },
+    {
+     "w": "customer loyalty",
+     "vi": "lòng trung thành của khách hàng",
+     "ex": "Good service builds customer loyalty."
+    },
+    {
+     "w": "Customer Support",
+     "vi": "bộ phận hỗ trợ khách hàng",
+     "ex": "Customer Support answers about 200 calls a day."
+    },
+    {
+     "w": "get feedback",
+     "vi": "nhận phản hồi",
+     "ex": "We get feedback from clients after every campaign."
+    },
+    {
+     "w": "refund",
+     "vi": "hoàn tiền",
+     "ex": "The customer asked for a full refund."
+    },
+    {
+     "w": "replacement",
+     "vi": "hàng thay thế",
+     "ex": "We'll send you a replacement right away."
+    },
+    {
+     "w": "exchange",
+     "vi": "đổi hàng",
+     "ex": "You can exchange the product within 30 days."
+    },
+    {
+     "w": "faulty",
+     "vi": "bị lỗi, hỏng",
+     "ex": "The new laptop was faulty, so I took it back."
+    },
+    {
+     "w": "apologize (for)",
+     "vi": "xin lỗi (vì)",
+     "ex": "We apologize for the delay."
+    },
+    {
+     "w": "inconvenience",
+     "vi": "sự bất tiện",
+     "ex": "I'm sorry for the inconvenience."
+    },
+    {
+     "w": "look into",
+     "vi": "xem xét, kiểm tra",
+     "ex": "I'll look into it and call you back."
+    },
+    {
+     "w": "get back to (someone)",
+     "vi": "liên hệ lại",
+     "ex": "I'll get back to you this afternoon."
+    },
+    {
+     "w": "right away",
+     "vi": "ngay lập tức",
+     "ex": "Don't worry, I'll fix it right away."
+    },
+    {
+     "w": "satisfied",
+     "vi": "hài lòng",
+     "ex": "Most of our clients are very satisfied."
+    },
+    {
+     "w": "compare",
+     "vi": "so sánh",
+     "ex": "Customers compare prices online before they buy."
+    }
+   ],
+   "notes": [
+    {
+     "h": "Comparatives and superlatives",
+     "b": [
+      "Short adjectives: <i>cheap → cheaper → the cheapest</i>, <i>fast → faster → the fastest</i>.",
+      "Long adjectives: <i>expensive → more expensive → the most expensive</i>.",
+      "-y adjectives: <i>easy → easier → the easiest</i>, <i>busy → busier → the busiest</i>.",
+      "Irregular: <i>good → better → the best</i>, <i>bad → worse → the worst</i>.",
+      "<i>This app is faster <b>than</b> the old one.</i> (than, not that)"
+     ]
+    },
+    {
+     "h": "as ... as / less / the least",
+     "b": [
+      "<i>Online support is <b>as good as</b> phone support.</i> (the same)",
+      "<i>The new system is <b>not as fast as</b> the old one.</i>",
+      "<i>Email is <b>less</b> expensive than a call centre. It's <b>the least</b> expensive option.</i>",
+      "Use <i>not as … as</i> with short adjectives: <i>not as cheap as</i> (not <s>less cheap</s>)."
+     ]
+    },
+    {
+     "h": "Softening a message",
+     "b": [
+      "<i><b>I'm afraid</b> the report isn't ready yet.</i>",
+      "<i><b>I'm sorry to say this, but</b> the numbers are wrong.</i>",
+      "<i>The design <b>isn't very</b> clear.</i> (softer than: The design is unclear.)",
+      "<i><b>Well, actually</b>, I asked for the results by city.</i> (correcting politely)"
+     ]
+    },
+    {
+     "h": "Making and dealing with complaints",
+     "b": [
+      "Customer: <i>I'm calling about my order. There's a problem with… It still doesn't work. I'd like a refund / replacement.</i>",
+      "Company: <i>I'm sorry to hear that. Could you give me your order number? I'll look into it. I'll get back to you today. I'm sorry for the inconvenience.</i>"
+     ]
+    }
+   ],
+   "speak": [
+    "Which company gives the best customer service in Vietnam? Why is it better than the others?",
+    "Tell me about a time you made a complaint. What happened?",
+    "How does your team deal with complaints from clients?",
+    "Role-play: a client calls because their job ad went online two days late."
+   ],
+   "quiz": [
+    {
+     "t": "mc",
+     "q": "I'd like to ______ a complaint about my order.",
+     "o": [
+      "make",
+      "do",
+      "take",
+      "give"
+     ],
+     "a": 0,
+     "e": "make a complaint = khiếu nại."
+    },
+    {
+     "t": "mc",
+     "q": "I'm sorry for the ______.",
+     "o": [
+      "inconvenience",
+      "inconvenient",
+      "convenience",
+      "problem it"
+     ],
+     "a": 0,
+     "e": "Noun after 'the': inconvenience."
+    },
+    {
+     "t": "mc",
+     "q": "The printer is ______. It doesn't work.",
+     "o": [
+      "faulty",
+      "loyal",
+      "satisfied",
+      "refunded"
+     ],
+     "a": 0,
+     "e": "faulty = bị lỗi."
+    },
+    {
+     "t": "mc",
+     "q": "I'll ______ it and call you back.",
+     "o": [
+      "look into",
+      "look at to",
+      "look for",
+      "look up"
+     ],
+     "a": 0,
+     "e": "look into = investigate."
+    },
+    {
+     "t": "mc",
+     "q": "Our hotline is ______ than our email support.",
+     "o": [
+      "faster",
+      "more fast",
+      "fastest",
+      "the faster"
+     ],
+     "a": 0,
+     "e": "Short adjective: fast → faster than."
+    },
+    {
+     "t": "mc",
+     "q": "This is ______ plan we offer.",
+     "o": [
+      "the most expensive",
+      "the expensivest",
+      "more expensive",
+      "most expensive than"
+     ],
+     "a": 0,
+     "e": "Long adjective superlative: the most expensive."
+    },
+    {
+     "t": "mc",
+     "q": "The new app is ______ to use than the old one.",
+     "o": [
+      "easier",
+      "more easy",
+      "easyer",
+      "the easiest"
+     ],
+     "a": 0,
+     "e": "easy → easier (y → ier)."
+    },
+    {
+     "t": "mc",
+     "q": "Phone support is ______ email support. Both take one day.",
+     "o": [
+      "as fast as",
+      "as faster as",
+      "faster as",
+      "as fast than"
+     ],
+     "a": 0,
+     "e": "as + adjective + as = the same."
+    },
+    {
+     "t": "mc",
+     "q": "Which sentence is softer?",
+     "o": [
+      "I'm afraid the report isn't very clear.",
+      "The report is bad.",
+      "Your report is wrong.",
+      "Do the report again."
+     ],
+     "a": 0,
+     "e": "I'm afraid + isn't very + positive adjective."
+    },
+    {
+     "t": "mc",
+     "q": "Customer: 'It still doesn't work!' You:",
+     "o": [
+      "I'm sorry to hear that. I'll send a replacement right away.",
+      "That's not my problem.",
+      "You are wrong.",
+      "Call another company."
+     ],
+     "a": 0,
+     "e": "Apologize + offer a solution."
+    },
+    {
+     "t": "fill",
+     "q": "We'll get ______ to you this afternoon.",
+     "a": [
+      "back"
+     ],
+     "e": "get back to someone = liên hệ lại."
+    },
+    {
+     "t": "fill",
+     "q": "Good service builds customer ______.",
+     "a": [
+      "loyalty"
+     ],
+     "e": "customer loyalty = lòng trung thành."
+    },
+    {
+     "t": "fill",
+     "q": "Our average response ______ is two hours.",
+     "a": [
+      "time"
+     ],
+     "e": "response time = thời gian phản hồi."
+    },
+    {
+     "t": "fill",
+     "q": "This is the ______ (good) service in the city.",
+     "a": [
+      "best"
+     ],
+     "e": "good → better → the best."
+    },
+    {
+     "t": "fill",
+     "q": "The basic plan is ______ (expensive) than the premium plan. (use less)",
+     "a": [
+      "less expensive"
+     ],
+     "e": "less + long adjective."
+    }
+   ]
+  },
+  {
+   "id": "u6",
+   "num": 6,
+   "title": "Employment",
+   "vi": "Tuyển dụng và việc làm",
+   "lessons": "Coming up",
+   "vocab": [
+    {
+     "w": "recruit",
+     "vi": "tuyển dụng",
+     "ex": "We recruit about 30 sales staff every year."
+    },
+    {
+     "w": "advertise a job",
+     "vi": "đăng tin tuyển dụng",
+     "ex": "Companies advertise jobs on VietnamWorks."
+    },
+    {
+     "w": "apply for",
+     "vi": "ứng tuyển",
+     "ex": "She applied for a job in Marketing."
+    },
+    {
+     "w": "application",
+     "vi": "đơn ứng tuyển",
+     "ex": "We received 200 applications for one job."
+    },
+    {
+     "w": "CV / résumé",
+     "vi": "sơ yếu lý lịch",
+     "ex": "Please send your CV by Friday."
+    },
+    {
+     "w": "qualifications",
+     "vi": "bằng cấp",
+     "ex": "He has a degree in Finance and other qualifications."
+    },
+    {
+     "w": "experience",
+     "vi": "kinh nghiệm",
+     "ex": "She has five years' experience in HR."
+    },
+    {
+     "w": "skills",
+     "vi": "kỹ năng",
+     "ex": "Communication skills are very important."
+    },
+    {
+     "w": "reference",
+     "vi": "thư giới thiệu, người tham chiếu",
+     "ex": "My old manager gave me a reference."
+    },
+    {
+     "w": "candidate",
+     "vi": "ứng viên",
+     "ex": "We met three candidates today."
+    },
+    {
+     "w": "shortlist",
+     "vi": "danh sách rút gọn",
+     "ex": "There are five people on the shortlist."
+    },
+    {
+     "w": "interview",
+     "vi": "phỏng vấn",
+     "ex": "The interview lasted one hour."
+    },
+    {
+     "w": "job offer",
+     "vi": "lời mời làm việc",
+     "ex": "She accepted the job offer yesterday."
+    },
+    {
+     "w": "salary",
+     "vi": "lương",
+     "ex": "The salary is good, and there's a bonus."
+    },
+    {
+     "w": "benefits",
+     "vi": "phúc lợi",
+     "ex": "Benefits include health insurance and training."
+    },
+    {
+     "w": "training",
+     "vi": "đào tạo",
+     "ex": "New staff get two weeks of training."
+    },
+    {
+     "w": "promotion",
+     "vi": "thăng chức",
+     "ex": "He got a promotion last year."
+    },
+    {
+     "w": "experienced",
+     "vi": "có kinh nghiệm",
+     "ex": "We need an experienced team leader."
+    },
+    {
+     "w": "qualified",
+     "vi": "đủ trình độ",
+     "ex": "She is qualified for the job."
+    },
+    {
+     "w": "skilled",
+     "vi": "có tay nghề, lành nghề",
+     "ex": "It's hard to find skilled engineers."
+    }
+   ],
+   "notes": [
+    {
+     "h": "Present perfect: experience up to now",
+     "b": [
+      "have/has + past participle: <i>I <b>have worked</b> in recruitment for ten years.</i>",
+      "<i><b>Have</b> you <b>ever</b> interviewed a candidate? Yes, I have. / No, I haven't.</i>",
+      "for + a period: <i>for six years</i>. since + a start point: <i>since 2019</i>.",
+      "<i>already</i> (sooner than expected), <i>yet</i> (in questions and negatives): <i>Have you sent the offer yet? I've already sent it.</i>"
+     ]
+    },
+    {
+     "h": "Past simple: a finished time",
+     "b": [
+      "<i>I <b>joined</b> VietnamWorks <b>in 2018</b>.</i> (when? → past simple)",
+      "<i>I've worked here for six years. I started in 2018.</i>",
+      "Don't say: <s>I have joined in 2018.</s> Time words like yesterday, last year, in 2018, ago → past simple."
+     ]
+    },
+    {
+     "h": "Turning a negative into a positive",
+     "b": [
+      "<i>I haven't used that software, <b>but</b> I've used something similar.</i>",
+      "<i>I don't have experience in sales, <b>but</b> I've worked with clients for three years.</i>",
+      "<i>I'm a fast learner. / I'm happy to do some training.</i>"
+     ]
+    },
+    {
+     "h": "Evaluating options",
+     "b": [
+      "<i>The good thing about … is … / One advantage is …</i>",
+      "<i>One problem with … is … / The disadvantage is …</i>",
+      "<i>It's cheaper, but it takes longer. / I think the best option is …</i>"
+     ]
+    }
+   ],
+   "speak": [
+    "How did you get your job? Describe the recruitment process.",
+    "How long have you worked at your company? What have you learned?",
+    "Have you ever interviewed a candidate? How did it go?",
+    "What makes a great CV? Give three tips."
+   ],
+   "quiz": [
+    {
+     "t": "mc",
+     "q": "Companies ______ jobs on VietnamWorks.",
+     "o": [
+      "advertise",
+      "apply",
+      "recruit for",
+      "shortlist on"
+     ],
+     "a": 0,
+     "e": "advertise a job = đăng tin tuyển dụng."
+    },
+    {
+     "t": "mc",
+     "q": "She ______ for the Marketing Manager job.",
+     "o": [
+      "applied",
+      "advertised",
+      "recruited",
+      "offered"
+     ],
+     "a": 0,
+     "e": "apply for a job = ứng tuyển."
+    },
+    {
+     "t": "mc",
+     "q": "We chose five candidates for the ______.",
+     "o": [
+      "shortlist",
+      "salary",
+      "benefit",
+      "reference"
+     ],
+     "a": 0,
+     "e": "shortlist = danh sách rút gọn."
+    },
+    {
+     "t": "mc",
+     "q": "A degree and certificates are your ______.",
+     "o": [
+      "qualifications",
+      "skills",
+      "benefits",
+      "references"
+     ],
+     "a": 0,
+     "e": "qualifications = bằng cấp."
+    },
+    {
+     "t": "mc",
+     "q": "Health insurance and a gym card are ______.",
+     "o": [
+      "benefits",
+      "salaries",
+      "candidates",
+      "applications"
+     ],
+     "a": 0,
+     "e": "benefits = phúc lợi."
+    },
+    {
+     "t": "mc",
+     "q": "I ______ here since 2019.",
+     "o": [
+      "have worked",
+      "worked",
+      "work",
+      "am working"
+     ],
+     "a": 0,
+     "e": "since + start point → present perfect."
+    },
+    {
+     "t": "mc",
+     "q": "I ______ VietnamWorks in 2018.",
+     "o": [
+      "joined",
+      "have joined",
+      "join",
+      "have been joining"
+     ],
+     "a": 0,
+     "e": "in 2018 = finished time → past simple."
+    },
+    {
+     "t": "mc",
+     "q": "______ you ever interviewed a candidate?",
+     "o": [
+      "Have",
+      "Did",
+      "Do",
+      "Are"
+     ],
+     "a": 0,
+     "e": "Have you ever + past participle?"
+    },
+    {
+     "t": "mc",
+     "q": "She has worked in HR ______ five years.",
+     "o": [
+      "for",
+      "since",
+      "ago",
+      "during"
+     ],
+     "a": 0,
+     "e": "for + a period of time."
+    },
+    {
+     "t": "mc",
+     "q": "Have you sent the job offer ______?",
+     "o": [
+      "yet",
+      "already",
+      "since",
+      "ago"
+     ],
+     "a": 0,
+     "e": "yet in questions."
+    },
+    {
+     "t": "mc",
+     "q": "Best answer to: 'Have you used this software?'",
+     "o": [
+      "No, I haven't, but I've used something similar.",
+      "No.",
+      "I don't like software.",
+      "Yes, I used."
+     ],
+     "a": 0,
+     "e": "Turn a negative into a positive."
+    },
+    {
+     "t": "fill",
+     "q": "We received 200 ______ for the job. (noun from apply)",
+     "a": [
+      "applications"
+     ],
+     "e": "apply → application."
+    },
+    {
+     "t": "fill",
+     "q": "We need an ______ team leader. (adjective from experience)",
+     "a": [
+      "experienced"
+     ],
+     "e": "experience → experienced."
+    },
+    {
+     "t": "fill",
+     "q": "He got a ______ last year and now he's a manager.",
+     "a": [
+      "promotion"
+     ],
+     "e": "promotion = thăng chức."
+    },
+    {
+     "t": "fill",
+     "q": "I haven't finished the report ______. (not yet)",
+     "a": [
+      "yet"
+     ],
+     "e": "negative + yet."
+    }
+   ]
+  },
+  {
+   "id": "u7",
+   "num": 7,
+   "title": "Business travel",
+   "vi": "Đi công tác",
+   "lessons": "Coming up",
+   "vocab": [
+    {
+     "w": "book a flight",
+     "vi": "đặt vé máy bay",
+     "ex": "I booked a flight to Hanoi for Monday."
+    },
+    {
+     "w": "check in",
+     "vi": "làm thủ tục",
+     "ex": "You can check in online 24 hours before."
+    },
+    {
+     "w": "boarding pass",
+     "vi": "thẻ lên máy bay",
+     "ex": "Please show your boarding pass at the gate."
+    },
+    {
+     "w": "hand baggage",
+     "vi": "hành lý xách tay",
+     "ex": "You can take one piece of hand baggage."
+    },
+    {
+     "w": "baggage allowance",
+     "vi": "hạn mức hành lý",
+     "ex": "The baggage allowance is 23 kg."
+    },
+    {
+     "w": "aisle seat",
+     "vi": "ghế cạnh lối đi",
+     "ex": "I always ask for an aisle seat."
+    },
+    {
+     "w": "window seat",
+     "vi": "ghế cạnh cửa sổ",
+     "ex": "Can I have a window seat, please?"
+    },
+    {
+     "w": "delayed",
+     "vi": "bị hoãn, trễ",
+     "ex": "Our flight is delayed by two hours."
+    },
+    {
+     "w": "cancelled",
+     "vi": "bị hủy",
+     "ex": "The flight was cancelled because of the storm."
+    },
+    {
+     "w": "connecting flight",
+     "vi": "chuyến bay nối chuyến",
+     "ex": "I missed my connecting flight in Singapore."
+    },
+    {
+     "w": "departure gate",
+     "vi": "cổng khởi hành",
+     "ex": "Go to departure gate 12."
+    },
+    {
+     "w": "security check",
+     "vi": "kiểm tra an ninh",
+     "ex": "The security check took 30 minutes."
+    },
+    {
+     "w": "upgrade",
+     "vi": "nâng hạng",
+     "ex": "I got a free seat upgrade."
+    },
+    {
+     "w": "arrangement",
+     "vi": "sự sắp xếp, lịch hẹn",
+     "ex": "Have you made the travel arrangements?"
+    },
+    {
+     "w": "conference",
+     "vi": "hội nghị",
+     "ex": "I'm going to a conference in Bangkok next month."
+    },
+    {
+     "w": "go straight on",
+     "vi": "đi thẳng",
+     "ex": "Go straight on for about 100 metres."
+    },
+    {
+     "w": "turn left / right",
+     "vi": "rẽ trái / phải",
+     "ex": "Turn left at the traffic lights."
+    },
+    {
+     "w": "opposite",
+     "vi": "đối diện",
+     "ex": "The bank is opposite the hotel."
+    },
+    {
+     "w": "next to",
+     "vi": "bên cạnh",
+     "ex": "The meeting room is next to the lift."
+    },
+    {
+     "w": "traffic lights",
+     "vi": "đèn giao thông",
+     "ex": "Turn right at the second traffic lights."
+    }
+   ],
+   "notes": [
+    {
+     "h": "Future: arrangements, plans, decisions",
+     "b": [
+      "Present continuous = a fixed arrangement: <i>I<b>'m meeting</b> the client at 10 on Monday.</i>",
+      "going to = a plan or intention: <i>I<b>'m going to</b> book a hotel tonight.</i>",
+      "will = a quick decision or offer now: <i>The taxi is late? I<b>'ll</b> call another one.</i>",
+      "<i>will</i> for predictions: <i>The flight will probably be full.</i>"
+     ]
+    },
+    {
+     "h": "Asking for and giving directions",
+     "b": [
+      "Asking: <i>Excuse me, how do I get to …? / Is it far?</i>",
+      "Giving: <i>Go straight on. Turn left at the traffic lights. Take the second right. It's on your left, opposite the bank. Take the lift to the fifth floor.</i>"
+     ]
+    },
+    {
+     "h": "Making arrangements to meet",
+     "b": [
+      "<i>When would suit you? / Are you free on Thursday?</i>",
+      "<i>How about Friday morning? / Shall we say 3 pm?</i>",
+      "<i>Sorry, I've got something on. / Can we make it Wednesday instead?</i>",
+      "<i>That works for me. / Great, see you then.</i>"
+     ]
+    }
+   ],
+   "speak": [
+    "Tell me about your last business trip. Where did you go and what happened?",
+    "What are your plans for next week? Use present continuous and going to.",
+    "Give directions from the entrance of your building to your desk.",
+    "Role-play: arrange a meeting with me next week. Find a time that suits us both."
+   ],
+   "quiz": [
+    {
+     "t": "mc",
+     "q": "You can ______ online 24 hours before the flight.",
+     "o": [
+      "check in",
+      "check out",
+      "book in",
+      "board on"
+     ],
+     "a": 0,
+     "e": "check in = làm thủ tục."
+    },
+    {
+     "t": "mc",
+     "q": "Please show your ______ at the gate.",
+     "o": [
+      "boarding pass",
+      "baggage allowance",
+      "upgrade",
+      "conference"
+     ],
+     "a": 0,
+     "e": "boarding pass = thẻ lên máy bay."
+    },
+    {
+     "t": "mc",
+     "q": "I like to walk around, so I ask for an ______ seat.",
+     "o": [
+      "aisle",
+      "window",
+      "middle",
+      "gate"
+     ],
+     "a": 0,
+     "e": "aisle seat = ghế cạnh lối đi."
+    },
+    {
+     "t": "mc",
+     "q": "The flight is two hours late. It's ______.",
+     "o": [
+      "delayed",
+      "cancelled",
+      "upgraded",
+      "connected"
+     ],
+     "a": 0,
+     "e": "delayed = trễ (still flying)."
+    },
+    {
+     "t": "mc",
+     "q": "The bank is ______ the hotel, on the other side of the road.",
+     "o": [
+      "opposite",
+      "next",
+      "between",
+      "straight"
+     ],
+     "a": 0,
+     "e": "opposite = đối diện."
+    },
+    {
+     "t": "mc",
+     "q": "Fixed arrangement: I ______ the client at 10 tomorrow.",
+     "o": [
+      "'m meeting",
+      "meet",
+      "will meeting",
+      "met"
+     ],
+     "a": 0,
+     "e": "Present continuous for arrangements."
+    },
+    {
+     "t": "mc",
+     "q": "The phone is ringing. I ______ it!",
+     "o": [
+      "'ll answer",
+      "'m answering tomorrow",
+      "answered",
+      "am going answer"
+     ],
+     "a": 0,
+     "e": "will for a quick decision now."
+    },
+    {
+     "t": "mc",
+     "q": "Plan: I ______ book a hotel tonight.",
+     "o": [
+      "'m going to",
+      "will to",
+      "going",
+      "am go to"
+     ],
+     "a": 0,
+     "e": "be going to + verb for plans."
+    },
+    {
+     "t": "mc",
+     "q": "Sorry, I can't on Friday. I've got something ______.",
+     "o": [
+      "on",
+      "in",
+      "at",
+      "for"
+     ],
+     "a": 0,
+     "e": "I've got something on = I'm busy."
+    },
+    {
+     "t": "mc",
+     "q": "______ we say 3 pm?",
+     "o": [
+      "Shall",
+      "Do",
+      "Will to",
+      "Are"
+     ],
+     "a": 0,
+     "e": "Shall we say …? = suggest a time."
+    },
+    {
+     "t": "mc",
+     "q": "Best reply to 'When would suit you?'",
+     "o": [
+      "How about Thursday morning?",
+      "Yes, it suits.",
+      "I suit Thursday.",
+      "It's suit me."
+     ],
+     "a": 0,
+     "e": "Suggest a day: How about …?"
+    },
+    {
+     "t": "fill",
+     "q": "I missed my ______ flight in Singapore.",
+     "a": [
+      "connecting"
+     ],
+     "e": "connecting flight = chuyến nối chuyến."
+    },
+    {
+     "t": "fill",
+     "q": "Go ______ on, then turn left at the traffic lights.",
+     "a": [
+      "straight"
+     ],
+     "e": "go straight on = đi thẳng."
+    },
+    {
+     "t": "fill",
+     "q": "The meeting room is ______ to the lift.",
+     "a": [
+      "next"
+     ],
+     "e": "next to = bên cạnh."
+    },
+    {
+     "t": "fill",
+     "q": "Thursday at 2? That ______ for me. (= is OK)",
+     "a": [
+      "works"
+     ],
+     "e": "That works for me."
     }
    ]
   }
@@ -2342,5 +3280,124 @@ window.DATA = {
    "a": 0,
    "e": "Saving time = a benefit."
   }
- ]
+ ],
+ "videos": {
+  "intro": "A step-by-step path from A2 to B1. Start with Step 1. Each week, choose 2-3 videos and practise speaking with them, not only listening.",
+  "method": [
+   "Watch once for the meaning (Vietnamese subtitles are OK the first time).",
+   "Watch again with English subtitles. Pause after each sentence and repeat it out loud (shadowing).",
+   "Choose 3 useful phrases and write them in My notes.",
+   "Record yourself on this site (Units → Speaking) using the 3 phrases."
+  ],
+  "steps": [
+   {
+    "h": "Step 1 · A2: copy and repeat",
+    "vi": "Bắt chước và lặp lại",
+    "items": [
+     {
+      "id": "shadow",
+      "title": "Shadowing practice by level",
+      "who": "ShadowingEnglish.com",
+      "url": "https://shadowingenglish.com/practice/level",
+      "level": "A2 → B1",
+      "kind": "Website",
+      "desc": "Short YouTube videos sorted by CEFR level, with a transcript sentence by sentence.",
+      "how": "Choose A2 first. Repeat each sentence 2-3 times, then move to B1 when it feels easy."
+     },
+     {
+      "id": "anxiety",
+      "title": "Beating Speaking Anxiety",
+      "who": "BBC Learning English",
+      "url": "https://www.bbc.co.uk/learningenglish/english/features/beating_speaking_anxiety",
+      "level": "A2 → B1",
+      "kind": "Video series",
+      "desc": "Short episodes with tips to feel more confident when you speak English.",
+      "how": "Watch one episode a week. Try the speaking task at the end of each episode."
+     },
+     {
+      "id": "eaw",
+      "title": "English at Work (cartoon series)",
+      "who": "BBC Learning English",
+      "url": "https://www.classcentral.com/course/youtube-english-at-work-53110",
+      "level": "A2 → B1",
+      "kind": "YouTube playlist",
+      "desc": "A funny office story: interviews, phone calls, complaints, meetings. Each episode is about 5 minutes.",
+      "how": "Pause after each key phrase and say it out loud. Act out the dialogue with your own name."
+     }
+    ]
+   },
+   {
+    "h": "Step 2 · B1: work topics",
+    "vi": "Chủ đề công việc",
+    "items": [
+     {
+      "id": "office",
+      "title": "Office English",
+      "who": "BBC Learning English",
+      "url": "https://www.bbc.co.uk/learningenglish/english/features/office-english",
+      "level": "B1",
+      "kind": "Video + transcript",
+      "desc": "Two hosts talk about real work situations: meetings, feedback, socialising, extra work.",
+      "how": "Read the transcript, underline 3 phrases, then answer the episode's question out loud for 1 minute."
+     },
+     {
+      "id": "bizhub",
+      "title": "Business English programmes",
+      "who": "BBC Learning English",
+      "url": "https://www.bbc.co.uk/learningenglish/english/business-english",
+      "level": "B1",
+      "kind": "Website",
+      "desc": "All BBC business English series in one place.",
+      "how": "Choose a topic from this week's lesson (e.g. customer service) and watch one video about it."
+     },
+     {
+      "id": "lefw",
+      "title": "Learning English for Work (podcast)",
+      "who": "BBC Learning English",
+      "url": "https://podcasts.apple.com/podcast/id1726947236",
+      "level": "B1",
+      "kind": "Podcast",
+      "desc": "Short episodes (about 8-10 minutes) for the car or the gym.",
+      "how": "Listen on the way to work. After each episode, say 3 sentences about it in English."
+     }
+    ]
+   },
+   {
+    "h": "Step 3 · B1: speak longer",
+    "vi": "Nói dài hơn, tự tin hơn",
+    "items": [
+     {
+      "id": "pet",
+      "title": "B1 Preliminary Speaking test (sample)",
+      "who": "Cambridge English",
+      "url": "https://www.youtube.com/watch?v=wv_nEUnhFFE",
+      "level": "B1",
+      "kind": "YouTube",
+      "desc": "Two real candidates do a full B1 speaking test. You can see what B1 speaking looks like.",
+      "how": "Pause after each question and give your own answer before you hear theirs."
+     },
+     {
+      "id": "6min",
+      "title": "6 Minute English",
+      "who": "BBC Learning English",
+      "url": "https://www.bbc.co.uk/programmes/p02pc9tn",
+      "level": "B1 → B2",
+      "kind": "Podcast + transcript",
+      "desc": "Interesting topics and new vocabulary in 6 minutes.",
+      "how": "Listen twice. Then explain the topic to your teacher in 1 minute."
+     },
+     {
+      "id": "bep",
+      "title": "Business English Pod",
+      "who": "Business English Pod",
+      "url": "https://www.businessenglishpod.com",
+      "level": "B1 → B2",
+      "kind": "Website + podcast",
+      "desc": "Dialogues for meetings, presentations, negotiations and phone calls.",
+      "how": "Start with topics from class (meetings, phone calls). Read the dialogue aloud with the audio."
+     }
+    ]
+   }
+  ]
+ }
 };

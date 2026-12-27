@@ -14,6 +14,7 @@
   if (!Array.isArray(S.att)) S.att = [];
   if (!S.cur || typeof S.cur !== "object") S.cur = {};
   if (!Array.isArray(S.notes)) S.notes = [];
+  if (!S.watched || typeof S.watched !== "object") S.watched = {};
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     if (window.Cloud && window.Cloud.user) window.Cloud.queueSave(S);
@@ -38,6 +39,7 @@
     const byId = new Map(S.notes.map((x) => [x.id, x]));
     (remote.notes || []).forEach((x) => { const l = byId.get(x.id); if (!l || (x.upd || 0) > (l.upd || 0)) byId.set(x.id, x); });
     S.notes = [...byId.values()].sort((a, b) => a.t - b.t);
+    Object.assign(S.watched, remote.watched || {});
   }
   function markToday() {
     const d = new Date().toISOString().slice(0, 10);
@@ -226,6 +228,7 @@
     if (r === "grammar") { setActive("grammar"); return grammarPage(a || "notes"); }
     if (r === "pron") { setActive("pron"); return pronPage(a || "pairs"); }
     if (r === "test") { setActive("test"); return testPage(); }
+    if (r === "videos") { setActive("units"); return videosPage(); }
     if (r === "notes") { setActive("notes"); return notesPage(a || "all"); }
     if (r === "account") { setActive("account"); return accountPage(); }
     if (r === "admin") { setActive("admin"); return adminPage(); }
@@ -284,6 +287,7 @@
     }).join("")}
       <a class="card" href="#/grammar"><span class="num">0${D.units.length + 1}</span><h3>Grammar</h3><span class="sub">${esc(D.grammar.vi)}</span><div class="muted small">${esc(D.grammar.title)}</div></a>
       <a class="card" href="#/pron"><span class="num">0${D.units.length + 2}</span><h3>Pronunciation</h3><span class="sub">phát âm</span><div class="muted small">Minimal pairs, word stress, read aloud</div></a>
+      ${D.videos ? `<a class="card" href="#/videos"><span class="num">${String(D.units.length + 3).padStart(2, "0")}</span><h3>Speaking videos</h3><span class="sub">video luyện nói A2 → B1</span><div class="muted small">${Object.keys(S.watched).length} of ${D.videos.steps.reduce((n, s) => n + s.items.length, 0)} done</div></a>` : ""}
     </div>`;
   }
   function unitsPage() {
@@ -656,6 +660,34 @@
 
 
 
+  /* ---------- speaking videos ---------- */
+  function videosPage() {
+    const V = D.videos; markToday();
+    const total = V.steps.reduce((n, s) => n + s.items.length, 0);
+    app.innerHTML = `<a class="back-link" href="#/units">← All units</a>
+      <div class="kicker" style="margin-top:18px">Speaking videos</div><div class="page-head"><h1>From A2 to B1</h1><span class="en">video luyện nói</span></div>
+      <p class="muted">${esc(V.intro)}</p>
+      <div class="out-card"><h3 style="margin-top:0">How to practise with a video</h3><ol class="vid-method">${V.method.map((m) => `<li>${esc(m)}</li>`).join("")}</ol></div>
+      <p class="small muted" id="vidcount" style="margin-top:18px">${Object.keys(S.watched).length} of ${total} done</p>
+      ${V.steps.map((st) => `<h2>${esc(st.h)} <small>${esc(st.vi)}</small></h2>
+        <div class="vid-list">${st.items.map((it) => `<div class="vid${S.watched[it.id] ? " done" : ""}" data-id="${it.id}">
+          <div class="vid-meta"><span class="tag">${esc(it.level)}</span><span class="muted small">${esc(it.kind)} · ${esc(it.who)}</span></div>
+          <h3><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a></h3>
+          <p class="small" style="margin:4px 0 6px">${esc(it.desc)}</p>
+          <p class="small muted" style="margin:0"><b>How:</b> ${esc(it.how)}</p>
+          <label class="vid-check small"><input type="checkbox" ${S.watched[it.id] ? "checked" : ""}> I practised with this</label>
+        </div>`).join("")}</div>`).join("")}`;
+    app.querySelectorAll(".vid").forEach((card) => {
+      const cb = card.querySelector("input"), id = card.dataset.id;
+      cb.onchange = () => {
+        if (cb.checked) S.watched[id] = Date.now(); else delete S.watched[id];
+        card.classList.toggle("done", cb.checked); save();
+        $("#vidcount").textContent = `${Object.keys(S.watched).length} of ${total} done`;
+      };
+      card.querySelector("h3 a").addEventListener("click", () => { markToday(); save(); });
+    });
+  }
+
   /* ---------- my notes ---------- */
   const unitLabel = (id) => { const u = unitById(id); return u ? `Unit ${u.num}` : "General"; };
   function notesPage(filter) {
@@ -815,6 +847,7 @@
             <div><h3>Vocabulary by unit</h3>${units.map(({ u, k, missing }) => `<div class="arow"><span>Unit ${u.num}: ${esc(u.title)}</span><b>${k}/${u.vocab.length}</b></div><div class="bar"><span style="width:${Math.round(k / u.vocab.length * 100)}%"></span></div>${missing.length && missing.length < u.vocab.length ? `<div class="muted small" style="margin:6px 0 12px">Not learned: ${missing.map(esc).join(", ")}</div>` : '<div style="height:12px"></div>'}`).join("")}</div>
             <div><h3>Best scores</h3>${bests.length ? bests.map(([k, v]) => `<div class="arow"><span>${esc(labelFor(k))}</span><b class="${v >= 80 ? "good" : v < 50 ? "low" : ""}">${v}%</b></div>`).join("") : '<p class="muted small">No tests yet.</p>'}
               ${(st.notes || []).some((n) => !n.del) ? `<h3 style="margin-top:20px">Student notes</h3>${(st.notes || []).filter((n) => !n.del).slice().reverse().slice(0, 30).map((n) => `<div class="note-card small"><div class="note-meta"><span class="tag">${unitLabel(n.u)}</span><span class="muted small">${new Date(n.upd || n.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></div><div class="note-text">${esc(n.text)}</div></div>`).join("")}` : ""}
+              ${D.videos ? `<h3 style="margin-top:20px">Speaking videos</h3>${(() => { const w = st.watched || {}; const all = D.videos.steps.flatMap((x) => x.items); const done = all.filter((it) => w[it.id]); return `<div class="arow small"><span>Practised</span><b>${done.length}/${all.length}</b></div>${done.map((it) => `<div class="arow small"><span>${esc(it.title)}</span><span class="muted">${new Date(w[it.id]).toLocaleDateString()}</span></div>`).join("")}`; })()}` : ""}
               <h3 style="margin-top:20px">Recordings</h3><div class="recs" data-uid="${x.uid}"><button class="btn ghost small" data-loadrec>Load recordings</button></div>
               ${most.length ? `<h3 style="margin-top:20px">Most missed</h3>${most.map((m) => `<div class="arow small"><span>${esc(m.q)} <span class="good">(${esc(m.a)})</span></span><b class="low">${m.n}×</b></div>`).join("")}` : ""}
               <h3 style="margin-top:20px">Test history</h3>${att.length ? att.slice(0, 30).map((a) => `<details class="att"><summary><span>${esc(labelFor(a.k))}</span><span><b class="${a.pct >= 80 ? "good" : a.pct < 50 ? "low" : ""}">${a.pct}%</b> <span class="muted small">${a.score}/${a.n}${a.dur ? " · " + mmss(a.dur) : ""} · ${new Date(a.t).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span></span></summary>
@@ -848,7 +881,7 @@
   $("#rateRange").oninput = (e) => { S.rate = +e.target.value; $("#rateVal").textContent = S.rate; save(); };
   $("#testVoice").onclick = () => say("Hello! Welcome to our office. Did you have a good trip?");
   $("#resetBtn").onclick = () => {
-    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], att: [], cur: {}, notes: S.notes, voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
+    if (confirm("Delete all progress saved on this device?")) { S = { known: {}, best: {}, days: [], log: [], att: [], cur: {}, notes: S.notes, watched: S.watched, voice: S.voice, rate: S.rate }; save(); dlg.close && dlg.close(); router(); }
   };
 
   router();
