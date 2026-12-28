@@ -3,72 +3,81 @@
  id: "t3", title: "Practice Test 3",
  reading: {
   p1: [
-   { text: "Gym members: From Monday, you will need to book classes online at least 24 hours before. You can no longer book at reception.", q: "What is changing?", o: ["the way members book classes", "the times of the classes", "the cost of the classes"], a: 0 },
-   { text: "Trang, Dad called. He's stuck at work and can't pick you up from your dance class. Take a taxi and he'll pay when you get home. Mum", q: "What should Trang do?", o: ["wait for her dad at the dance class", "get a taxi home", "call her dad at work"], a: 1 },
-   { text: "Lost: small black and white cat, answers to the name 'Milo'. Last seen near the park on Tran Phu Street. Reward offered. Please call 0905 123 456.", q: "Why has this notice been written?", o: ["to find a home for a cat", "to ask for help finding a pet", "to sell a cat"], a: 1 },
-   { text: "Please do not leave bags unattended. Any bags found will be removed by security staff.", q: "What does the sign say?", o: ["People should keep their bags with them.", "Security staff will look after your bags.", "Bags are not allowed in this area."], a: 0 },
-   { text: "Hey Ben, are you still OK to lend me your tent for the camping trip? If not, no problem, I can rent one from the shop near the campsite. Thanks, Dan", q: "What is Dan doing?", o: ["offering to lend Ben a tent", "checking if he can borrow something", "asking Ben to come camping"], a: 1 }
+   { text: "GREEN PARK GYM: From 1 May, places in all fitness classes must be reserved through our app. Reception staff will no longer be able to do this for you, but they're happy to show you how the app works.", q: "What is changing at the gym?", o: ["the number of classes members can attend", "the way members book their classes", "the hours when reception staff are available"], a: 1 },
+   { text: "Hi Ben, I've just realised I've still got your camera charger from the weekend. I'm not in college till Thursday. If you need it before then, my sister could drop it off tonight. Let me know! Ha", q: "What does Ha want Ben to do?", o: ["tell her if he needs the charger soon", "collect the charger from her sister", "lend her the charger until Thursday"], a: 0 },
+   { text: "These trousers may lose some colour the first few times they are washed. Wash separately in cold water. Do not leave in direct sunlight to dry.", q: "What does the label say about the trousers?", o: ["They should be washed before you first wear them.", "They could damage other clothes in the wash.", "They will dry best if you hang them in the sun."], a: 1 },
+   { text: "LOST: Grey cat with white feet, last seen near the post office on Sunday. She's shy and will probably run if you go near her, so please just call me straight away and I'll come. 0903 555 210", q: "What should people do if they see the cat?", o: ["take it to the post office and wait", "follow it and then phone the owner", "contact the owner without trying to catch it"], a: 2 },
+   { text: "Dear parents, Because of the weather forecast, Friday's trip to the farm will now take place next Wednesday. Children who have already paid needn't do anything. If your child can't come on the new date, we'll return your money.", q: "Who needs to contact the school?", o: ["parents whose children are unable to go next Wednesday", "parents who paid for the trip before the date changed", "parents who are worried about the weather on Friday"], a: 0 }
   ],
   p2: {
-   intro: "The people below all want to find a place to stay on holiday. Read the descriptions of eight places and decide which would be most suitable for each person.",
+   intro: "The people below all want to find a place to stay on holiday. Read the descriptions of eight places and decide which place would be most suitable for each person or group.",
    people: [
-    { n: "Hanh", d: "Hanh is travelling alone and wants to meet other travellers. She has a small budget and doesn't mind sharing a room." },
-    { n: "Mr and Mrs Binh", d: "Mr and Mrs Binh are celebrating their anniversary. They want somewhere quiet and romantic with a good restaurant and a sea view." },
-    { n: "Tuan", d: "Tuan is going with three friends to go surfing. They want to cook their own meals and be close to the beach." },
-    { n: "Sarah", d: "Sarah is a writer who needs a quiet place to work for a month. She needs fast internet and a desk." },
-    { n: "The Nguyen family", d: "The Nguyen family have two small children. They want a hotel with activities for kids and a swimming pool." }
+    { n: "Hanh", d: "Hanh is travelling alone for the first time and hopes to make friends while she's away. She has a small budget and wants to prepare her own meals. Her flight doesn't land until midnight." },
+    { n: "Mr and Mrs Binh", d: "Mr and Mrs Binh are celebrating thirty years of marriage. They want somewhere peaceful where they can see the sea from their room and have an excellent dinner without going out. They'll be arriving by train." },
+    { n: "Tuan", d: "Tuan and his three friends are going on a surfing holiday. They want to be as near the waves as possible, but they don't want to share their accommodation with strangers. They'd rather cook than eat in restaurants." },
+    { n: "Sarah", d: "Sarah is a writer who needs to finish a book. She's looking for somewhere quiet to live for a month, with good internet and beautiful walks nearby. She doesn't want to spend any time on housework." },
+    { n: "The Nguyen family", d: "The Nguyen family have two children who love swimming. The parents don't want to worry about the cost of food while they're there, and they'd like to go out alone one evening while somebody looks after the children." }
    ],
    texts: [
-    { t: "A. Sunrise Hostel", b: "Beds in shared rooms from just 150,000 dong a night. Our rooftop bar is the best place in town to make new friends." },
-    { t: "B. Ocean Pearl Hotel", b: "A peaceful hotel for adults only. Every room looks out over the bay, and our restaurant has won national awards." },
-    { t: "C. Beach House Apartments", b: "Two-bedroom apartments with full kitchens, just 50 metres from the waves. Surfboard storage available." },
-    { t: "D. Green Valley Homestay", b: "Stay with a local family in the hills. Home-cooked dinners every night. No Wi-Fi." },
-    { t: "E. Palm Resort", b: "Large pool with water slides, a kids' club with daily activities, and babysitting in the evenings." },
-    { t: "F. City Central Hotel", b: "Modern rooms in the heart of the city, close to shops and nightlife. Breakfast included." },
-    { t: "G. The Writer's Room", b: "Monthly rentals of calm studio flats with large desks and very fast Wi-Fi. Weekly cleaning included." },
-    { t: "H. Riverside Camping", b: "Bring your own tent or rent one of ours. Shared kitchen and showers. Perfect for nature lovers." }
+    { t: "A. Harbour Hotel", b: "Watch the fishing boats from your balcony in the heart of the old port. Our seafood restaurant is one of the best in town, and there's live music in the bar until 2 am every night. We offer free transport from the station." },
+    { t: "B. Green Valley Studios", b: "Modern studio flats among the rice fields, available for stays of three weeks or longer. Each has fast wifi and a large desk, and our staff clean it every Monday. Footpaths into the hills start from the front door. The nearest town is 20 minutes away." },
+    { t: "C. Surfers' Hostel", b: "Just steps from the beach, with beds in friendly rooms for six. Guests can borrow our boards free of charge. Breakfast is included and there are plenty of cheap cafés nearby, as we have no kitchen for guests. Reception is open from 8 am to 8 pm." },
+    { t: "D. Palm Bay Resort", b: "With three pools and a daily children's club, nobody gets bored here. The price covers breakfast, lunch and dinner in either of our restaurants. Babysitters are available until midnight if you book a day ahead. A free bus takes guests to the beach." },
+    { t: "E. Cliff House", b: "This small hotel has only eight rooms, all looking out over the bay. We don't accept guests under 14, so you can be sure of a restful stay. Our restaurant has won several prizes. Tell us when you're arriving and we'll meet you at the station." },
+    { t: "F. Backpackers' Corner", b: "Beds in shared rooms from 150,000 dong a night. There's a big kitchen for guests to use, and we organise a barbecue or quiz every evening so that people can get to know each other. Reception never closes, so arrive whenever you like." },
+    { t: "G. Wave Cabins", b: "Our wooden cabins each sleep four people and stand right on the sand. Every cabin has its own kitchen and an outdoor shower. The nearest supermarket is a kilometre away, so bring some food with you. Boards can be hired next door." },
+    { t: "H. The Lagoon Hotel", b: "A comfortable family hotel with a large pool and a playground. Our trained staff look after children between 9 am and 4 pm while parents relax. Breakfast is included, and there's a good choice of restaurants within walking distance." }
    ],
-   a: [0, 1, 2, 6, 4]
+   a: [5,4,6,1,3]
   },
   p3: {
    title: "Growing up between two languages",
-   text: "My mother is Vietnamese and my father is Australian, so I grew up speaking two languages. People often tell me how lucky I am, and they're right. But it wasn't always easy.\n\nWhen I was little, we lived in Melbourne. My mother spoke to me only in Vietnamese at home, while everyone else spoke English. At school, I was embarrassed when she called me in Vietnamese at the gate. I used to answer her in English so my friends wouldn't hear. Looking back, I feel bad about that.\n\nWhen I was twelve, we moved to Da Nang. Suddenly, everything was the opposite. My Vietnamese was good for talking at home, but I couldn't read or write it well. I had to work very hard at school, and I had extra lessons every evening for two years. It was exhausting, but my teachers were patient.\n\nNow I'm 22 and I work as a translator. I translate books from English into Vietnamese. I love finding the perfect word to show a feeling that exists in one language but not the other. My mother says she always knew I'd use both languages one day.\n\nMy advice to parents who speak two languages is this: don't give up, even if your children complain. They'll thank you later. I certainly do.",
+   text: "My mother is Vietnamese and my father is Australian. When people hear this, they usually tell me how lucky I am to have two languages. I smile and agree, but nobody who says it has ever asked me what it was like.\n\nI spent my early years in Melbourne. At home, my mother spoke to me only in Vietnamese, and I didn't think about it until I started school. Then one day she called me at the school gate and some boys copied the sound of her words. After that, I answered her in English whenever anyone could hear us. She never said a word about it. I wish she had, because what I remember now isn't the boys' laughter but the look on her face.\n\nWhen I was twelve, we moved to Da Nang. I imagined it would be simple, since I'd been speaking the language all my life. In fact, I knew the words for food, family and bedtime, but not the ones you need for a science lesson. My new classmates thought it was funny that someone who sounded like them couldn't read a menu. It took two years of evening classes before I stopped feeling like a visitor.\n\nToday I'm a translator. Friends imagine that I just change words from one language into the other, but that's the part a computer can do. What keeps me at my desk until midnight is a joke that only works in Vietnamese, or a feeling that English has no name for. I can spend an hour on a single line and still not be satisfied, and I wouldn't change that for anything.\n\nI now have a daughter of my own. Last week she asked me, in English, to stop speaking Vietnamese in front of her friends. I told her about her grandmother and the school gate. Then I carried on in Vietnamese.",
    qs: [
-    { q: "How did the writer feel about speaking Vietnamese as a young child in Melbourne?", o: ["proud", "embarrassed", "confused", "bored"], a: 1 },
-    { q: "What was difficult when the writer moved to Da Nang?", o: ["understanding people at home", "making friends at school", "reading and writing Vietnamese", "speaking English"], a: 2 },
-    { q: "What does the writer say about her extra lessons?", o: ["They were very tiring.", "They were too expensive.", "Her teachers were strict.", "She stopped after a few months."], a: 0 },
-    { q: "What does the writer enjoy about her job?", o: ["travelling between two countries", "choosing words carefully", "meeting famous writers", "working with her mother"], a: 1 },
-    { q: "What would the writer say to bilingual parents?", o: ["Let your children choose which language to speak.", "Only speak one language at home.", "Keep using both languages with your children.", "Send your children to a language school."], a: 2 }
+    { q: "What does the writer suggest about people who call her lucky?", o: ["They would like to speak two languages themselves.", "They don't realise that it was sometimes hard for her.", "They are only trying to be polite to her.", "They ask her too many questions about her childhood."], a: 1 },
+    { q: "How does the writer feel now about what happened at the school gate?", o: ["surprised that she still remembers it", "sorry that she hurt her mother", "angry with the boys who laughed", "proud of the way she behaved"], a: 1 },
+    { q: "When she moved to Da Nang, the writer discovered that", o: ["the science lessons were harder than in Melbourne.", "her classmates spoke differently from her mother.", "she was treated like any other student in the class.", "she knew less Vietnamese than she had thought."], a: 3 },
+    { q: "What does the writer enjoy most about being a translator?", o: ["being able to finish her work quickly by computer", "making her readers laugh with her own jokes", "finding ways to solve difficult language problems", "working late when everything is quiet"], a: 2 },
+    { q: "Why does the writer tell us about her daughter in the last paragraph?", o: ["to show that she doesn't want to repeat the past", "to explain why her daughter prefers English", "to suggest that children should choose their language", "to give an example of how schools have changed"], a: 0 }
    ]
   },
   p4: {
    title: "The four-day school week",
    paras: [
-    "In some parts of the world, schools have started to try something new: a school week of only four days. (1) Instead, the other four days are slightly longer.",
-    "The idea started in small country towns in the United States. (2) Closing on Fridays saved money on buses, heating and electricity.",
-    "Many students love the extra day. Some use it to rest, while others do sports, help their families or get part-time jobs. (3)",
-    "But not everyone agrees that it's a good idea. (4) They have to find someone to look after their children, which can be expensive.",
-    "Researchers are still trying to find out if students learn as much in four days. Early results are mixed. (5) Others have found that results drop slightly."
+    "Ask any student whether they'd like an extra day off every week, and you can probably guess the answer. For thousands of children in the United States, this is already real life. Their schools open from Monday to Thursday only. (1) By the end of the week, students have spent almost the same number of hours in class as everyone else.",
+    "The idea wasn't invented to make students happy. It began in small country towns where money was short and children often travelled for an hour or more to get to school. (2) The money that was saved could then be spent on books and teachers.",
+    "Schools soon noticed another advantage. In places far from big cities, it had always been difficult to find good teachers. (3) Some of them say they'd never go back to working five days, even for a higher salary.",
+    "Not everybody is pleased, though. Parents of teenagers don't usually complain, but it's a different story for families with younger children. (4) For some, paying a babysitter every Friday costs more than they can afford.",
+    "So do students learn as much as they did before? Researchers have been trying to find out, but their results don't all agree. (5) What seems to matter most is not the number of days, but how well the time in class is used."
    ],
-   options: ["A. Some studies show students get similar exam results.", "B. Students don't go to school on Fridays or Mondays.", "C. Teachers also say they have more time to plan lessons.", "D. Parents who work full-time say it causes problems.", "E. These schools needed to cut costs.", "F. The students wear uniforms on four days only.", "G. Most schools in Asia already do this.", "H. Exams are now held on Saturdays."],
-   a: [1, 4, 2, 3, 0]
+   options: [
+    "A. They have found that teenagers need more sleep than adults.",
+    "B. In some schools, exam marks went up slightly, while in others they fell.",
+    "C. That is why most students have to go to school on Saturdays.",
+    "D. To make up for this, lessons start earlier and finish later.",
+    "E. Now more of them were applying for jobs there, attracted by the long weekends.",
+    "F. With one day less, there was no need to run the buses or heat the buildings so often.",
+    "G. Somebody has to look after them while their parents are at work.",
+    "H. As a result, many of these schools have had to close."
+   ],
+   a: [3,5,4,6,1]
   },
   p5: {
    title: "The Great Wall of China",
-   text: "The Great Wall of China is one of the most famous buildings in the world. It was (1) ___ over many centuries to protect China from enemies. Contrary to (2) ___ belief, you cannot see it from space with your eyes. Every year, millions of tourists (3) ___ the wall, and some sections can get very crowded. If you want to avoid the crowds, it's a good (4) ___ to go early in the morning or visit a less famous part. Remember to wear comfortable shoes, because some parts are very (5) ___ and difficult to climb. Most visitors agree that the amazing views are (6) ___ the effort.",
+   text: "Many people believe that the Great Wall of China can be seen from space, but this isn't actually (1) ___. Although it is thousands of kilometres long, it is quite narrow, and its colour is similar to the ground around it. In fact, it isn't even one wall. Different rulers built different sections over a (2) ___ of about two thousand years, mainly to protect their land from (3) ___. Today, some parts have been repaired and receive millions of visitors a year, while others are slowly falling (4) ___. If you'd rather avoid the crowds, it's worth (5) ___ the effort to reach one of the quieter sections. The path can be steep, so wear strong shoes and (6) ___ sure you carry enough water. The views from the top are unforgettable.",
    qs: [
-    { o: ["built", "made", "done", "put"], a: 0 },
-    { o: ["popular", "common", "usual", "normal"], a: 0 },
-    { o: ["travel", "visit", "go", "arrive"], a: 1 },
-    { o: ["thought", "plan", "idea", "way"], a: 2 },
-    { o: ["high", "tall", "steep", "long"], a: 2 },
-    { o: ["worth", "value", "good", "deserve"], a: 0 }
+    { o: ["true", "serious", "sure", "honest"], a: 0 },
+    { o: ["moment", "period", "length", "date"], a: 1 },
+    { o: ["accident", "competition", "attack", "argument"], a: 2 },
+    { o: ["back", "through", "behind", "down"], a: 3 },
+    { o: ["giving", "making", "having", "doing"], a: 1 },
+    { o: ["make", "do", "take", "keep"], a: 0 }
    ]
   },
   p6: {
    title: "A message to a friend",
-   text: "Hi Lily,\nGuess what? I've (1) ___ chosen for the school drama show! I'm going to play the main character, (2) ___ is a young detective. Rehearsals start next week, so I'll be very busy. I'm a bit nervous because I've (3) ___ acted in front of so many people before. The show is (4) ___ the 20th of May at 7 pm. I'd love it (5) ___ you could come. Tickets are free, but you need to book them (6) ___ advance.\nLove,\nMinh Anh",
-   a: [["been"], ["who"], ["never"], ["on"], ["if"], ["in"]]
+   text: "Hi Lily,\nGuess what? I've (1) ___ chosen for the main part in the college play! I'm playing a detective (2) ___ job is to find a stolen painting. I didn't expect to get the part because I'd (3) ___ acted in front of an audience before, not even at primary school. We rehearse every evening, so I'm (4) ___ tired that I fell asleep in maths yesterday! The show is on 20 May and I'd love you to come. Tickets are free, but you have (5) ___ book them online. If you like, you could stay at my house afterwards instead (6) ___ taking the late bus home. My mum says it's fine. Let me know as soon as you can!\nLove,\nMinh Anh",
+   a: [["been"],["whose"],["never"],["so"],["to"],["of"]]
   }
  },
  writing: {

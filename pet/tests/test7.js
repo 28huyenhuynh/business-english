@@ -3,72 +3,81 @@
  id: "t7", title: "Practice Test 7",
  reading: {
   p1: [
-   { text: "Bakery: Fresh bread every morning from 6 am. Order birthday cakes at least three days in advance.", q: "What does the sign say about birthday cakes?", o: ["They are made fresh every morning.", "You need to order them a few days before.", "They are only available after 6 am."], a: 1 },
-   { text: "Son, the plumber can't come today. He'll come on Thursday instead. Please don't use the shower in the upstairs bathroom until then. Dad", q: "What should Son do?", o: ["call the plumber on Thursday", "use a different shower", "repair the shower himself"], a: 1 },
-   { text: "Students who need extra help with maths can attend free classes in Room 8 on Tuesday lunchtimes. No need to sign up.", q: "What does the notice say?", o: ["Students must register for the extra classes.", "The extra classes cost a small amount.", "Students can just go to the classes."], a: 2 },
-   { text: "Hey Ly, I'm going to be about 15 minutes late. The traffic is terrible! Order me an iced tea and I'll pay you back. Hoa", q: "What does Hoa want Ly to do?", o: ["wait for her before ordering", "buy her a drink", "pay for the whole meal"], a: 1 },
-   { text: "Hotel guests: Breakfast is served on the 2nd floor from 6.30 to 9.30. Room service breakfast is available for an extra charge.", q: "What does the hotel information say?", o: ["Breakfast in your room costs more.", "Breakfast is served in every room.", "Breakfast finishes at 6.30."], a: 0 }
+   { text: "SWEET MOMENTS BAKERY: Birthday cakes must be ordered at least three days in advance. For cakes with a photo on top, please allow a week. We ask for half the price when you order.", q: "What should customers do if they want a cake with a photo?", o: ["order it seven days before they need it", "bring the photo to the shop three days before", "pay the full price when they order it"], a: 0 },
+   { text: "Hi Kim, thanks for offering to look after Mimi while I'm away! She's had her dinner, so please don't believe her if she says she's hungry. Just make sure she's in from the garden before you lock up. Hoa", q: "What does Hoa want Kim to do?", o: ["give the cat something to eat later", "let the cat go out into the garden", "check that the cat is inside the house"], a: 2 },
+   { text: "SCIENCE BUILDING: Students may only use this laboratory when a teacher is present. If you need to collect something you have left inside, ask at the office on the ground floor.", q: "What is this notice telling students?", o: ["They can leave their things in the laboratory.", "They can't go into the laboratory on their own.", "They should wait for their teacher at the office."], a: 1 },
+   { text: "From: Lakeside Hotel\nWe're looking forward to your stay. As you're arriving after 10 pm, when reception is closed, your key will be in the box beside the front door. We'll text you the code for the box on the day.", q: "Why has the hotel sent this message?", o: ["to say that the guest can't arrive after 10 pm", "to ask what time the guest is going to arrive", "to explain how the guest can get into the hotel"], a: 2 },
+   { text: "Runners wanted! We meet outside the park café every Tuesday at 6 pm, whatever the weather. We're not fast, and nobody gets left behind. Just turn up: there's no need to tell us you're coming.", q: "The message says that people who want to join the group", o: ["needn't come if the weather is bad.", "don't have to be good at running.", "should contact the group before they come."], a: 1 }
   ],
   p2: {
-   intro: "The people below all want to find a part-time job. Read the descriptions of eight jobs and decide which would be most suitable for each person.",
+   intro: "The people below all want to find a part-time job. Read the descriptions of eight jobs and decide which job would be most suitable for each person.",
    people: [
-    { n: "Duong", d: "Duong is a university student who loves children. He can only work on weekend mornings and would like to use his English." },
-    { n: "Lily", d: "Lily wants a job where she can be active and outdoors. She enjoys sport and is free most afternoons." },
-    { n: "Tri", d: "Tri is good with computers and wants to work from home in the evenings. He'd like to earn at least 100,000 dong an hour." },
-    { n: "Yen", d: "Yen loves food and wants to learn how to cook in a professional kitchen. She can work evenings." },
-    { n: "Thanh", d: "Thanh is quiet and loves books. He wants a calm job in a peaceful place and doesn't mind working on Sundays." }
+    { n: "Duong", d: "Duong is training to be a primary school teacher and wants some experience with children. He'd like to use his English at work. He has lectures all week, so he's only free at weekends." },
+    { n: "Lily", d: "Lily wants a job that will keep her fit and allow her to be outside. She doesn't mind working alone, but she can't work in the mornings. She'd prefer something she can start immediately." },
+    { n: "Tri", d: "Tri is good at solving computer problems and patient when he explains things. He lives a long way from the city, so he wants to work from home. He can work in the evenings but not during the day." },
+    { n: "Yen", d: "Yen's dream is to open her own restaurant. She has no experience but wants to learn from professional cooks, and she hopes to move on to a better job in the same company. She's free every evening." },
+    { n: "Thanh", d: "Thanh is a quiet person who doesn't enjoy dealing with customers. He loves books and likes to keep things in order. He needs a job with the same hours every week so that he can plan his studies." }
    ],
    texts: [
-    { t: "A. Kitchen assistant", b: "Help our chefs prepare food in a busy restaurant. No experience needed, we'll train you. Evening shifts, 5-11 pm." },
-    { t: "B. Library helper", b: "Put books back on shelves and help visitors find what they need. Saturday and Sunday shifts available." },
-    { t: "C. Website tester", b: "Check websites for problems from your own computer. Choose your own hours. 120,000 dong per hour." },
-    { t: "D. Tennis coach assistant", b: "Help our coaches with children's tennis classes in the park, Monday to Friday, 2-5 pm." },
-    { t: "E. English club leader", b: "Lead fun English games for kids aged 6-10 on Saturday and Sunday mornings. Good English required." },
-    { t: "F. Call centre", b: "Answer customer calls in our office. Full training. Night shifts available." },
-    { t: "G. Delivery rider", b: "Deliver food around the city by motorbike. Work any time. Pay depends on the number of orders." },
-    { t: "H. Café waiter", b: "Serve drinks in our busy café near the university. Weekday mornings only." }
+    { t: "A. City Library", b: "After we close our doors at 7 pm, hundreds of returned books have to be put back in the right place. We're looking for a careful person to do this every Monday, Wednesday and Friday until 9 pm." },
+    { t: "B. HelpDesk Online", b: "When people's laptops stop working, they call us. You'll talk to them by video and guide them through each step until the problem is solved. Work from anywhere with a good internet connection, from 6 to 10 pm." },
+    { t: "C. Happy Days Nursery", b: "Do you love small children? Help our teachers to prepare activities and serve lunch to three- and four-year-olds from Monday to Friday. Many of our families are from other countries, so good English is an advantage." },
+    { t: "D. Tech World", b: "We're looking for friendly sales assistants for our new computer store in the city centre. You'll explain our products to customers and help them to choose the right one. Evening and weekend work available. Training starts next month." },
+    { t: "E. Paws and Walks", b: "Our customers are out at work all day, so their dogs need you! Take up to three dogs at a time around the city's parks between 2 and 6 pm. Good walking shoes are essential. We're very busy and need someone this week." },
+    { t: "F. Little Stars", b: "We need cheerful people to teach songs and games in English to groups of six- to ten-year-olds on Saturday and Sunday mornings. You'll work beside an experienced teacher, who will give you plenty of advice. Students are welcome to apply." },
+    { t: "G. Saigon Garden", b: "Our busy kitchen needs an assistant from 5 to 10 pm. You'll begin by washing vegetables, but our chefs are happy to teach anyone who wants to learn. Two of them started in this job themselves. No experience required." },
+    { t: "H. Corner Bookshop", b: "If you can talk about books all day, come and join us. You'll help our customers to choose what to read and keep the shelves tidy. Your hours will change from week to week, and will include some weekends." }
    ],
-   a: [4, 3, 2, 0, 1]
+   a: [5,4,1,6,0]
   },
   p3: {
    title: "The day I met my favourite writer",
-   text: "I have loved books since I was a child, and my favourite writer has always been Nguyen Minh Chau. I've read every one of his novels at least three times. So when I saw that he was coming to a bookshop in my city to sign books, I was incredibly excited.\n\nThe event started at 2 pm, but I arrived at 10 am. I wanted to be first in the queue. To my surprise, there were already about fifty people there! I waited for six hours in the heat, holding my oldest and most loved copy of his first book.\n\nWhen it was finally my turn, I suddenly couldn't speak. I had planned to tell him how much his books meant to me, but my mind went completely empty. He smiled, signed my book and asked me my name. I told him, and then I said, 'Thank you,' and walked away. I felt so stupid.\n\nBut then something unexpected happened. As I was leaving, his assistant ran after me. She said the writer had noticed how old my book was and wanted to give me a copy of his new novel, which wasn't in the shops yet.\n\nI still have both books on my shelf. I never told him what I wanted to say, but maybe he understood anyway.",
+   text: "I was fifteen when I read my first book by Nora Bell. I'd found it on a bus. I read it twice that weekend, and by the end of the year I'd read everything she'd ever written. So when I saw that she was coming to a bookshop in my city, I put the date in my diary in red and spent a fortnight planning what to say to her.\n\nI got there two hours early. There were already sixty people in front of me, all holding the same book, and I remember feeling slightly annoyed. It hadn't occurred to me that she might belong to other people as well. When she finally walked in, she was smaller and older than in her photo, and she had a terrible cold.\n\nShe read to us for ten minutes and then answered questions. Someone asked where she got her ideas. I'd expected something magical. Instead, she said that she sat down at eight every morning, whether she had an idea or not, and that most of what she wrote before lunch went in the bin. People laughed, but I don't think she was joking.\n\nWhen my turn came, all my beautiful sentences disappeared. I pushed the book towards her and said, 'I found you on a bus.' She put down her pen. She asked which bus, where I'd been going, and whether I'd liked the ending, because she never had. We talked for perhaps two minutes. Then she wrote something, closed the book and gave it back to me.\n\nI didn't look until I was outside. It said, 'For Linh, who should write down what happened on that bus.' I'd love to tell you that I went home and wrote a prize-winning novel. In fact it took me six years to finish one short story, and most of it went in the bin. But I was at my desk at eight this morning, and I'll be there tomorrow.",
    qs: [
-    { q: "Why did the writer arrive so early?", o: ["She had the wrong time.", "She wanted to be at the front.", "She wanted to buy books first.", "She was meeting friends there."], a: 1 },
-    { q: "What surprised the writer when she arrived?", o: ["The shop was closed.", "Many people were already waiting.", "The writer was already there.", "It was very hot."], a: 1 },
-    { q: "What happened when the writer met the author?", o: ["She talked to him for a long time.", "She forgot to bring her book.", "She was unable to say what she had planned.", "She asked him many questions."], a: 2 },
-    { q: "Why did the assistant follow the writer?", o: ["to give her a present", "to return her book", "to ask her to leave", "to take her photo"], a: 0 },
-    { q: "How does the writer feel now about the meeting?", o: ["She is still embarrassed and angry.", "She thinks the author may have understood her feelings.", "She wishes she hadn't gone.", "She wants to meet him again soon."], a: 1 }
+    { q: "How did the writer feel as she waited in the bookshop?", o: ["She was worried that there wouldn't be enough books.", "She didn't like sharing her favourite author with others.", "She was angry because the author arrived late.", "She was pleased to meet people with the same interest."], a: 1 },
+    { q: "What did the writer learn from Nora Bell's answer about ideas?", o: ["It's important to keep everything you write.", "Writers often find their own books funny.", "Writing is mostly a matter of regular hard work.", "Good ideas usually come early in the morning."], a: 2 },
+    { q: "What happened when the writer spoke to Nora Bell?", o: ["She forgot what she had planned to say.", "She asked for advice about becoming a writer.", "She gave her a book she had found on a bus.", "She told her that she didn't like the ending."], a: 0 },
+    { q: "What does the writer say about her own writing?", o: ["She has won a prize for one of her stories.", "She gave it up after six years of trying.", "She started as soon as she got home that day.", "She has kept working at it although progress is slow."], a: 3 },
+    { q: "What would be another good title for this article?", o: ["Why you should never meet your heroes", "How I became a famous novelist", "The secret of finding great ideas", "A few words that changed my mornings"], a: 3 }
    ]
   },
   p4: {
    title: "The rise of electric motorbikes",
    paras: [
-    "In many Asian cities, the motorbike is the most popular way to get around. Now, more and more people are choosing electric models. (1)",
-    "One of the main reasons is cost. Electricity is much cheaper than petrol. (2) Electric motorbikes also need fewer repairs because they have fewer moving parts.",
-    "They are also much quieter than petrol motorbikes. (3) Some people even say the city sounds different now.",
-    "However, there are still some problems. Batteries can take several hours to charge. (4) And in some places, there aren't enough charging stations.",
-    "Companies are working hard to solve these problems. (5) Experts believe that within ten years, most new motorbikes sold in Vietnam will be electric."
+    "Stand at a busy crossroads in Hanoi or Bangkok at six in the evening and you'll have to shout to be heard. In cities like these, millions of people depend on motorbikes to get around. (1) But that could soon change, because more and more riders are choosing electric ones.",
+    "It isn't hard to see why. An electric motorbike makes very little noise and produces no smoke. (2) Charging the battery at home costs much less than filling up with petrol, and there are fewer parts that can go wrong.",
+    "So why hasn't everyone bought one? Many people say they're worried that the battery will run out in the middle of a journey. (3) In fact, most people in cities ride less than thirty kilometres a day, and a full battery will usually take them at least twice as far.",
+    "A more serious problem is where to charge it. If you live in a house, you can simply use the electricity there. (4) One company has found a clever answer to this: riders stop at a small station, take out the empty battery and put in a full one. It takes less than a minute.",
+    "There's one more thing that designers have had to think about. People crossing the road are used to listening for traffic. (5) For this reason, some of the newest models play a soft sound when they're moving slowly."
    ],
-   options: ["A. This means streets are less noisy, especially at night.", "B. Some new batteries can now be changed in less than a minute.", "C. In Vietnam, sales have grown by over 30% in the last two years.", "D. Most electric motorbikes are imported from Europe.", "E. Some riders say they save half of what they used to spend each month.", "F. Bicycles are also becoming more popular.", "G. Many people also worry that the battery will run out during a long journey.", "H. Petrol prices have stayed the same for many years."],
-   a: [2, 4, 0, 6, 1]
+   options: [
+    "A. It's also cheaper to run than an ordinary one.",
+    "B. The first electric motorbike was built more than a hundred years ago.",
+    "C. This fear is understandable, but there's usually no need for it.",
+    "D. That's why most of them prefer to travel by bus.",
+    "E. The noise and dirty air they cause have seemed impossible to avoid.",
+    "F. For people on the tenth floor of a block of flats, however, it's much more difficult.",
+    "G. They have to pass a test before they are allowed to ride one.",
+    "H. If a motorbike is almost silent, they may not realise it's coming."
+   ],
+   a: [4,0,2,5,7]
   },
   p5: {
    title: "A famous friendship",
-   text: "In 2015, a man in Brazil found a small penguin covered in oil on the beach near his home. He cleaned the bird and (1) ___ it fish every day until it was strong again. Then he let it go back into the sea. But a few months later, the penguin (2) ___ back. Since then, it has visited the man every year, swimming thousands of kilometres to (3) ___ him. Scientists say this is very unusual (4) ___ penguins normally stay close to their own groups. The story has (5) ___ people all over the world. It shows that a small act of kindness can (6) ___ a big difference.",
+   text: "The writers C.S. Lewis and J.R.R. Tolkien first met in 1926, when they were both teaching at Oxford University. They didn't get (1) ___ well at first, but they soon discovered that they (2) ___ a love of old stories. For many years they met every week with a group of friends to read their work aloud. The others would then give their honest (3) ___, which wasn't always kind! Tolkien was never satisfied with what he wrote, and he often felt like giving (4) ___. It was Lewis who (5) ___ him to finish The Lord of the Rings, which took more than twelve years. Tolkien later said that without his friend's support, he would never have (6) ___ the end of the book.",
    qs: [
-    { o: ["fed", "ate", "cooked", "served"], a: 0 },
-    { o: ["brought", "came", "turned", "went"], a: 1 },
-    { o: ["look", "see", "watch", "notice"], a: 1 },
-    { o: ["because", "although", "so", "unless"], a: 0 },
-    { o: ["moved", "pushed", "felt", "touched"], a: 3 },
-    { o: ["do", "make", "have", "give"], a: 1 }
+    { o: ["over", "by", "up", "on"], a: 3 },
+    { o: ["divided", "shared", "joined", "connected"], a: 1 },
+    { o: ["belief", "mind", "opinion", "thought"], a: 2 },
+    { o: ["up", "away", "out", "back"], a: 0 },
+    { o: ["insisted", "suggested", "encouraged", "demanded"], a: 2 },
+    { o: ["come", "got", "arrived", "reached"], a: 3 }
    ]
   },
   p6: {
    title: "Email to a host family",
-   text: "Dear Mr and Mrs Brown,\nMy name is Khoa and I'm going to stay with you (1) ___ two weeks in July. I'm really looking forward to it! I'm 17 and I live in Hue (2) ___ my parents and my younger sister. I love playing football and I'm also interested (3) ___ photography. I've (4) ___ been to England before, so everything will be new for me. Could you tell me what the weather is usually like in July? I don't know (5) ___ clothes to bring. I hope we (6) ___ get to know each other well.\nBest wishes,\nKhoa",
-   a: [["for"], ["with"], ["in"], ["never"], ["what", "which"], ["will", "can"]]
+   text: "Dear Mr and Mrs Evans,\nThank you very much (1) ___ agreeing to let me stay with you in July. I'm really looking forward to meeting you all. I'm seventeen and I live with my parents and my grandmother, (2) ___ taught me to cook. I'd love to make a Vietnamese dinner for you one evening! I should tell you that I'm allergic (3) ___ nuts, but I can eat everything else. My plane lands at 3.15 pm on the 4th. Could you tell me (4) ___ to get to your house from the airport? I've never travelled abroad on (5) ___ own before, so I'm a little nervous. Is there anything special that I (6) ___ bring with me?\nBest wishes,\nNgan",
+   a: [["for"],["who"],["to"],["how"],["my"],["should","must","can","could"]]
   }
  },
  writing: {

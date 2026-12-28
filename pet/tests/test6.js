@@ -3,72 +3,81 @@
  id: "t6", title: "Practice Test 6",
  reading: {
   p1: [
-   { text: "To all residents: The lift will be out of service on Tuesday from 9 am to 3 pm for repairs. We apologise for any inconvenience.", q: "What does the notice tell residents?", o: ["The lift will not work for part of Tuesday.", "The lift needs repairing every Tuesday.", "Residents should report problems with the lift."], a: 0 },
-   { text: "Quang, I've left the money for the electricity bill on the kitchen table. Can you pay it at the post office before Friday? Otherwise we'll have to pay extra. Huong", q: "Why has Huong written this message?", o: ["to ask Quang to lend her some money", "to remind Quang to pay a bill on time", "to tell Quang the bill is more expensive"], a: 1 },
-   { text: "Running club: Beginners welcome! We meet outside the sports centre every Saturday at 6.30 am. No need to book, just turn up.", q: "What does the advertisement say?", o: ["Only experienced runners can join.", "You must book a place before Saturday.", "Anyone can come without arranging it first."], a: 2 },
-   { text: "Hi Kim, I've just realised I took your notebook home by mistake after class. I'll bring it tomorrow. Sorry! Do you need it tonight? I could drop it at your flat. Bao", q: "What is Bao offering to do?", o: ["take the notebook to Kim's home", "copy Kim's notes for her", "buy Kim a new notebook"], a: 0 },
-   { text: "Museum shop: All items can be returned within 14 days if you have your receipt. Sale items cannot be returned.", q: "What does the sign say?", o: ["You can return anything within two weeks.", "You can't return things you bought cheaply in the sale.", "Receipts are only needed for sale items."], a: 1 }
+   { text: "THE LIFT IS OUT OF ORDER. An engineer is expected on Tuesday morning. Anyone who is unable to use the stairs should ring the bell, and a member of staff will bring you what you need.", q: "What does this notice say?", o: ["The lift will be working again before Tuesday.", "People should ring the bell if they want to use the lift.", "Help is available for people who can't climb the stairs."], a: 2 },
+   { text: "Hi Vy, I can't find my blue jacket anywhere. I was sure I'd left it at your place after the party, but maybe it was at Tam's. Before I bother him, could you have a quick look in your hall? Thanks! Nga", q: "What does Nga want Vy to do?", o: ["check if the jacket is in her home", "ask Tam if he has seen the jacket", "bring the jacket to the party"], a: 0 },
+   { text: "COLLEGE CANTEEN: From next week we will no longer provide paper cups. Bring your own cup and pay 5,000 dong less for any hot drink. Cups can also be bought at the till.", q: "What is the canteen telling students?", o: ["They'll have to pay more for hot drinks.", "They can save money by bringing a cup.", "They'll get a free cup with a hot drink."], a: 1 },
+   { text: "From: Hung\nSubject: Sunday's walk\nIt looks like we'll have rain on Sunday, but not until the afternoon. Rather than cancel, let's meet at 7 instead of 9 and finish before lunch. Tell me if that's too early for you.", q: "Why has Hung written this email?", o: ["to suggest starting the walk earlier", "to ask what people want to do about lunch", "to say the walk may have to be cancelled"], a: 0 },
+   { text: "PHOTOGRAPHY COMPETITION: Open to all students at this school. Send us up to three photos you have taken this year. Pictures that have already won a prize elsewhere cannot be accepted.", q: "Which photo could a student enter in the competition?", o: ["one that won a prize at another school", "one taken last year that nobody has seen", "one that lost in a different competition this year"], a: 2 }
   ],
   p2: {
-   intro: "The people below all want to go to a festival. Read the descriptions of eight festivals and decide which would be most suitable for each person.",
+   intro: "The people below all want to go to a festival. Read the descriptions of eight festivals and decide which festival would be most suitable for each person.",
    people: [
-    { n: "Phuong", d: "Phuong loves rock music and wants to camp at the festival for the whole weekend with her friends." },
-    { n: "Mr Tan", d: "Mr Tan wants to take his parents, who are in their seventies, to a calm event where they can sit down and enjoy traditional music." },
-    { n: "Eva", d: "Eva is a vegetarian who loves trying food from different countries. She wants a festival in the city centre that she can reach by metro." },
-    { n: "Khai", d: "Khai is interested in film-making and would like to attend talks and workshops by professionals." },
-    { n: "Ngoc", d: "Ngoc has two children aged 6 and 8. She wants an outdoor festival with activities for kids, and it must be free." }
+    { n: "Phuong", d: "Phuong and her friends love rock music and want to spend the whole weekend at a festival, sleeping there if possible. They don't have much money, so they'd like to pay less by helping the organisers for a few hours." },
+    { n: "Mr Tan", d: "Mr Tan wants to take his parents, who are in their seventies, to hear some traditional music. They can't stand for long or walk very far, and they'd prefer to be home before dark." },
+    { n: "Eva", d: "Eva is a vegetarian who enjoys trying dishes from different countries. She'd love to learn how to make one herself. She doesn't have a car, so she needs a festival that's easy to reach by public transport." },
+    { n: "Khai", d: "Khai has made several short films with his phone. He wants to get advice on his work from people in the film business, and to meet others of his age with the same interest." },
+    { n: "Ngoc", d: "Ngoc is looking for a day out with her children, aged six and eight. They like making things and being outdoors. She doesn't want to pay for tickets, and she'd like to take their own picnic." }
    ],
    texts: [
-    { t: "A. Street Food Week", b: "Over 100 stalls with dishes from 25 countries, including a large area for vegetarian and vegan food. In the central square, two minutes from the metro." },
-    { t: "B. Folk Music Evenings", b: "Traditional Vietnamese music performed in a beautiful old theatre. Comfortable seats and tea served during the break." },
-    { t: "C. Family Fun Day", b: "Face painting, games and a puppet show in Le Van Tam Park. Entry is free for everyone." },
-    { t: "D. Loud & Live", b: "Three days of the country's best rock bands on a farm outside the city. Bring a tent; camping is included in the ticket." },
-    { t: "E. Short Film Festival", b: "Watch 50 short films from young directors. Tickets 50,000 dong per film." },
-    { t: "F. Jazz on the River", b: "Enjoy jazz on a boat. Standing only. Not suitable for children." },
-    { t: "G. Lights & Lanterns", b: "Thousands of lanterns in the old town. Very crowded, so not recommended for elderly people or young children." },
-    { t: "H. Film Makers' Weekend", b: "Directors and camera operators share their experience in talks and hands-on sessions. Bring your own phone or camera." }
+    { t: "A. City Sounds", b: "Rock, jazz and pop bands play in twenty cafés and squares around the city centre all weekend. Most of the concerts are free, and all of them end by midnight. There are several cheap hotels in the area, but book early." },
+    { t: "B. World on a Plate", b: "Cooks from thirty countries prepare their favourite food in front of you. There are plenty of choices for people who don't eat meat or fish. Join one of our short classes and take home a new skill. Right next to Central metro station." },
+    { t: "C. Young Directors' Weekend", b: "If you're between 16 and 24 and enjoy making films, this is for you. Bring something you've already made, however short, and professional directors will tell you what works and what doesn't. There's a party on Saturday evening for everyone taking part." },
+    { t: "D. Cinema Under the Stars", b: "Bring a blanket and watch prize-winning films in the park on five warm summer evenings. Families are welcome, and there's a cartoon for younger viewers at seven. Tickets are cheaper if you buy them before 1 June." },
+    { t: "E. Kites and Colours", b: "Watch hundreds of kites fill the sky above Long Beach, then make and fly your own with the help of our friendly team. Entrance and materials are free. There's no café, but there are tables under the trees for anyone who brings food." },
+    { t: "F. Rock the Valley", b: "Thirty bands on three stages from Friday night to Sunday evening. The ticket includes a place for your tent beside the river. Work for four hours in our car park or kitchens and you'll get your ticket for half the usual price." },
+    { t: "G. Lantern Nights", b: "When the sun goes down, the old town is lit by thousands of paper lanterns. Follow the two-kilometre path along the river and stop to listen to traditional musicians on the way. Food is sold at stalls along the route until 11 pm." },
+    { t: "H. Voices of the River", b: "Enjoy an afternoon of songs that have been sung in these villages for hundreds of years. There are chairs for everyone, and a small electric bus runs from the gate to the stage. The last performance finishes at 4 pm." }
    ],
-   a: [3, 1, 0, 7, 2]
+   a: [5,7,1,2,4]
   },
   p3: {
    title: "My life as a night-shift nurse",
-   text: "Most people are going to bed when I start work. I'm a nurse at a big hospital in Ho Chi Minh City, and for the past three years I've worked nights, from 9 pm to 7 am.\n\nWhen I first started, I found it very hard. My body didn't want to sleep during the day, and I felt tired all the time. My friends would invite me to lunch or coffee, but that was the middle of my 'night'. I missed a lot of birthday parties, and I sometimes felt lonely.\n\nOver time, I found ways to cope. I bought thick curtains so my bedroom is completely dark, and I wear earplugs because the street outside is noisy. I also stopped drinking coffee after midnight. Now I sleep from 8 am until 3 pm, and I feel fine.\n\nPeople often ask me why I don't change to day shifts. The truth is, I like working at night. The hospital is quieter, and I have more time to talk to patients, especially the ones who can't sleep because they're worried. I feel I can really help them.\n\nThe night team is also very close. We share food at 3 am and laugh a lot. My colleagues have become some of my best friends. I don't think I'll do this job forever, but for now, I'm happy.",
+   text: "At nine in the evening, when my neighbours are choosing what to watch on television, I'm looking for my shoes. I'm a nurse in a large hospital, and for the past three years I've worked nights. When I tell people this, they pull the kind of face you'd make at someone with a broken leg.\n\nI understand why. For the first few months I felt as if I were living in a different country from my friends. They sent me photos of birthday lunches that I'd slept through. I'd lie in bed at midday listening to motorbikes and drills, so tired that I once put my phone in the fridge. I bought thick curtains and stopped drinking coffee after midnight, and slowly my body gave in. But it was a full year before I could honestly say I felt well.\n\nSo why didn't I ask to change? I nearly did. I'd even written the email. Then one night I was checking on an old man who couldn't sleep, and he began to tell me about the boat he'd built with his brother. During the day, a nurse on my floor has perhaps five minutes for each patient. That night I had forty. He told me things that he hadn't told his doctors, including that he'd stopped taking one of his tablets. I went back to my desk and deleted the email.\n\nThere's something else, too. At three in the morning, when the corridors are quiet, whoever is on duty sits down together and shares whatever they've brought from home. We're a strange group: a doctor who writes poems, a cleaner who knows everything about football. I doubt we'd have become friends if we'd met in daylight.\n\nI don't imagine I'll do this for ever. My knees already complain, and I'd like to have children one day. But when people pull that face, I no longer try to explain. I just say, 'You should hear the stories.'",
    qs: [
-    { q: "What was difficult for the writer at the beginning?", o: ["the patients", "sleeping in the daytime", "getting to the hospital", "learning new skills"], a: 1 },
-    { q: "Why did the writer sometimes feel lonely?", o: ["She couldn't go to social events.", "Her colleagues were unfriendly.", "She lived alone.", "She had moved to a new city."], a: 0 },
-    { q: "What has helped the writer sleep better?", o: ["drinking warm milk", "moving to a quieter street", "making her room dark", "going to bed earlier"], a: 2 },
-    { q: "Why does the writer prefer night shifts?", o: ["She earns more money.", "She can spend more time with patients.", "There is less work to do.", "Her friends also work at night."], a: 1 },
-    { q: "What does the writer say about the people she works with?", o: ["They are very close friends.", "They often complain.", "She rarely sees them.", "They want to change to days."], a: 0 }
+    { q: "How do people usually react when the writer tells them about her job?", o: ["They don't believe her.", "They think she must be ill.", "They ask why she chose it.", "They feel sorry for her."], a: 3 },
+    { q: "What does the writer say about her first year of working nights?", o: ["She slept well once she had bought new curtains.", "She lost touch with most of her old friends.", "She made several serious mistakes at work.", "It took longer than a few months to get used to it."], a: 3 },
+    { q: "Why did the writer decide to continue working at night?", o: ["Her manager didn't answer her email.", "She realised she could give patients more of her time.", "She was afraid of having more work during the day.", "An old patient asked her not to leave."], a: 1 },
+    { q: "What does the writer say about the people she works with?", o: ["They come from very different backgrounds.", "They are too busy to talk to each other.", "They all bring food for the patients.", "They often meet outside the hospital."], a: 0 },
+    { q: "Which of these might the writer say about her job?", o: ["I'd advise every young nurse to begin by working at night.", "I'm looking forward to the day when I can work normal hours.", "It has been hard at times, but it has given me more than I expected.", "I've never regretted choosing it, not even at the beginning."], a: 2 }
    ]
   },
   p4: {
    title: "Why do people collect things?",
    paras: [
-    "Stamps, coins, toys, shoes: people collect almost everything. Experts say about one in three people collects something. (1)",
-    "For many people, collecting starts in childhood. A child may get a few stickers from a friend and then want to complete the set. (2)",
-    "Psychologists believe collecting can make people feel calm and in control. (3) Finding a rare item also gives collectors a feeling of excitement.",
-    "Collecting is also social. Collectors often meet at fairs or online to swap items and share information. (4)",
-    "However, collecting can become a problem if it gets out of control. (5) In that case, it may be time to stop and think."
+    "Stamps, trainers, teapots, old keys: whatever you can think of, somebody somewhere has a cupboard full of it. It's thought that around a third of all adults collect something. (1) After all, a collection takes up space, costs money and usually has no practical use at all.",
+    "For many of us, it begins in childhood. A friend gives you a couple of football cards, and before you know it you're lying awake thinking about the one that's missing. (2) Companies that make toys know this very well, which is why they so often sell them in sets.",
+    "Psychologists also point out that the world can be a confusing place. A collection is different. (3) Many people say that an hour spent arranging it helps them to relax after a difficult day.",
+    "It would be a mistake, though, to imagine collectors as lonely people who never leave the house. They travel to fairs, write to each other and argue happily about what things are worth. (4) One woman I spoke to met her husband when they both wanted to buy the same teapot.",
+    "Of course, a hobby like this can go too far. Some people spend money they don't have, or fill their homes until there's nowhere left to sit. (5) If the thought of giving away a single piece makes you feel ill, it may be time to take a break."
    ],
-   options: ["A. In a busy world, organising a collection can be very relaxing.", "B. Some people spend more money than they have, or run out of space at home.", "C. So why do so many people enjoy it?", "D. Some of these friendships last for years.", "E. This feeling of wanting to finish something is very strong.", "F. Stamps are the most valuable items to collect.", "G. Most collectors sell their collections when they are older.", "H. Children's toys are cheaper than they used to be."],
-   a: [2, 4, 0, 3, 1]
+   options: [
+    "A. The feeling that something isn't complete is surprisingly hard to ignore.",
+    "B. Experts say there's a simple way to tell if you have a problem.",
+    "C. Most of them sell everything when they get older.",
+    "D. Children, however, soon lose interest in what they collect.",
+    "E. Everything in it has its own place, and you are the one who decides where.",
+    "F. When you stop to think about it, this is rather strange.",
+    "G. For some, these friendships become more important than the objects themselves.",
+    "H. That's why museums are always looking for people to help them."
+   ],
+   a: [5,0,4,6,1]
   },
   p5: {
    title: "The first email",
-   text: "Today, billions of emails are (1) ___ every day, but the first one was sent in 1971. An American engineer called Ray Tomlinson sent a message between two computers that were (2) ___ next to each other. He later said he couldn't remember (3) ___ the message said. Tomlinson was also the person who decided to use the @ symbol in email addresses. He (4) ___ it because it wasn't used in people's names. At first, few people (5) ___ that email would become so important. Now, it's hard to (6) ___ life without it.",
+   text: "In 1971, an American engineer called Ray Tomlinson sent a message from one computer to another. The two machines were in the same room, but this was still a very important (1) ___ in history: it was the first email. Tomlinson hadn't been asked to do it. He was simply (2) ___ out an idea because it seemed interesting. He needed a way to (3) ___ the name of the person from the name of their computer, and he chose the @ symbol because hardly anyone used it. When people asked him later what the first message said, he had to (4) ___ that he'd completely forgotten. Today, more than 300 billion emails are sent every day. Many of us complain that we (5) ___ too much time answering them, but few of us could (6) ___ without them.",
    qs: [
-    { o: ["sent", "posted", "taken", "brought"], a: 0 },
-    { o: ["stood", "placed", "set", "put"], a: 1 },
-    { o: ["what", "which", "that", "how"], a: 0 },
-    { o: ["picked", "chose", "voted", "elected"], a: 1 },
-    { o: ["guessed", "expected", "waited", "hoped for"], a: 1 },
-    { o: ["think", "dream", "imagine", "suppose"], a: 2 }
+    { o: ["term", "moment", "period", "hour"], a: 1 },
+    { o: ["trying", "giving", "looking", "finding"], a: 0 },
+    { o: ["leave", "share", "separate", "break"], a: 2 },
+    { o: ["refuse", "accept", "regret", "admit"], a: 3 },
+    { o: ["use", "spend", "make", "pass"], a: 1 },
+    { o: ["manage", "achieve", "succeed", "handle"], a: 0 }
    ]
   },
   p6: {
    title: "Blog: My new hobby",
-   text: "This year I decided to try something new, so I started rock climbing. I'd always been scared (1) ___ heights, so it was a big challenge for me. There's a climbing centre near my house, (2) ___ I go twice a week. The instructors are great and they always make sure everyone is safe. At first I could only climb (3) ___ the way to the top of the easiest wall. Now I can do most of them! The best thing about climbing is that you have to think, not just use your muscles. If you're looking (4) ___ a hobby that's good (5) ___ both your body and your mind, I'd recommend climbing. Just don't look down (6) ___ you start!",
-   a: [["of"], ["where"], ["half"], ["for"], ["for"], ["when", "until", "before", "once"]]
+   text: "Six months ago, a friend invited me to try rock climbing. I've always been afraid (1) ___ heights, so I nearly said no. I'm really pleased that I didn't! On my first visit I only got halfway up the easiest wall (2) ___ my arms started shaking. The instructor told me not to look down and to (3) ___ my time. I went back the next week, and the week after that. Now I climb twice a week, and I'm much stronger than I (4) ___ to be. What I like most is that you can't think about anything else while you're climbing. If you're worried about something, you forget all (5) ___ it. The centre offers a free lesson to anyone (6) ___ has never climbed before, so why not give it a try?",
+   a: [["of"],["before","when"],["take"],["used"],["about"],["who","that"]]
   }
  },
  writing: {

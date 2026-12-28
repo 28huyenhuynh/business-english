@@ -3,72 +3,81 @@
  id: "t4", title: "Practice Test 4",
  reading: {
   p1: [
-   { text: "Exam room: Mobile phones must be switched off and left in your bag at the front of the room. Water bottles without labels are allowed on desks.", q: "What does the notice say?", o: ["Students may keep their phones if they are switched off.", "Students can have a drink during the exam.", "Students should leave their bags outside the room."], a: 1 },
-   { text: "Vy, I've just seen that the 8 o'clock bus doesn't run on public holidays. Shall we get the 9.15 instead and meet at the stop at 9? Thu", q: "What does Thu want to do?", o: ["take a later bus", "meet at a different stop", "go on a different day"], a: 0 },
-   { text: "Free bike hire for hotel guests. Please leave your passport at reception and return bikes before dark.", q: "What must guests do?", o: ["pay a small fee for the bike", "give the hotel a document", "use the bikes only at night"], a: 1 },
-   { text: "Tom, the electrician is coming tomorrow morning to fix the lights. I'll be at work, so can you let him in? He'll arrive between 9 and 10. Thanks, Mum", q: "What does Mum want Tom to do?", o: ["repair the lights himself", "call the electrician", "be at home to open the door"], a: 2 },
-   { text: "Concert tickets: Children under five go free but must sit on an adult's lap. Children 5-15 pay half price.", q: "What does the information say?", o: ["Very young children don't need their own seat.", "Children under 15 can't come to the concert.", "All children pay half price."], a: 0 }
+   { text: "EXAM ROOM: You may keep a bottle of water on your desk if the label has been removed. Phones must be switched off and handed to the teacher before you sit down.", q: "What are students told to do?", o: ["put their phones on their desks and turn them off", "leave their drinks outside the exam room", "give their phones to the teacher before the exam"], a: 2 },
+   { text: "Hi Nam, I've found a tennis court we can use on Saturday, but it's only free from 7 to 8 in the morning. I know you hate getting up early! Shall I take it, or would you rather look for something on Sunday? Duy", q: "Why has Duy written to Nam?", o: ["to apologise for booking such an early time", "to ask him to make a decision", "to tell him what time their game will start"], a: 1 },
+   { text: "CITY LIBRARY: The second floor is closed until further notice. Books that are usually kept there can still be borrowed. Please ask at the front desk and allow 24 hours for us to find them.", q: "What does this notice say about books from the second floor?", o: ["You can't borrow them until the floor opens again.", "You'll find them near the front desk.", "You may have to wait a day to get them."], a: 2 },
+   { text: "From: Mrs Tran\nThe photos for the school magazine are wonderful, Mai. We've only got room for six, though, so could you pick your favourites and send them again in a larger size? The article is perfect as it is.", q: "What does Mrs Tran want Mai to do?", o: ["make her article a little shorter", "choose which pictures should be used", "take some better photos for the magazine"], a: 1 },
+   { text: "BUS 52: Because of roadworks on Le Loi Street, this bus will not stop at the market this week. Passengers for the market should get off at the post office and walk (5 minutes).", q: "What does the notice tell passengers?", o: ["The bus stop near the market isn't being used this week.", "The bus is taking five minutes longer than usual.", "The market has moved closer to the post office."], a: 0 }
   ],
   p2: {
-   intro: "The people below all want to download a new app. Read the descriptions of eight apps and decide which would be most suitable for each person.",
+   intro: "The people below all want to download a new app. Read the descriptions of eight apps and decide which app would be most suitable for each person.",
    people: [
-    { n: "Nhi", d: "Nhi wants to learn Korean before her trip to Seoul. She only has ten minutes a day and likes playing games." },
-    { n: "Mr Hai", d: "Mr Hai wants to keep track of how much money he spends each month. He doesn't want to pay for the app." },
-    { n: "Kevin", d: "Kevin wants to get fitter at home. He needs an app that tells him exactly what exercises to do and doesn't need any equipment." },
-    { n: "Lan", d: "Lan wants to find new recipes using the food she already has in her fridge." },
-    { n: "Bao", d: "Bao has problems sleeping. He wants an app with relaxing sounds and stories." }
+    { n: "Nhi", d: "Nhi is going to Seoul in the spring and wants to be able to hold a simple conversation in Korean. She'll study on the bus, where there's no internet connection, and she soon loses interest if lessons aren't fun." },
+    { n: "Mr Hai", d: "Mr Hai wants to understand where his money goes each month and to save enough for a motorbike. He doesn't want to give any app his bank details, and he isn't prepared to pay for it." },
+    { n: "Kevin", d: "Kevin wants to get fit at home but doesn't own any equipment. He lives in a flat, so he can't make much noise. He'd like the exercises to become harder as he gets stronger." },
+    { n: "Lan", d: "Lan hates throwing food away and wants ideas for using up what's already in her kitchen. She gets home late, so she can't spend long cooking, and her son becomes ill if he eats nuts." },
+    { n: "Bao", d: "Bao finds it difficult to fall asleep and would like to listen to something calm in bed. He's worried that the sound will wake him later, and he also wants to find out how well he sleeps." }
    ],
    texts: [
-    { t: "A. GymPro", b: "Plan your gym sessions and record how much you lift. Works with all gym machines." },
-    { t: "B. WordFun", b: "Learn Korean, Japanese or Chinese through short games. Each lesson takes just five minutes." },
-    { t: "C. LangClass", b: "One-hour live lessons with a teacher in over 20 languages." },
-    { t: "D. HomeFit", b: "Daily 20-minute workouts with video instructions. No gym or weights needed, just you!" },
-    { t: "E. BudgetPlus", b: "Professional tools for small businesses. Free for 7 days, then 99,000 dong a month." },
-    { t: "F. FridgeChef", b: "Type in the ingredients you have, and we'll suggest delicious dishes you can make right now." },
-    { t: "G. Moneywise", b: "See where your money goes with easy charts. 100% free, no adverts." },
-    { t: "H. Dream Easy", b: "Hundreds of calming sounds like rain and the sea, plus bedtime stories read by actors." }
+    { t: "A. CoinCount", b: "Type in what you spend and see it turned into simple, colourful charts. Tell the app what you're saving for and it will show how close you are. We never ask for account numbers, and the app costs nothing because it contains a few advertisements." },
+    { t: "B. Quiet Hours", b: "Choose from hundreds of gentle stories and sounds, such as rain or the sea. The app notices when your breathing slows down and switches itself off. In the morning, a chart shows you how many hours of deep rest you had." },
+    { t: "C. Fridge Chef", b: "Enter the ingredients you've got and we'll suggest something delicious. You can ask to see only meals that take under 20 minutes. Tell us about any food your family can't eat, and recipes that include it won't appear." },
+    { t: "D. Hello Seoul", b: "Everything a visitor to the Korean capital needs: maps, restaurants and 500 useful Korean phrases to show to local people on your screen. The information is updated daily, so make sure you're online when you use it." },
+    { t: "E. GymBuddy", b: "Not sure how to use the machines at your gym? Point your phone at one and watch a short video. The app keeps a record of the weights you lift, the food you eat and even how well you sleep, and shows how you're improving." },
+    { t: "F. HomeFit", b: "All you need is a small space on the floor. A trainer shows you every movement on video, and your programme changes each week to match your progress. Choose the 'no jumping' plan if you have neighbours living below you." },
+    { t: "G. BudgetPro", b: "Connect the app to your bank and it will do all the work for you, putting your spending into groups and warning you when you've spent too much. Set yourself a target and watch your savings grow. Free for the first month." },
+    { t: "H. LinguaPlay", b: "Learn any of twelve languages, including Korean, by playing games with characters you'll love. Speak into your phone and the app will correct your pronunciation. Download each week's lessons at home and use them anywhere, even without a signal." }
    ],
-   a: [1, 6, 3, 5, 7]
+   a: [7,0,5,2,1]
   },
   p3: {
    title: "A year without buying new clothes",
-   text: "Last January, I made a decision that surprised all my friends: I wouldn't buy any new clothes for a whole year. I'd been reading about how much water and energy it takes to make a single T-shirt, and I felt I had to do something.\n\nThe first two months were the hardest. Every time I walked past a shop, I wanted to go in. I also had a wedding to go to in February, and I was worried I had nothing to wear. In the end, I borrowed a dress from my sister, and nobody noticed.\n\nI did find some ways to get 'new' clothes, though. I went to clothes swaps, where people bring things they don't wear and exchange them. I also learned to sew, so I could repair things instead of throwing them away. My grandmother taught me, and it became our weekly afternoon together.\n\nBy the end of the year, I had saved about ten million dong. But more importantly, I had changed the way I think. I used to buy clothes when I felt bored or sad. Now I ask myself if I really need something.\n\nThis year I'm allowing myself to buy clothes again, but only second-hand. I don't think I'll ever go back to my old habits.",
+   text: "It started with a wardrobe door that wouldn't close. I pushed it, and a pile of T-shirts fell on my head, several with the price still on them. I sat on the floor and counted. I owned 143 pieces of clothing and wore about twenty. That evening I promised my flatmate that I wouldn't buy anything new to wear for a whole year. She laughed so much that I knew I'd have to do it.\n\nI'd guessed that walking past shop windows would be the worst part. Actually, that was easy, because I just took a different way home. What caught me out was my phone. I hadn't noticed how often I looked at clothes on it when I was bored, tired or sad, and in the first month I must have filled and emptied online baskets a dozen times. In the end I deleted the shopping apps, and my evenings suddenly felt very long.\n\nI filled them by learning to sew. My first attempt, a skirt made from old curtains, looked so terrible that even my mother couldn't think of anything kind to say. But I got better. I repaired things I'd stopped wearing because of a missing button, and I swapped clothes with friends. When my cousin got married, I borrowed a dress and received more compliments than I'd ever had.\n\nPeople always ask how much I saved. It was a useful amount, but most of it went on a sewing machine. What I think about more often is a Saturday in October when I realised I hadn't thought about clothes for a week. I'd been hiking, I'd read two books, and I'd had time for people.\n\nThe year is over now, and I do buy things again. I bought a coat last week. But I went home and thought about it for ten days first.",
    qs: [
-    { q: "Why did the writer stop buying new clothes?", o: ["She wanted to save money.", "She was worried about the environment.", "Her friends challenged her.", "She had too many clothes."], a: 1 },
-    { q: "What happened in February?", o: ["She bought a dress for a wedding.", "She wore something that wasn't hers.", "She didn't go to a wedding.", "Her sister gave her a new dress."], a: 1 },
-    { q: "What does the writer say about learning to sew?", o: ["It was too difficult.", "It helped her spend time with a relative.", "She learned it at a clothes swap.", "She now sells the clothes she makes."], a: 1 },
-    { q: "What was the most important result of the year for the writer?", o: ["She saved a lot of money.", "She found a new job.", "She changed her shopping habits.", "She made new friends."], a: 2 },
-    { q: "What is the writer doing this year?", o: ["buying only used clothes", "not buying any clothes", "buying new clothes again", "making all her own clothes"], a: 0 }
+    { q: "Why did the writer decide to stop buying clothes?", o: ["She had no more space for the clothes she needed.", "Her flatmate had advised her to do it.", "She realised how little she used what she had.", "She was spending more than she could afford."], a: 2 },
+    { q: "What surprised the writer in the first month?", o: ["how many people sent her messages about clothes", "how quickly she got used to the change", "how strong her habit of shopping online was", "how hard it was to walk past the shops"], a: 2 },
+    { q: "What does the writer say about sewing?", o: ["Her mother taught her how to do it.", "It was cheaper than she had expected.", "She made a dress for her cousin's wedding.", "She was not good at it to begin with."], a: 3 },
+    { q: "What was the best result of the year for the writer?", o: ["getting compliments on her clothes", "being free to enjoy other things", "saving a large amount of money", "learning a skill she could earn money from"], a: 1 },
+    { q: "What would the writer say about shopping now?", o: ["I still buy clothes, but I take my time before I do.", "I'm back to normal, and I'm glad the year is over.", "I only wear things that I've made or borrowed.", "I've learned that I can live without ever buying clothes."], a: 0 }
    ]
   },
   p4: {
    title: "Sleep and teenagers",
    paras: [
-    "Many parents complain that their teenage children stay up late and then can't get up in the morning. But scientists say this is not just laziness. (1)",
-    "During the teenage years, the body starts producing the sleep hormone later in the evening. (2) This means that many teenagers simply aren't tired until 11 pm or later.",
-    "However, school usually starts early in the morning. Experts say teenagers need between eight and ten hours of sleep a night. (3)",
-    "Lack of sleep can cause a lot of problems. (4) It can also make people feel more stressed and less able to concentrate in class.",
-    "So what can teenagers do? (5) It's also a good idea to go to bed at the same time every night, even at weekends."
+    "Parents often complain that their teenage children go to bed too late and then can't get up in the morning. It's easy to think that they're just being lazy. (1) Their bodies really are working to a different timetable from everyone else's.",
+    "We all have a kind of clock in our brain which tells us when to feel sleepy. In young children and most adults, this happens quite early in the evening. (2) So a sixteen-year-old who is told to go to bed at nine will probably just lie there looking at the ceiling.",
+    "This wouldn't matter if teenagers could sleep until they were ready to wake up. Doctors say that they need between eight and ten hours a night. (3) On a school day, however, the alarm rings at six or half past, long before they've had enough.",
+    "The effects are easy to see. Tired students find it harder to concentrate, and they're more likely to feel sad or get angry over small things. (4) The extra hours help a little, but they also make it even harder to fall asleep on Sunday night.",
+    "Some schools have tried to deal with the problem by starting lessons later. In one American city, the first class was moved from 7.50 to 8.45. (5) Teachers there also noticed that fewer of them were absent or arrived late."
    ],
-   options: ["A. As a result, most of them are getting far less than this.", "B. Doctors recommend turning off phones at least an hour before bed.", "C. In fact, their bodies are working differently.", "D. Some schools in Vietnam start at 6.30.", "E. For example, tired students often get worse marks.", "F. Adults, on the other hand, produce it earlier.", "G. Teenagers also need to eat a healthy breakfast.", "H. That's why parents should wake them up earlier."],
-   a: [2, 5, 0, 4, 1]
+   options: [
+    "A. Scientists, however, say that this isn't fair.",
+    "B. As a result, students slept for about half an hour longer each night.",
+    "C. Because of this, most teenagers wake up before their parents.",
+    "D. Most of them said they would prefer to do their homework at school.",
+    "E. Someone who falls asleep at midnight should therefore stay in bed until at least eight.",
+    "F. Many try to solve this by staying in bed until lunchtime at weekends.",
+    "G. During the teenage years, though, it moves about two hours later.",
+    "H. Adults, on the other hand, need more sleep as they get older."
+   ],
+   a: [0,6,4,5,1]
   },
   p5: {
    title: "Football for everyone",
-   text: "Walking football is a slower (1) ___ of the game that is becoming popular with older people. As the name suggests, players are not (2) ___ to run. If they do, the other team gets a free kick. The game was (3) ___ in England in 2011 to help people over 50 stay active. It is now played in more than 40 countries. Players say it's a great way to (4) ___ fit and make new friends. Many of them used to play football when they were young but had to (5) ___ because of injuries. Walking football gives them the chance to enjoy their favourite sport again, without the (6) ___ of getting hurt.",
+   text: "Football is the most popular sport in the world, and one reason is that it's so simple. You don't need (1) ___ equipment: a ball and an open space are enough. People have played games like it for more than 2,000 years, but the modern rules were first (2) ___ down in England in 1863. Before that, every school had its own rules, which often (3) ___ to arguments when two teams met. Women's football has had a more difficult history. In 1921, English clubs were told not to (4) ___ women use their grounds, and this didn't change for fifty years. Today the situation is very different. Women's matches (5) ___ huge crowds, and young girls all over the world (6) ___ of playing for their country one day.",
    qs: [
-    { o: ["kind", "version", "type", "copy"], a: 1 },
-    { o: ["let", "allowed", "accepted", "able"], a: 1 },
-    { o: ["invented", "discovered", "found", "made up"], a: 0 },
-    { o: ["stay", "get", "become", "make"], a: 0 },
-    { o: ["give up", "turn down", "put off", "take off"], a: 0 },
-    { o: ["danger", "risk", "chance", "problem"], a: 1 }
+    { o: ["rich", "expensive", "wealthy", "high"], a: 1 },
+    { o: ["told", "said", "written", "spoken"], a: 2 },
+    { o: ["caused", "brought", "resulted", "led"], a: 3 },
+    { o: ["allow", "permit", "let", "agree"], a: 2 },
+    { o: ["interest", "attract", "invite", "collect"], a: 1 },
+    { o: ["dream", "wish", "plan", "hope"], a: 0 }
    ]
   },
   p6: {
    title: "Review: The Blue Lotus Café",
-   text: "I went to the Blue Lotus Café last weekend with (1) ___ friends. It's a small place, but it's very popular, so you have to wait for a table (2) ___ you book. We ordered the fish curry, which was (3) ___ best I've ever had. The staff were friendly, although the service was a little slow (4) ___ it was so busy. Prices are reasonable, and there's a lovely garden at the back (5) ___ you can sit outside. I would definitely recommend it to (6) ___ who loves Vietnamese food.",
-   a: [["my", "some", "two", "three", "four", "a few"], ["unless"], ["the"], ["because", "as", "since"], ["where"], ["anyone", "everyone", "anybody", "everybody"]]
+   text: "I'd walked past the Blue Lotus many times before I finally went in last Saturday, and I'm so glad I did. It's on the second floor of an old house, so you won't notice it (1) ___ you look up. There's only one small sign. Inside, it's like visiting (2) ___ friend's home: the chairs don't match and there are books everywhere. I had the lemon cake, which is (3) ___ by the owner's mother every morning. It was (4) ___ best cake I've had this year! The only problem is that the café isn't big (5) ___ for everyone who wants to go there, so we had to wait for a table. I'd suggest going before ten, (6) ___ it's much quieter. I'll definitely be back.",
+   a: [["unless"],["a","my","your"],["made","baked","cooked","prepared"],["the"],["enough"],["when","because","as","since"]]
   }
  },
  writing: {

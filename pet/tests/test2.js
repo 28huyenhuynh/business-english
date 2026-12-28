@@ -3,72 +3,81 @@
  id: "t2", title: "Practice Test 2",
  reading: {
   p1: [
-   { text: "Staff only beyond this point. Visitors please wait at reception and someone will collect you.", q: "What should visitors do?", o: ["Go to reception and wait.", "Ask a member of staff for directions.", "Collect a visitor card before entering."], a: 0 },
-   { text: "Mum, I've taken your umbrella because mine's broken. I'll buy a new one on Saturday and give yours back. Don't forget I've got football practice so I'll be home late. Khoa", q: "What will Khoa do on Saturday?", o: ["go to football practice", "buy an umbrella", "repair his umbrella"], a: 1 },
-   { text: "Special offer! Buy any two books and get a third one free. Offer ends Sunday. Not available on online orders.", q: "What does the notice say?", o: ["You can get a free book if you shop online.", "The offer is only for people who visit the shop.", "All books are cheaper until Sunday."], a: 1 },
-   { text: "Hi Jen, I can't make the meeting at 3. My train has been cancelled. Could we do it by video call instead? Or we could move it to tomorrow morning. Let me know. Phong", q: "What is Phong suggesting?", o: ["having the meeting another way or at another time", "taking a later train to the meeting", "asking someone else to go to the meeting"], a: 0 },
-   { text: "Medicine: Take one tablet three times a day after meals. Do not drive after taking this medicine. Keep away from children.", q: "What does the label say?", o: ["You should take the tablets before eating.", "You should not drive after taking a tablet.", "Children can take half a tablet."], a: 1 }
+   { text: "MUSEUM CLOAKROOM: Bags larger than 40 cm must be left here before you enter the galleries. Please keep money and phones with you, as we cannot accept responsibility for lost items.", q: "What does this notice tell visitors?", o: ["They should take valuable things out of any bag they leave here.", "They must let the staff check their bags before they go in.", "They can take large bags into the galleries if nothing valuable is inside."], a: 0 },
+   { text: "Hi Mum, football's finishing later than I thought, so start dinner without me. Dan's dad has offered me a lift, so there's no need for you to come out again. Could you just leave the back door unlocked? Khoa", q: "Why has Khoa written this message?", o: ["to say that his mother doesn't have to collect him", "to check whether Dan can come for dinner", "to ask his mother to pick him up at a later time"], a: 0 },
+   { text: "Buy any two books and get the cheaper one half price! Available in our shops only. This offer cannot be used together with a student discount card.", q: "What is true about this offer?", o: ["Customers get 50% off both of the books they choose.", "Students can save even more by showing their card.", "People who shop online cannot benefit from it."], a: 2 },
+   { text: "To: All staff. Thanks to everyone who has already completed the online safety course. If you haven't, please do so by Friday. Anyone who can't manage this should speak to Phong, not me, about having extra time.", q: "What should staff do if they can't finish the course by Friday?", o: ["do the course with Phong instead of online", "talk to Phong about a later date", "ask the writer of the email for more time"], a: 1 },
+   { text: "Take one tablet every six hours, with food. If you feel no better after three days, stop taking them and see your doctor. These tablets may make you feel tired.", q: "What does the label say?", o: ["You should see a doctor if the tablets make you feel tired.", "You shouldn't continue with these tablets if they don't help within three days.", "You should take a tablet every time you have a meal."], a: 1 }
   ],
   p2: {
    intro: "The people below all want to visit a museum. Read the descriptions of eight museums and decide which museum would be most suitable for each person.",
    people: [
-    { n: "Anh", d: "Anh is interested in science and likes museums where she can touch things and try experiments. She'd like somewhere to eat lunch inside the museum." },
-    { n: "Robert", d: "Robert is visiting with his two young children. He wants a museum with outdoor space where they can run around. He doesn't want to pay much." },
-    { n: "Quang", d: "Quang is studying history and wants to see old objects and documents. He'd like a guided tour in English." },
-    { n: "Mia", d: "Mia loves fashion and design. She can only visit in the evening after work and wants to buy a gift for her sister." },
-    { n: "Long", d: "Long likes transport and machines. He'd like to sit in real vehicles and take photos." }
+    { n: "Anh", d: "Anh is studying engineering and prefers trying things out to reading about them. She plans to spend the whole day at the museum, so she'll need to have lunch there, and she'd like to hear an expert speak." },
+    { n: "Robert", d: "Robert has two small children who quickly get bored indoors. He wants them to be able to run around outside and also to make something they can take home. He doesn't want to pay for the children's tickets." },
+    { n: "Quang", d: "Quang is interested in how ordinary people in his city lived in the past. He wants to see real objects from the time, not copies, and he'd like to be shown around by somebody who speaks English." },
+    { n: "Mia", d: "Mia is hoping to become a fashion designer and likes to draw the clothes she sees in museums. She can only go on a weekday after she finishes work at six, and she'd like to buy an unusual present for her sister." },
+    { n: "Long", d: "Long is mad about old vehicles. He wants to get inside them rather than just look, and to take plenty of photos. He'd also love to find out how old machines are repaired." }
    ],
    texts: [
-    { t: "A. The Discovery Centre", b: "Over 200 hands-on science activities for all ages. Build a robot or test your own rocket. Our café on the second floor serves hot meals all day." },
-    { t: "B. City History Museum", b: "Letters, maps and objects from the last 500 years. Free tours in English and French every morning at 10." },
-    { t: "C. The Garden Museum", b: "Learn about plants in our indoor exhibition, then let the children explore our huge free park with a playground. Entry: just 20,000 dong." },
-    { t: "D. Museum of Style", b: "Clothes and furniture from the 1920s to today. Open until 9 pm. Don't miss our shop, full of unique jewellery and bags." },
-    { t: "E. National Art Gallery", b: "Paintings by famous Vietnamese artists. Closed on Mondays. Guided tours in Vietnamese only." },
-    { t: "F. Transport World", b: "Climb into old buses, fire engines and even a real plane. Cameras are welcome everywhere in the museum." },
-    { t: "G. Science of the Sea", b: "Watch films about ocean life and look at fish through glass walls. Not suitable for children under five." },
-    { t: "H. The Toy Museum", b: "Toys from around the world. Small but interesting. Please do not touch the objects." }
+    { t: "A. The Railway Gallery", b: "Paintings, posters and models of trains from around the world. On Saturdays, a retired driver talks about his life on the railways. Visitors may photograph everything. The shop has some unusual gifts, and we're open until 8 pm on Fridays." },
+    { t: "B. The Garden Museum", b: "Discover the story of farming through old tools and photographs. In the workshop, young visitors can paint a plant pot to keep. Outside, there's a large park with swings and climbing frames. Adults pay 50,000 dong; under-tens get in free." },
+    { t: "C. Science of the Sea", b: "Watch films about life in the ocean and listen to talks by marine scientists. Hundreds of colourful fish swim behind glass walls, so please look but don't touch! Our café serves hot meals all day. Entry is free for children under five." },
+    { t: "D. Museum of Style", b: "See what people have worn over the last hundred years, from wedding dresses to work uniforms. Photography isn't allowed, but you're welcome to sit and sketch. Open until 9 pm from Tuesday to Thursday. Our shop sells jewellery by young local artists that you won't find anywhere else." },
+    { t: "E. The People's Museum", b: "Letters, diaries and family photographs from the last 150 years tell the story of the city's factory workers, shopkeepers and fishermen. Volunteers give free tours in English and French at 10 am and 2 pm. Closed on Mondays." },
+    { t: "F. The Discovery Centre", b: "There are no glass cases here: build bridges, test engines and program robots yourself. University scientists give short talks every afternoon. Our restaurant closes at 3 pm, so eat early and then stay with us until six. Visitors under sixteen must come with an adult." },
+    { t: "G. Old Town House", b: "Walk through the home of one of the city's richest families as it looked two hundred years ago. All the furniture has been carefully copied from old paintings. English-speaking guides lead tours twice a day, and tickets can be booked online." },
+    { t: "H. Transport World", b: "Climb into buses, trams and a 1950s plane, and have your picture taken in the driver's seat. On most days you can watch our engineers bringing rusty old vehicles back to life. The café is closed at the moment for building work." }
    ],
-   a: [0, 2, 1, 3, 5]
+   a: [5,1,4,3,7]
   },
   p3: {
    title: "Learning the violin at 40",
-   text: "I'd always wanted to play a musical instrument, but when I was young, my family didn't have the money for lessons. Then I got busy with work and children. One day, on my 40th birthday, my daughter gave me a present: a second-hand violin and five lessons with her music teacher.\n\nI'll be honest. The first few weeks were terrible. The sounds I made were so bad that our dog left the room every time I practised. My fingers hurt, and I felt silly next to the teacher's other students, who were all about ten years old.\n\nBut my teacher, Mrs Hoa, was very kind. She told me that adults often learn faster than children at the beginning because they understand music theory better. The difficult part, she said, is that adults expect too much of themselves. She asked me to practise for just fifteen minutes a day, and not to worry about mistakes.\n\nSlowly, things improved. After six months, I could play a simple song from start to finish. Last month, I played at my daughter's school concert, together with her. I was so nervous that my hands were shaking, but the audience clapped loudly.\n\nI don't know if I'll ever be a great violinist. That isn't really the point. Playing music has given me something that's just for me, and it's also brought me closer to my daughter.",
+   text: "My grandmother played the violin, and as a child I used to sit under the kitchen table just to listen. I begged for lessons, but there was never enough money. By the time I was earning my own, I'd decided that music was something you began at six or not at all. Then, on my fortieth birthday, my daughter handed me a second-hand violin and a card that said 'No more excuses'.\n\nI'd expected it to be difficult. What I hadn't expected was how silly I would feel. At work, I'm the person others come to for answers. Yet there I was, unable to hold the bow properly, while a nine-year-old waited for his turn and tried not to laugh. Our dog left the room whenever I opened the case. For weeks I only practised when nobody was at home.\n\nMy teacher, Mrs Hoa, wasn't worried. Adults, she told me, actually understand new ideas faster than children do. Their problem is that they compare themselves with the musicians they've heard on recordings, and give up when they don't sound the same. She made me promise two things: to play for fifteen minutes a day, however tired I was, and never to say sorry for a wrong note.\n\nIt worked, although there was no magic moment like in the films. I simply noticed one evening that the dog had stayed. Last month I joined my daughter on stage at her school concert. We got lost halfway through and had to start again, and my hands were still shaking when we finished, but I can't remember when I last felt so alive.\n\nPeople ask whether I'm sorry I didn't start earlier. I used to be. These days I think that if I'd learned as a child, I might have stopped at fifteen, as most of my friends did. Instead, I've got something that belongs only to me.",
    qs: [
-    { q: "Why didn't the writer learn an instrument as a child?", o: ["She wasn't interested.", "Her family couldn't afford it.", "There were no teachers nearby.", "She was too busy with school."], a: 1 },
-    { q: "How did the writer feel in the first few weeks?", o: ["embarrassed", "excited", "angry", "bored"], a: 0 },
-    { q: "According to Mrs Hoa, what is the main problem for adult learners?", o: ["They don't understand music theory.", "They have less time to practise.", "They want to be good too quickly.", "Their fingers are not strong enough."], a: 2 },
-    { q: "What happened last month?", o: ["The writer stopped having lessons.", "The writer performed in public.", "The writer bought a new violin.", "The writer started teaching her daughter."], a: 1 },
-    { q: "What is the writer's main message?", o: ["It's never too late to start something new.", "Children learn music better than adults.", "Learning the violin is very expensive.", "You need a good teacher to succeed."], a: 0 }
+    { q: "Why didn't the writer take lessons when she first started earning money?", o: ["She was waiting for her daughter to encourage her.", "She needed the money for more important things.", "She had lost the interest in music she had as a child.", "She believed it was too late for her to learn."], a: 3 },
+    { q: "How did the writer feel when she first started having lessons?", o: ["annoyed that a child was better than her", "embarrassed about being a beginner", "surprised at how difficult the violin was", "worried that her family would complain"], a: 1 },
+    { q: "According to Mrs Hoa, adults often stop learning because they", o: ["find new ideas hard to understand.", "expect to sound like professionals.", "are afraid of making mistakes in public.", "don't have enough time to practise."], a: 1 },
+    { q: "What does the writer say about the concert?", o: ["She enjoyed it although something went wrong.", "She was disappointed with the way she played.", "She stopped feeling nervous once she began to play.", "She was glad that nobody noticed her mistakes."], a: 0 },
+    { q: "What might the writer say to a friend about her experience?", o: ["It's fun, but you really need to begin when you're young.", "I only keep going because it makes my daughter happy.", "It wasn't easy, but I'm quite glad I came to it at this age.", "I've done so well that I'd like to perform more often."], a: 2 }
    ]
   },
   p4: {
    title: "Why do we love dogs?",
    paras: [
-    "Dogs have lived with humans for at least 15,000 years. Scientists believe that the first dogs were wolves that came close to human camps looking for food. (1)",
-    "Over time, people began to use dogs for different jobs. Some dogs helped with hunting, while others protected farm animals. (2) Today there are more than 300 breeds of dog.",
-    "Modern research shows that dogs are very good at understanding people. (3) Some studies say they can also recognise whether we are happy or angry from our voices.",
-    "Dogs are good for our health, too. People who own dogs usually walk more than people who don't. (4)",
-    "Of course, having a dog is a big responsibility. (5) Before you get one, make sure you have enough time and space to look after it properly."
+    "Dogs were living with people long before anyone thought of farming or building towns. Most scientists agree that their ancestors were wolves which came close to human camps in search of food. (1) Over thousands of years, these calmer animals slowly turned into the first dogs.",
+    "Humans soon realised that having dogs around could be useful. Some were fast enough to help with hunting, while others had the patience to guard sheep all night. (2) That's why a dog small enough to sit in a handbag and one as heavy as a man can belong to the same animal family.",
+    "What really makes dogs special, however, is how well they understand us. Imagine there are two cups on the floor with food hidden under one of them. If you point at the right cup, a dog will usually go straight to it. (3) Even chimpanzees, which are much closer to us, find this surprisingly difficult.",
+    "Having a dog seems to be good for us as well. Dog owners tend to walk more than other people, and many say they feel less stressed. (4) It's hard to remain strangers, after all, when your pets have already made friends.",
+    "None of this means that everyone should rush out and get a dog. It may live for fifteen years, and it'll need walks in the rain, visits to the vet and somebody to look after it during the holidays. (5) If the answer is no, offering to walk a neighbour's dog might be a better way to begin."
    ],
-   options: ["A. They can follow the direction of a person's finger when we point at something.", "B. The humans gave them leftovers, and the wolves slowly became friendly.", "C. This is why dogs prefer living in cities.", "D. Dogs need food, exercise and attention every single day.", "E. Because of this, dogs began to look very different from each other.", "F. Cats, on the other hand, are much easier to look after.", "G. They also feel less lonely and less stressed.", "H. Wolves are still common in many parts of the world."],
-   a: [1, 4, 0, 6, 3]
+   options: [
+    "A. They also get to know more people in their neighbourhood.",
+    "B. People chose which animals to breed depending on the job they needed doing.",
+    "C. Some kinds are much better swimmers than others.",
+    "D. Before you decide, ask yourself honestly if you have time for all this.",
+    "E. The ones that were least afraid of us got the most to eat.",
+    "F. It knows what the movement of your hand means without any training.",
+    "G. However, cats have never been as popular as dogs.",
+    "H. This is the main reason why there are so few wolves left today."
+   ],
+   a: [4,1,5,0,3]
   },
   p5: {
    title: "A new kind of library",
-   text: "In the town of Mai Chau, there is a library that doesn't (1) ___ books. Instead, people can borrow tools, such as drills, ladders and gardening equipment. The idea came from a group of neighbours who (2) ___ that most people only use their tools a few times a year. Members pay a small (3) ___ each month and can take up to three items for a week. The library has become very (4) ___, with over 300 members already. It also helps people to (5) ___ money and reduces waste. The organisers now hope that other towns will (6) ___ their example.",
+   text: "When the old library in Mai Chau closed, a group of neighbours came (1) ___ with an unusual idea for the empty building. It opened again a year later, but without a single book. Instead, it lends people tools, such as drills, ladders and gardening equipment. As the organisers (2) ___ out, most drills are used for only a few minutes in their whole life, so it makes little (3) ___ for every family to own one. Members pay a small (4) ___ each month and can take home up to three items at a time. Anyone who isn't sure how to use something can ask one of the volunteers for (5) ___. The library now has over 300 members, and it has also helped people in the town to get to know each other. Several places nearby are hoping to (6) ___ its example.",
    qs: [
-    { o: ["lend", "borrow", "give", "rent"], a: 0 },
-    { o: ["noticed", "watched", "looked", "viewed"], a: 0 },
-    { o: ["price", "fee", "cost", "salary"], a: 1 },
-    { o: ["famous", "popular", "liked", "known"], a: 1 },
-    { o: ["spend", "keep", "save", "earn"], a: 2 },
-    { o: ["make", "do", "follow", "take"], a: 2 }
+    { o: ["off", "round", "down", "up"], a: 3 },
+    { o: ["look", "turn", "set", "point"], a: 3 },
+    { o: ["point", "sense", "reason", "meaning"], a: 1 },
+    { o: ["fee", "salary", "fine", "fare"], a: 0 },
+    { o: ["tip", "suggestion", "advice", "opinion"], a: 2 },
+    { o: ["follow", "repeat", "join", "keep"], a: 0 }
    ]
   },
   p6: {
    title: "My first marathon",
-   text: "Last year I ran my first marathon. I had never run more (1) ___ ten kilometres before, so I started training six months early. I ran three times (2) ___ week and slowly increased the distance. On the day of the race, it was very hot. After 30 kilometres I wanted to stop, but my friends (3) ___ were watching kept shouting my name. In the end I finished in five hours. It wasn't fast, but I was very proud (4) ___ myself. If you are thinking (5) ___ doing a marathon, my advice is simple: start slowly and don't give (6) ___!",
-   a: [["than"], ["a", "per", "every"], ["who", "that"], ["of"], ["about", "of"], ["up"]]
+   text: "I've never been a sporty person, so (1) ___ I told my friends I was going to run a marathon, they laughed. I trained for six months, running four times (2) ___ week, even in the rain. The first half of the race felt easy, but after 30 kilometres my legs hurt so (3) ___ that I wanted to stop. Then I saw my sister in the crowd. She was standing next to my dad, (4) ___ had got up at four in the morning to come and support me. I knew then that I couldn't give (5) ___. It took me over five hours, which is a lot slower (6) ___ most people, but I've never been prouder of anything in my life. My friends aren't laughing now. In fact, two of them have asked to train with me!",
+   a: [["when","after"],["a","per","every","each"],["much","badly"],["who"],["up"],["than"]]
   }
  },
  writing: {

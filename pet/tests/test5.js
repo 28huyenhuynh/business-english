@@ -3,72 +3,81 @@
  id: "t5", title: "Practice Test 5",
  reading: {
   p1: [
-   { text: "Car park: Free for the first hour. After that, 10,000 dong per hour. Pay at the machine before returning to your car.", q: "What does the notice say?", o: ["You must pay before you park.", "Short visits cost nothing.", "You can pay the driver when you leave."], a: 1 },
-   { text: "Hi everyone! The team dinner has moved from Friday to Thursday because the restaurant is closed on Friday. Same time, same place. Please let me know if you can't come. Mai", q: "What has changed?", o: ["the day of the dinner", "the restaurant", "the time of the dinner"], a: 0 },
-   { text: "Please switch off the projector after your lesson. If it is left on, the bulb will need replacing more often, and this is expensive.", q: "Why should teachers switch off the projector?", o: ["It gets too hot.", "To save money on repairs.", "The next class needs it."], a: 1 },
-   { text: "Linh, I'm at the supermarket. They haven't got the brown bread you wanted. Shall I get white bread or wait until the bakery opens tomorrow? Text me. Dad", q: "What does Dad want Linh to do?", o: ["go to the bakery tomorrow", "choose what he should do", "buy some bread herself"], a: 1 },
-   { text: "Free guitar lessons for beginners every Wednesday at the youth centre. Guitars are provided, but places are limited, so sign up at the front desk.", q: "What should people who want lessons do?", o: ["bring their own guitar", "pay at the front desk", "put their name on a list"], a: 2 }
+   { text: "RIVERSIDE CAR PARK: First hour free. After that, 20,000 dong per hour or part of an hour. Take your ticket with you and pay at the machine before returning to your car.", q: "What should drivers do at this car park?", o: ["pay before they go back to their cars", "pay for the first hour when they arrive", "leave their ticket inside the car"], a: 0 },
+   { text: "Hi Trang, the band are great and I'd love to see them, but I'm afraid 800,000 is more than I can manage this month. Why not ask Linh? She was talking about them only yesterday. Have fun! Quan", q: "Why isn't Quan going to the concert?", o: ["He's already arranged to go with Linh.", "He isn't keen on the band.", "He thinks the ticket costs too much."], a: 2 },
+   { text: "This door is alarmed. Use only in an emergency. To reach the car park, please go back to the main entrance and turn left.", q: "What does the sign mean?", o: ["You mustn't use this door to get to the car park.", "You must tell someone if you hear the alarm.", "You should turn left after going through this door."], a: 0 },
+   { text: "To: Class 10B. Several of you have asked for more time to finish your history projects. I've spoken to Mr Long, and he's happy to accept them on Monday instead of Friday. Presentations, however, will still be on Thursday.", q: "What is the teacher telling the class?", o: ["They must have their projects ready for Thursday.", "They will have more time to prepare their presentations.", "They can give in their projects later than planned."], a: 2 },
+   { text: "ROOM TO RENT: Large room in a house shared with two students. Bills included. Would suit someone tidy who doesn't mind a dog. Available from 1 June. No smokers, please.", q: "The person who takes this room must", o: ["be a student who doesn't smoke.", "be happy to live with an animal.", "pay extra for water and electricity."], a: 1 }
   ],
   p2: {
    intro: "The people below all want to buy a book as a present. Read the descriptions of eight books and decide which book would be most suitable for each person.",
    people: [
-    { n: "Hoa", d: "Hoa wants a book for her father, who loves travelling. He enjoys true stories and beautiful photos of places around the world." },
-    { n: "Jack", d: "Jack's nephew is seven and has just started reading on his own. He loves animals and funny stories." },
-    { n: "Vy", d: "Vy's best friend wants to become healthier. She'd like a book with simple recipes that don't take long to make." },
-    { n: "Minh", d: "Minh's brother is a teenager who enjoys exciting stories. He likes books with mysteries that keep him guessing." },
-    { n: "Mrs Dao", d: "Mrs Dao wants a book for her husband, who has just retired. He'd like to start gardening but knows nothing about it." }
+    { n: "Hoa", d: "Hoa's father loves travelling but can't go far any more because of his health. He enjoys reading about real journeys. His eyesight isn't good, so Hoa wants something with more pictures than words." },
+    { n: "Jack", d: "Jack's nephew is seven and has just begun to read by himself, so he needs short, simple sentences. He loves animals, and Jack wants something that will make him laugh." },
+    { n: "Vy", d: "Vy's best friend has decided to eat more healthily, but she's always in a hurry and can't cook very well. She doesn't eat meat, and she hates recipes with unusual ingredients that are difficult to find." },
+    { n: "Minh", d: "Minh's teenage brother loves crime stories that keep him guessing until the last page. He's already read all the famous detectives, so Minh is looking for a new writer. He'd prefer a story set in Vietnam." },
+    { n: "Mrs Dao", d: "Mrs Dao's husband has just retired and wants to start growing things, although he's never done it before. They live in a flat with only a balcony. He likes to be told exactly what to do and when." }
    ],
    texts: [
-    { t: "A. The Midnight Clue", b: "Fifteen-year-old Sam finds a strange message in his school locker. Who sent it? Twists on every page. For readers aged 12 and up." },
-    { t: "B. Green Fingers", b: "Everything a beginner needs to know: what to plant, when to plant it and how to keep it alive. Easy steps and clear pictures." },
-    { t: "C. Around the World in 80 Photos", b: "A photographer's real journey through 30 countries, with amazing pictures and stories of the people she met." },
-    { t: "D. The Cat Who Wanted a Hat", b: "A silly cat tries everything to get a hat. Short chapters and big letters, perfect for young new readers." },
-    { t: "E. 20-Minute Meals", b: "Fresh, healthy dishes you can cook in twenty minutes or less, with ingredients from any supermarket." },
-    { t: "F. Dinosaur Facts", b: "A big book full of information about dinosaurs. Best for children aged 10-12 who love science." },
-    { t: "G. The Great Chefs", b: "Interviews with the world's top chefs about their careers and favourite restaurants." },
-    { t: "H. Dream Gardens", b: "Photos of the most beautiful gardens in Europe. A lovely book to look at, but not a guide." }
+    { t: "A. A Pot of Green", b: "You don't need a garden, or any experience, to grow your own tomatoes and herbs. This friendly guide takes you through the year week by week, explaining each job in simple steps. A sunny window or balcony is enough." },
+    { t: "B. Lost in the Desert", b: "A plane comes down hundreds of kilometres from the nearest town, and only one passenger is able to walk. This thrilling novel follows her journey to find help. At 600 pages, it'll keep any reader busy for weeks." },
+    { t: "C. Green in Fifteen", b: "Anna Lee gives us eighty vegetarian meals, all ready in a quarter of an hour. Everything you need can be found in an ordinary supermarket, and the instructions are so clear that even complete beginners will get it right." },
+    { t: "D. My First Animal Encyclopedia", b: "Which animal sleeps standing up? How long can a whale hold its breath? Parents and children will enjoy discovering the answers together in this book of over a thousand facts, with drawings on every page." },
+    { t: "E. The Lantern Street Secret", b: "When a tailor disappears from his shop in Hoi An, his granddaughter decides to find out why. Everyone in the street is hiding something. This exciting first novel by a 24-year-old writer has an ending that nobody will see coming." },
+    { t: "F. The Garden Kitchen", b: "Chef Paul Roux grows all his own vegetables and turns them into dishes that look like works of art. If you have a large garden and a free weekend, his recipes, which include some rare plants, will be worth the effort." },
+    { t: "G. The Slow Road", b: "Photographer Ben Hart spent two years crossing Asia by train, bus and bicycle. This beautiful large book contains more than 300 of the pictures he took, each with just a line or two about the place and the people he met there." },
+    { t: "H. Penguin on the Bus", b: "What would you do if a penguin sat down next to you on the way to school? Poor Billy has no idea! Very short chapters and easy words make this silly story perfect for children who are starting to read alone." }
    ],
-   a: [2, 3, 4, 0, 1]
+   a: [6,7,2,4,0]
   },
   p3: {
    title: "Why I gave up my car",
-   text: "Two years ago, I sold my car. Everyone thought I was crazy. I live in a busy city, I have two children, and I work on the other side of town. But I was tired of sitting in traffic for two hours every day, and I was spending a fortune on petrol and parking.\n\nThe first week was difficult. I bought a second-hand bicycle and rode it to work, but I arrived hot and sweaty. Luckily, my office has showers, so I started bringing clean clothes in my bag. On rainy days, I take the bus. It's slower, but I can read or answer emails on the way.\n\nThe biggest change was for my children. Instead of driving them to school, we now walk together. It takes twenty minutes, and it has become my favourite part of the day. We talk about everything, and I know much more about their lives than before.\n\nOf course, there are times when I miss having a car. Last summer, we wanted to visit my parents in the countryside, and the journey took six hours by train and bus. Now, for longer trips, we sometimes rent a car for a weekend.\n\nI've lost five kilos, I've saved a lot of money, and I feel calmer. I don't think I'll ever buy a car again.",
+   text: "For eleven years I drove to work. The office is only six kilometres from my flat, but it never crossed my mind to go any other way. A car was what adults had. I used to sit in traffic each morning, shouting at people who couldn't hear me, and arrive in a bad mood that lasted until lunch.\n\nI'd love to say I changed because I care about the planet. The truth is that my car broke down, and the repair was going to cost more than the car was worth. I told myself I'd manage without one for a month while I looked for another. A colleague lent me his old bike. It was too small for me and the brakes screamed, but I didn't want to seem ungrateful.\n\nThe first week was awful. I got lost, I got wet, and I had to give a presentation with a black line of oil across my shirt. By the third week, though, something had changed. I'd found a path beside the canal that I'd never known about, although I'd lived in the area for years. I started noticing things: which bakery opened first, an old man who fed the same two ducks. And I was getting to work ten minutes earlier than I ever had by car.\n\nIt isn't always perfect. When it pours with rain, or when I need to take my mother to the hospital, I miss having a car, and anyone who tells you otherwise probably doesn't have a mother. On those days I call a taxi. I worked out that I could take one twice a week and still spend less than I used to on petrol and parking.\n\nThat month was two years ago. My colleague has stopped asking for his bike back, mainly because I bought him a better one. I still look at cars for sale sometimes, in the same way that people look at photos of places where they used to live.",
    qs: [
-    { q: "Why did the writer sell his car?", o: ["His car was too old.", "He was moving to the countryside.", "Driving was slow and expensive.", "His children asked him to."], a: 2 },
-    { q: "How did the writer solve the problem of arriving at work hot?", o: ["He started taking the bus every day.", "He used the showers at work.", "He left home earlier.", "He bought an electric bicycle."], a: 1 },
-    { q: "What does the writer say about walking his children to school?", o: ["It has helped him understand them better.", "It takes too long in the morning.", "The children didn't like it at first.", "It's only possible when the weather is good."], a: 0 },
-    { q: "What does the writer do for long journeys now?", o: ["He borrows his parents' car.", "He always takes the train.", "He sometimes hires a car.", "He doesn't travel far any more."], a: 2 },
-    { q: "How does the writer feel about his decision?", o: ["He is happy with it.", "He is not sure it was right.", "He wants to buy a car again soon.", "He thinks it's only good for people without children."], a: 0 }
+    { q: "What does the writer say about the time when he drove to work?", o: ["He was often late because of the traffic.", "He chose to drive because his office was far away.", "He enjoyed having time to himself in the morning.", "He never considered whether there was a better way."], a: 3 },
+    { q: "Why did the writer stop using his car?", o: ["It wasn't worth spending money on it.", "A colleague suggested cycling together.", "He had already decided to buy another one.", "He was worried about the environment."], a: 0 },
+    { q: "After a few weeks of cycling, the writer", o: ["began to take longer to get to work.", "got to know his neighbourhood better.", "found that the journey was still tiring.", "became friends with people along the canal."], a: 1 },
+    { q: "What is the writer's opinion about living without a car?", o: ["It is only possible for people without a family.", "Taking taxis costs more than he expected.", "There are times when a car would be useful.", "Cycling is pleasant in any kind of weather."], a: 2 },
+    { q: "What would be the best introduction to this article?", o: ["One man tells us why he tried to live without a car and then changed his mind.", "One man explains how he planned for years to live in a way that is better for the planet.", "One man describes how a problem with his car led to a change he hadn't planned.", "One man gives advice on choosing the right bike for getting to work in the city."], a: 2 }
    ]
   },
   p4: {
    title: "The girl who cleaned a beach",
    paras: [
-    "When she was eleven, Lan went on holiday to a beach near her grandparents' village. She was shocked to see how much plastic was on the sand. (1)",
-    "The next weekend, she went back with a few friends and some large bags. In two hours, they collected over 50 kilos of rubbish. (2) That's when she decided to make it a regular event.",
-    "Lan started a group on social media and invited people to join her every Sunday morning. (3) Within a year, more than 200 volunteers were taking part.",
-    "Local businesses also began to help. A hotel gave free drinks to the volunteers, and a shop offered gloves and bags. (4)",
-    "Today, the beach is one of the cleanest in the area, and tourists have started to return. (5) She now visits schools to tell other children that anyone can make a difference."
+    "When twelve-year-old Mina Park moved to a village by the sea, she couldn't wait to go swimming. But on her first morning, she found that the sand was covered with plastic bottles, bags and old fishing nets. (1) Mina couldn't understand how they had got used to something so ugly.",
+    "She went home, found a pair of gloves and some rubbish bags, and got to work. After two hours she had filled six bags. (2) The next morning, however, the sea had brought in more rubbish, and it looked as if she had never been there.",
+    "Many people would have given up at that point. Instead, Mina put a photo of her six bags in the window of the village shop, with a short note. (3) To her surprise, fourteen people were waiting for her when she arrived, including the owner of the shop.",
+    "After that, the group met every weekend. They didn't just collect the rubbish; they also wrote down what they found. (4) Mina took this information to the owners, who agreed to stop giving them to their customers.",
+    "Today the beach is one of the cleanest in the area, and turtles have been seen there for the first time in twenty years. Mina, now sixteen, is often invited to speak at schools. (5) 'I just picked up one bottle,' she tells them. 'Then I picked up the next one.'"
    ],
-   options: ["A. Some of it had clearly come from the sea, but much of it had been left by visitors.", "B. Even the town council agreed to put more bins near the beach.", "C. But one week later, the beach was dirty again.", "D. At first, only her family and two neighbours came.", "E. Lan, now 16, is proud of what they have achieved.", "F. Her grandparents had lived in the village all their lives.", "G. Plastic bags are now banned in many countries.", "H. She has since moved to a bigger city."],
-   a: [0, 2, 3, 1, 4]
+   options: [
+    "A. It asked anyone who wanted to help to come to the beach on Saturday at seven.",
+    "B. The water was also much colder than she had expected.",
+    "C. It turned out that most of the plastic cups came from three local cafés.",
+    "D. Nobody has been able to explain where the turtles went.",
+    "E. Feeling proud of herself, she sat down and enjoyed the view.",
+    "F. She used the money to buy more gloves for the volunteers.",
+    "G. Students always want to know how she managed to do something so big.",
+    "H. The people who lived there walked past it all without even looking."
+   ],
+   a: [7,4,0,2,6]
   },
   p5: {
    title: "Learning to swim as an adult",
-   text: "Many adults never learned to swim when they were children, and they often feel too (1) ___ to start. However, swimming teachers say it is never too late. Adult classes usually (2) ___ with simple exercises in shallow water, so learners can stand up whenever they want. The most important thing is to (3) ___ calm and breathe slowly. Most people can swim a short (4) ___ after about ten lessons. As well as being a useful skill, swimming is great (5) ___ your health. So if you can't swim, why not (6) ___ a class this year?",
+   text: "Many adults who can't swim feel too embarrassed to do anything (1) ___ it. They imagine that everybody else learned as a child, but this is far from the (2) ___. In some countries, more than half of the adult population would be unable to swim across a pool. If you're one of them, it's never too late. Look for a class that is (3) ___ for adult beginners, as you'll feel more relaxed among people who have the same (4) ___ of ability. A good teacher will let you stand in shallow water until you get used to it. Most people are afraid of (5) ___ their face in the water at first, but this usually passes after a few lessons. Don't expect to (6) ___ quick progress every week, and remember to enjoy yourself.",
    qs: [
-    { o: ["embarrassed", "guilty", "bored", "sorry"], a: 0 },
-    { o: ["begin", "open", "set", "go"], a: 0 },
-    { o: ["keep", "hold", "stay", "rest"], a: 2 },
-    { o: ["length", "distance", "way", "space"], a: 1 },
-    { o: ["to", "at", "with", "for"], a: 3 },
-    { o: ["take", "make", "do", "join"], a: 3 }
+    { o: ["at", "about", "from", "by"], a: 1 },
+    { o: ["sense", "fact", "truth", "answer"], a: 2 },
+    { o: ["invented", "drawn", "designed", "built"], a: 2 },
+    { o: ["level", "height", "step", "size"], a: 0 },
+    { o: ["setting", "putting", "giving", "falling"], a: 1 },
+    { o: ["do", "go", "take", "make"], a: 3 }
    ]
   },
   p6: {
    title: "A note on the fridge",
-   text: "Hi Nam,\nI've gone to the airport (1) ___ pick up Aunt Lien. Her plane lands at 4, so we should be back (2) ___ about 6. Could you do a few things for me? First, please take the chicken out of the freezer so it's ready (3) ___ dinner. Second, Aunt Lien will sleep in your room, (4) ___ please tidy it a little. You can sleep on the sofa. I know you don't like it, but it's only for two nights! If there's (5) ___ problem, call me. Thanks (6) ___ much!\nMum",
-   a: [["to"], ["at", "by"], ["for"], ["so"], ["a", "any"], ["so", "very"]]
+   text: "Hi Dad,\nI've gone (1) ___ the library with Hoang to finish our project. We should be back (2) ___ six at the latest. Aunt Thu called while you were out. She wants to know (3) ___ we're still going to her house on Sunday, so please ring her back. There's some soup in the fridge. It only needs (4) ___ be heated up for a few minutes. Could you take the dog out? I didn't have time because I (5) ___ up late this morning. Oh, and one more thing: the washing machine isn't working again. I've tried everything, (6) ___ it just makes a strange noise and stops. Maybe we should buy a new one!\nSee you later,\nKhanh",
+   a: [["to"],["by","before","at"],["if","whether"],["to"],["got","woke"],["but","yet","and"]]
   }
  },
  writing: {
