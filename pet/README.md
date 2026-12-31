@@ -1,11 +1,11 @@
 # PET B1 Preliminary: 30-day prep
 
-Web ôn thi Cambridge B1 Preliminary (PET) trong 30 ngày: 17 chủ điểm ngữ pháp có quiz, 180 từ vựng B1 theo 12 chủ đề (flashcards, phát âm, quiz), 8 đề thi thử đủ 4 kỹ năng theo format từ 2020, lộ trình 30 ngày, mẹo Writing/Speaking, link đề mẫu chính thức của Cambridge. Có đăng nhập và dashboard cho giáo viên.
+Web ôn thi Cambridge B1 Preliminary (PET) trong 30 ngày: 33 chủ điểm ngữ pháp có quiz, 180 từ vựng B1 theo 12 chủ đề (flashcards, phát âm, quiz), 8 đề thi thử đủ 4 kỹ năng theo format từ 2020, lộ trình 30 ngày, mẹo Writing/Speaking, link đề mẫu chính thức của Cambridge. Có đăng nhập và dashboard cho giáo viên.
 
 ## Đưa lên GitHub Pages
 
 1. Tạo repo mới, ví dụ `pet-b1`, chọn **Public**.
-2. Upload **toàn bộ** file và thư mục `tests/` (index.html, style.css, pet.css, app.js, sync.js, firebase-config.js, data-grammar.js, data-learn.js, tests/test1-8.js, .nojekyll).
+2. Upload **toàn bộ** file và thư mục `tests/` (index.html, style.css, pet.css, app.js, sync.js, firebase-config.js, data-grammar.js, data-learn.js, data-more.js, data-advanced.js, data-grammar-plus.js, data-plan-x3.js, tests/test1-8.js, .nojekyll).
 3. **Settings → Pages** → Branch `main`, thư mục `/ (root)` → Save.
 4. Link sẽ là `https://28huyenhuynh.github.io/pet-b1/`.
 
